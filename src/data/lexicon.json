@@ -1669,7 +1669,6 @@
             "Inyo",
             "Kern",
             "Kings",
-            "Lake",
             "Lassen",
             "Los Angeles",
             "Madera",
@@ -1682,7 +1681,6 @@
             "Monterey",
             "Napa",
             "Nevada",
-            "Orange",
             "Placer",
             "Plumas",
             "Riverside",
@@ -3778,7 +3776,6 @@
             "Inyo",
             "Kern",
             "Kings",
-            "Lake",
             "Lassen",
             "Los Angeles",
             "Madera",
@@ -3791,7 +3788,6 @@
             "Monterey",
             "Napa",
             "Nevada",
-            "Orange",
             "Placer",
             "Plumas",
             "Riverside",
@@ -17108,11 +17104,6 @@
         },
         {
           "from": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i",
-          "to": "bafkreiag2x7tfcnzmyz27vbrw4pglmwwz4ecgwr7bsq6y2mwnvphb3nfya",
-          "type": "property_has_environmental_risk"
-        },
-        {
-          "from": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i",
           "to": "bafkreigxf7tgjn2g2o4bhi4vo24aro5n4jidkyrbkos53s6mvxyie644aq",
           "type": "property_has_lot"
         }
@@ -17903,7 +17894,6 @@
             "CPA",
             "PE",
             "PMP",
-            "Esq.",
             "Emeritus",
             "Ret.",
             null
@@ -19615,7 +19605,6 @@
             "Enclosed Porch",
             "Attic",
             "Enclosed Cabana",
-            "Carport",
             "Attached Carport",
             "Detached Carport",
             "Detached Utility Closet",
@@ -19628,7 +19617,6 @@
             "Screen Enclosure (Custom)",
             "Lower Garage",
             "Lower Screened Porch",
-            "Screened Porch",
             "Stoop",
             "First Floor",
             "Second Floor",
@@ -24947,14 +24935,12 @@
           "format": "currency",
           "comment": "The assessed or SOH value of the property used as the basis for property tax calculations for a given tax year.",
           "optional": true
-
         },
         "property_market_value_amount": {
           "type": "decimal",
           "format": "currency",
           "comment": "The just or market  value of the property used as the basis for property tax calculations for a given tax year.",
           "optional": true
-
         },
         "property_building_amount": {
           "type": [
@@ -24972,7 +24958,6 @@
           "format": "currency",
           "comment": "The land value of the property used as the basis for property tax calculations for a given tax year.",
           "optional": true
-
         },
         "property_exemption_amount": {
           "type": [
@@ -24988,7 +24973,6 @@
           "format": "currency",
           "comment": "The final property value on which tax is calculated, derived by subtracting the exemption amount from the assessed value.",
           "optional": true
-
         },
         "city_taxable_value_amount": {
           "type": "decimal",
@@ -25003,10 +24987,10 @@
           "optional": true
         },
         "college_taxable_value_amount": {
-            "type": "decimal",
-            "format": "currency",
-            "comment": "The taxable value of the property as assessed by the college district for property tax calculations for a given tax year.",
-            "optional": true
+          "type": "decimal",
+          "format": "currency",
+          "comment": "The taxable value of the property as assessed by the college district for property tax calculations for a given tax year.",
+          "optional": true
         },
         "hospital_taxable_value_amount": {
           "type": "decimal",
@@ -25092,7 +25076,6 @@
           "format": "date",
           "comment": "period start date in mortgage banking expenses refers to the date that marks the beginning of a specific time period for which expenses are being reported. \nThis date is used in conjunction with the period end date to determine the duration of the time period for which expenses are being calculated and reported. The period start date can be used to calculate the total expenses for rdf:type specific time period, such as rdf:type month or rdf:type quarter, and can help mortgage companies to track and analyze their expenses over time. The period start date is an important factor in determining the accuracy and completeness of expense reporting in mortgage banking.",
           "minLength": 1
-          
         },
         "first_year_on_tax_roll": {
           "type": [
@@ -26396,7 +26379,6 @@
           "type": "boolean",
           "comment": "Indicates whether solar panels are installed on the structure.",
           "optional": true
-
         },
         "solar_panel_type": {
           "enum": [
@@ -26788,11 +26770,9 @@
         "sales_history",
         "person",
         "layout",
-        "school",
         "utility",
         "environmental_risk",
         "homeowners_association",
-        "residency_policy",
         "file",
         "relationship",
         "communication",
@@ -27298,12 +27278,6 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "appliance",
-          "relationship_type": "property_has_appliance"
-        },
-        {
-          "type": "relationship",
-          "from": "property",
           "to": "fact_sheet",
           "relationship_type": "property_has_fact_sheet"
         },
@@ -27612,7 +27586,6 @@
           "to": "address",
           "relationship_type": "property_improvement_has_address"
         }
-
       ],
       "required": [],
       "one_to_many_relationships": [
@@ -27854,7 +27827,7 @@
           "type": "relationship",
           "from": "sales_history",
           "to": "file",
-          "relationship_type": "property_has_sales_history"
+          "relationship_type": "sales_history_has_file"
         },
         {
           "type": "relationship",
@@ -27876,14 +27849,10 @@
         }
       ],
       "required": [
-        "property_has_tax",
-        "property_has_file",
-        "tax_has_file"
+        "property_has_file"
       ],
       "one_to_many_relationships": [
-        "property_has_tax",
         "property_has_file",
-        "tax_has_file",
         "property_has_fact_sheet",
         "sales_history_has_fact_sheet",
         "file_has_fact_sheet"

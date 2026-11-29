@@ -1,0 +1,101 @@
+name: Publish Lexicon to IPFS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/lexicon.json'
+      - 'vite-plugins/json-schema-generator/**'
+      - 'scripts/publish-ipfs.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/publish.yml'
+  # Weekly keepalive republishes IPNS on main so Filebase IPNS records never expire during quiet weeks.
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Re-pin every schema and manifest object and force IPNS republish
+        type: boolean
+        default: false
+      dry_run:
+        description: Validate schemas and print CID diff without writing to Filebase or IPNS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    name: Dry-run schema validation and CID diff
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Dry-run IPFS publish
+        run: node scripts/publish-ipfs.mjs --dry-run
+
+  publish:
+    name: Pin schemas and update IPNS manifest
+    # Never allow non-main dispatches to mutate production IPNS.
+    if: ${{ github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+    # Mirror the job `if` so dry-run or non-main dispatches never share the `publish` concurrency group.
+    concurrency:
+      group: ${{ (github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)) && 'publish' || format('publish-skip-{0}', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Always check out the current tip of main once the concurrency slot is acquired so an older
+      # rerun or queued run can never roll the production IPNS manifest backwards.
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies (no secrets in env)
+        run: npm ci --ignore-scripts
+
+      - name: Mask Filebase token
+        env:
+          FILEBASE_ACCESS_KEY: ${{ secrets.ELEPHANT_FILEBASE_ACCESS_KEY }}
+          FILEBASE_SECRET_KEY: ${{ secrets.ELEPHANT_FILEBASE_SECRET_KEY }}
+          FILEBASE_BUCKET: ${{ vars.FILEBASE_BUCKET || 'elephant-lexicon' }}
+        run: |
+          access="$(printf '%s' "$FILEBASE_ACCESS_KEY" | tr -d '[:space:]')"
+          secret="$(printf '%s' "$FILEBASE_SECRET_KEY" | tr -d '[:space:]')"
+          bucket="$(printf '%s' "$FILEBASE_BUCKET" | tr -d '[:space:]')"
+          echo "::add-mask::$(printf '%s:%s:%s' "$access" "$secret" "$bucket" | base64 -w0)"
+
+      - name: Pin lexicon schemas and publish IPNS manifest
+        env:
+          FILEBASE_ACCESS_KEY: ${{ secrets.ELEPHANT_FILEBASE_ACCESS_KEY }}
+          FILEBASE_SECRET_KEY: ${{ secrets.ELEPHANT_FILEBASE_SECRET_KEY }}
+          FILEBASE_BUCKET: ${{ vars.FILEBASE_BUCKET || 'elephant-lexicon' }}
+          LEXICON_IPNS_KEY: ${{ vars.LEXICON_IPNS_KEY || 'elephant-lexicon' }}
+          LEXICON_IPNS_ID: ${{ vars.LEXICON_IPNS_ID }}
+          LEXICON_GATEWAY: ${{ vars.LEXICON_GATEWAY || 'https://ipfs.filebase.io' }}
+          LEXICON_LIVE_MANIFEST_URL: ${{ vars.LEXICON_LIVE_MANIFEST_URL || 'https://lexicon.elephant.xyz/api/manifest' }}
+          LEXICON_PUBLISH_PARALLEL: ${{ vars.LEXICON_PUBLISH_PARALLEL || '4' }}
+        run: node scripts/publish-ipfs.mjs ${{ (github.event_name == 'schedule' || inputs.force) && '--force' || '' }}

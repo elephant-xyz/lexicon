@@ -1,0 +1,908 @@
+import { canonicalize } from 'json-canonicalize';
+
+function isEffectivelyRequired(property) {
+  return (
+    property.minimum !== undefined ||
+    property.minLength !== undefined ||
+    property.minItems !== undefined ||
+    property.minProperties !== undefined
+  );
+}
+
+function isNestedRequired(property) {
+  return property.required === true;
+}
+
+function mapLexiconTypeToJSONSchema(property) {
+  const schema = {};
+
+  // Handle oneOf first (before checking type)
+  if (property.oneOf) {
+    const isSimpleTypeUnion = property.oneOf.every(
+      subSchema =>
+        subSchema.type &&
+        typeof subSchema.type === 'string' &&
+        !subSchema.properties &&
+        !subSchema.enum &&
+        !subSchema.pattern &&
+        !subSchema.format &&
+        !subSchema.minLength &&
+        !subSchema.minimum &&
+        !subSchema.minItems &&
+        !subSchema.minProperties &&
+        !subSchema.items &&
+        !subSchema.additionalProperties
+    );
+
+    if (isSimpleTypeUnion) {
+      const types = property.oneOf.map(subSchema => subSchema.type);
+      schema.type = types.length === 1 ? types[0] : types;
+      if (property.comment) {
+        schema.description = property.comment;
+      }
+      return schema;
+    } else {
+      schema.oneOf = property.oneOf.map(subSchema => mapLexiconTypeToJSONSchema(subSchema));
+      if (property.comment) {
+        schema.description = property.comment;
+      }
+      return schema;
+    }
+  }
+
+  // Handle type arrays (e.g., ["string", "null"])
+  if (Array.isArray(property.type)) {
+    schema.type = property.type;
+  } else {
+    switch (property.type) {
+      case 'string':
+        schema.type = 'string';
+        break;
+      case 'integer':
+        schema.type = 'integer';
+        break;
+      case 'decimal':
+      case 'number':
+        schema.type = 'number';
+        break;
+      case 'boolean':
+        schema.type = 'boolean';
+        break;
+      case 'date':
+        schema.type = 'string';
+        schema.format = 'date';
+        break;
+      case 'datetime':
+        schema.type = 'string';
+        schema.format = 'date-time';
+        break;
+      case 'object':
+        schema.type = 'object';
+
+        if (property.properties) {
+          schema.properties = {};
+          const requiredProps = [];
+
+          for (const [propName, propDef] of Object.entries(property.properties)) {
+            const nestedIsRequired = isNestedRequired(propDef);
+            schema.properties[propName] = mapLexiconTypeToJSONSchema(propDef);
+            if (nestedIsRequired) {
+              requiredProps.push(propName);
+            }
+          }
+
+          if (requiredProps.length > 0) {
+            schema.required = requiredProps;
+          }
+
+          if (property.additionalProperties !== undefined) {
+            if (typeof property.additionalProperties === 'boolean') {
+              schema.additionalProperties = property.additionalProperties;
+            } else {
+              schema.additionalProperties = mapLexiconTypeToJSONSchema(
+                property.additionalProperties
+              );
+            }
+          } else {
+            schema.additionalProperties = false;
+          }
+        }
+
+        if (property.patternProperties) {
+          schema.patternProperties = {};
+
+          for (const [pattern, propDef] of Object.entries(property.patternProperties)) {
+            schema.patternProperties[pattern] = mapLexiconTypeToJSONSchema(propDef);
+          }
+
+          if (!schema.properties && property.additionalProperties === undefined) {
+            schema.additionalProperties = false;
+          }
+        }
+
+        if (property.allOf) {
+          schema.allOf = property.allOf.map(subSchema => mapLexiconTypeToJSONSchema(subSchema));
+        }
+
+        break;
+      case 'array':
+        schema.type = 'array';
+        if (property.items) {
+          schema.items = mapLexiconTypeToJSONSchema(property.items);
+        }
+        if (property.minItems !== undefined) {
+          schema.minItems = property.minItems;
+        }
+        break;
+      default:
+        schema.type = 'string';
+    }
+  }
+
+  // Process constraints for all types (both single and array types)
+  if (property.enum) {
+    schema.enum = property.enum;
+  }
+  if (property.pattern) {
+    schema.pattern = property.pattern;
+  }
+  if (property.minLength !== undefined) {
+    schema.minLength = property.minLength;
+  }
+  if (property.maxLength !== undefined) {
+    schema.maxLength = property.maxLength;
+  }
+  if (property.minimum !== undefined) {
+    schema.minimum = property.minimum;
+  }
+  if (property.uniqueItems !== undefined) {
+    schema.uniqueItems = property.uniqueItems;
+  }
+  if (property.format) {
+    schema.format = property.format;
+  }
+  if (property.const !== undefined) {
+    schema.const = property.const;
+  }
+  if (property.not) {
+    schema.not = mapLexiconTypeToJSONSchema(property.not);
+  }
+  if (property.comment) {
+    schema.description = property.comment;
+  }
+
+  return schema;
+}
+
+function generateHTTPRequestValidationRules() {
+  return {
+    allOf: [
+      {
+        if: {
+          properties: {
+            method: {
+              enum: ['GET'],
+            },
+          },
+        },
+        then: {
+          not: {
+            anyOf: [
+              {
+                required: ['body'],
+              },
+              {
+                required: ['json'],
+              },
+              {
+                required: ['headers'],
+              },
+            ],
+          },
+        },
+      },
+      {
+        if: {
+          properties: {
+            method: {
+              enum: ['POST', 'PUT', 'PATCH'],
+            },
+            headers: {
+              properties: {
+                'content-type': {
+                  const: 'application/json',
+                },
+              },
+            },
+          },
+        },
+        then: {
+          required: ['json'],
+          not: {
+            required: ['body'],
+          },
+        },
+      },
+      {
+        if: {
+          properties: {
+            method: {
+              enum: ['POST', 'PUT', 'PATCH'],
+            },
+            headers: {
+              properties: {
+                'content-type': {
+                  not: {
+                    const: 'application/json',
+                  },
+                },
+              },
+            },
+          },
+        },
+        then: {
+          required: ['body'],
+          not: {
+            required: ['json'],
+          },
+        },
+      },
+      {
+        if: {
+          required: ['json'],
+        },
+        then: {
+          properties: {
+            headers: {
+              required: ['content-type'],
+              properties: {
+                'content-type': {
+                  const: 'application/json',
+                },
+              },
+            },
+          },
+        },
+      },
+      {
+        if: {
+          required: ['body'],
+        },
+        then: {
+          properties: {
+            headers: {
+              required: ['content-type'],
+              properties: {
+                'content-type': {
+                  not: {
+                    const: 'application/json',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    ],
+  };
+}
+
+export function generateJSONSchemaForClass(lexiconClass) {
+  const properties = {};
+  const allRequiredFields = [];
+  const deprecatedProps = lexiconClass.deprecated_properties || {};
+  const activeProperties = Object.entries(lexiconClass.properties);
+
+  for (const [fieldName, fieldDef] of Object.entries(lexiconClass)) {
+    if (
+      [
+        'type',
+        'container_name',
+        'is_deprecated',
+        'deprecated_properties',
+        'description',
+        'required',
+        'properties',
+        'relationships',
+      ].includes(fieldName)
+    ) {
+      continue;
+    }
+
+    if (typeof fieldDef === 'object' && fieldDef !== null && 'type' in fieldDef) {
+      isEffectivelyRequired(fieldDef);
+      properties[fieldName] = mapLexiconTypeToJSONSchema(fieldDef);
+      if (!fieldDef.optional) {
+        allRequiredFields.push(fieldName);
+      }
+    }
+  }
+
+  for (const [propName, propDef] of activeProperties) {
+    if (!propDef.optional) {
+      allRequiredFields.push(propName);
+    }
+    isEffectivelyRequired(propDef);
+    const propertySchema = mapLexiconTypeToJSONSchema(propDef);
+
+    const deprecatedValue = deprecatedProps[propName];
+    if (deprecatedValue === true) {
+      propertySchema.deprecated = true;
+    } else if (Array.isArray(deprecatedValue)) {
+      propertySchema.deprecated_enum_values = deprecatedValue;
+    }
+
+    properties[propName] = propertySchema;
+  }
+
+  if (lexiconClass.type === 'address' && properties.unnormalized_address) {
+    const {
+      unnormalized_address,
+      street_name,
+      street_number,
+      street_pre_directional_text,
+      street_post_directional_text,
+      street_suffix_type,
+      ...commonProperties
+    } = properties;
+
+    const unnormalizedRequiredFields = [
+      'source_http_request',
+      'request_identifier',
+      'unnormalized_address',
+    ];
+
+    const structuredRequiredFields = allRequiredFields.filter(
+      field => field !== 'unnormalized_address'
+    );
+
+    const schema = {
+      $schema: 'https://json-schema.org/draft-07/schema#',
+      type: 'object',
+      title: lexiconClass.type,
+      description: `JSON Schema for ${lexiconClass.type} class in Elephant Lexicon`,
+      oneOf: [
+        {
+          type: 'object',
+          properties: {
+            ...commonProperties,
+            unnormalized_address,
+          },
+          required: unnormalizedRequiredFields,
+          additionalProperties: false,
+          description: 'Address with unnormalized format',
+        },
+        {
+          type: 'object',
+          properties: {
+            ...commonProperties,
+            street_name,
+            street_number,
+            street_pre_directional_text,
+            street_post_directional_text,
+            street_suffix_type,
+          },
+          required: structuredRequiredFields,
+          additionalProperties: false,
+          description: 'Address with structured fields',
+        },
+      ],
+    };
+
+    if (properties.source_http_request) {
+      const validationRules = generateHTTPRequestValidationRules();
+      return {
+        ...schema,
+        allOf: [
+          {
+            if: {
+              properties: {
+                source_http_request: {
+                  type: 'object',
+                },
+              },
+            },
+            then: {
+              properties: {
+                source_http_request: validationRules,
+              },
+            },
+          },
+        ],
+      };
+    }
+
+    return schema;
+  }
+
+  const baseSchema = {
+    $schema: 'https://json-schema.org/draft-07/schema#',
+    type: 'object',
+    title: lexiconClass.type,
+    description: `JSON Schema for ${lexiconClass.type} class in Elephant Lexicon`,
+    properties,
+    required: allRequiredFields,
+    additionalProperties: false,
+  };
+
+  if (lexiconClass.allOf) {
+    baseSchema.allOf = lexiconClass.allOf;
+  }
+
+  if (properties.source_http_request) {
+    const validationRules = generateHTTPRequestValidationRules();
+    return {
+      ...baseSchema,
+      allOf: [
+        {
+          if: {
+            properties: {
+              source_http_request: {
+                type: 'object',
+              },
+            },
+          },
+          then: {
+            properties: {
+              source_http_request: validationRules,
+            },
+          },
+        },
+      ],
+    };
+  }
+
+  return baseSchema;
+}
+
+export function generateJSONSchemaForRelationship(
+  relationship,
+  classCids,
+  { requireCids = false } = {}
+) {
+  const fromCid = classCids[relationship.from] || '';
+  const toCid = classCids[relationship.to] || '';
+  if (requireCids && (!fromCid || !toCid)) {
+    throw new Error(
+      `Relationship ${relationship.from}_to_${relationship.to} is missing class CID(s): from=${fromCid || '(empty)'}, to=${toCid || '(empty)'}`
+    );
+  }
+
+  return {
+    $schema: 'https://json-schema.org/draft-07/schema#',
+    type: 'object',
+    title: `${relationship.from}_to_${relationship.to}`,
+    description: `JSON Schema for relationship from ${relationship.from} to ${relationship.to}`,
+    properties: {
+      from: {
+        type: 'string',
+        cid: fromCid,
+        description: `Reference to ${relationship.from} class schema`,
+      },
+      to: {
+        type: 'string',
+        cid: toCid,
+        description: `Reference to ${relationship.to} class schema`,
+      },
+    },
+    required: ['from', 'to'],
+    additionalProperties: false,
+  };
+}
+
+function isOneToManyRelationship(relationshipType, oneToManyRelationships) {
+  if (!relationshipType) return false;
+  return oneToManyRelationships.includes(relationshipType);
+}
+
+export function generateJSONSchemaForDataGroup(
+  dataGroup,
+  relationshipCidsMap,
+  allDataGroupLabels,
+  { strict = false, blockchainClasses = null } = {}
+) {
+  const relationshipProperties = {};
+  const requiredRelationships = [];
+
+  const dataGroupRequired = dataGroup.required || [];
+  const oneToManyRelationships = dataGroup.one_to_many_relationships || [];
+  const deprecatedRelationships = dataGroup.deprecated_relationships || [];
+
+  Object.entries(relationshipCidsMap).forEach(
+    ([mapKey, { relKey: explicitRelKey, cid, relationshipType }]) => {
+      const key = explicitRelKey || mapKey;
+      if (strict && Object.hasOwn(relationshipProperties, relationshipType)) {
+        throw new Error(
+          `Data group "${dataGroup.label}" defines duplicate relationship_type "${relationshipType}" (${key})`
+        );
+      }
+
+      const isOneToMany = isOneToManyRelationship(relationshipType, oneToManyRelationships);
+      const isRequired = dataGroupRequired.includes(relationshipType);
+      const isDeprecated = deprecatedRelationships.includes(relationshipType);
+
+      const baseRelationshipSchema = isOneToMany
+        ? {
+            type: isRequired ? 'array' : ['array', 'null'],
+            items: {
+              type: 'string',
+              cid,
+              description: `Reference to ${key} relationship schema`,
+            },
+            minItems: 1,
+            description: isRequired
+              ? `Array of references to ${key} relationship schemas (required)`
+              : `Array of references to ${key} relationship schemas (can be null)`,
+          }
+        : {
+            type: isRequired ? 'string' : ['string', 'null'],
+            cid,
+            description: isRequired
+              ? `Reference to ${key} relationship schema (required)`
+              : `Reference to ${key} relationship schema (can be null)`,
+          };
+
+      if (isDeprecated) {
+        baseRelationshipSchema.deprecated = true;
+      }
+
+      relationshipProperties[relationshipType] = baseRelationshipSchema;
+
+      if (isRequired) {
+        requiredRelationships.push(relationshipType);
+      }
+    }
+  );
+
+  if (strict) {
+    const declaredRels = Array.isArray(dataGroup.relationships) ? dataGroup.relationships : [];
+    const declaredByType = new Map();
+    for (const rel of declaredRels) {
+      const rt = rel.relationship_type || `has_${rel.to}`;
+      declaredByType.set(rt, rel);
+    }
+    for (const req of dataGroupRequired) {
+      const decl = declaredByType.get(req);
+      if (!decl) {
+        throw new Error(
+          `Data group "${dataGroup.label}" requires "${req}", which is not declared in its relationships`
+        );
+      }
+      if (
+        blockchainClasses &&
+        blockchainClasses.has(decl.from) &&
+        blockchainClasses.has(decl.to) &&
+        !Object.hasOwn(relationshipProperties, req)
+      ) {
+        throw new Error(
+          `Data group "${dataGroup.label}" requires blockchain relationship "${req}", which was not emitted`
+        );
+      }
+    }
+  }
+
+  return {
+    $schema: 'https://json-schema.org/draft-07/schema#',
+    type: 'object',
+    title: dataGroup.label,
+    description: `JSON Schema for ${dataGroup.label} data group`,
+    properties: {
+      label: {
+        type: 'string',
+        description: 'Data group label',
+        enum: allDataGroupLabels,
+      },
+      relationships: {
+        type: 'object',
+        properties: relationshipProperties,
+        required: requiredRelationships,
+        additionalProperties: false,
+        description: 'Object of relationships in this data group, keyed by relationship_type',
+      },
+    },
+    required: ['label', 'relationships'],
+    additionalProperties: false,
+  };
+}
+
+/** Run `items` with at most `concurrency` in flight, preserving result order. */
+async function mapConcurrent(items, concurrency, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, worker)
+  );
+  return results;
+}
+
+/**
+ * Shared 3-pass orchestrator used by both the Vite plugin (local files) and scripts/publish-ipfs.mjs
+ * (Filebase IPFS pinning + manifest generation).
+ *
+ * Calls `emit({ key, fileName, canonical, schema, type, isExample })` for each object and expects
+ * `{ cid, uploaded }` back.
+ */
+export async function generateBlockchainCatalog(
+  lexiconData,
+  { emit, validateSchema = null, concurrency = 4, strict = false } = {}
+) {
+  const blockchainTag = lexiconData.tags?.find(tag => tag.name === 'blockchain');
+  if (!blockchainTag) {
+    throw new Error('No blockchain tag found in lexicon data');
+  }
+
+  const manifest = {};
+  const stats = { total: 0, uploaded: 0, reused: 0 };
+
+  const recordManifestEntry = (key, entry) => {
+    if (strict && Object.hasOwn(manifest, key)) {
+      const prev = manifest[key];
+      if (prev.ipfsCid !== entry.ipfsCid || prev.type !== entry.type) {
+        throw new Error(
+          `Manifest key collision for "${key}": existing=${JSON.stringify(prev)}, new=${JSON.stringify(entry)}`
+        );
+      }
+      throw new Error(`Duplicate manifest key emitted: "${key}"`);
+    }
+    manifest[key] = entry;
+  };
+
+  const emitObject = async descriptor => {
+    if (validateSchema && !descriptor.isExample) {
+      validateSchema(descriptor.schema, descriptor.fileName);
+    }
+    const result = await emit(descriptor);
+    stats.total += 1;
+    if (result.uploaded) stats.uploaded += 1;
+    else stats.reused += 1;
+    return result.cid;
+  };
+
+  // Validate blockchain tag entries
+  const seenClassNames = new Set();
+  const classItems = [];
+  for (const className of blockchainTag.classes) {
+    if (seenClassNames.has(className)) {
+      if (strict) {
+        throw new Error(`Duplicate class "${className}" in blockchain tag`);
+      }
+      continue;
+    }
+    seenClassNames.add(className);
+    const lexiconClass = lexiconData.classes.find(c => c.type === className);
+    if (!lexiconClass) {
+      if (strict) {
+        throw new Error(`Blockchain tag references undefined class "${className}"`);
+      }
+      continue;
+    }
+    classItems.push({ className, lexiconClass });
+  }
+
+  // Pass 1: Classes and class examples
+  const classResults = await mapConcurrent(
+    classItems,
+    concurrency,
+    async ({ className, lexiconClass }) => {
+      const schema = generateJSONSchemaForClass(lexiconClass);
+      const schemaCid = await emitObject({
+        key: className,
+        fileName: `${className}.json`,
+        canonical: canonicalize(schema),
+        schema,
+        type: 'class',
+        isExample: false,
+      });
+      const exampleCid = lexiconClass.example
+        ? await emitObject({
+            key: `${className}_example`,
+            fileName: `${className}_example.json`,
+            canonical: canonicalize(lexiconClass.example),
+            schema: lexiconClass.example,
+            type: 'class',
+            isExample: true,
+          })
+        : null;
+      return { className, schemaCid, exampleCid };
+    }
+  );
+
+  const classCids = {};
+  for (const { className, schemaCid, exampleCid } of classResults) {
+    classCids[className] = schemaCid;
+    recordManifestEntry(className, { ipfsCid: schemaCid, type: 'class' });
+    if (exampleCid !== null) {
+      recordManifestEntry(`${className}_example`, { ipfsCid: exampleCid, type: 'class' });
+    }
+  }
+
+  // Pass 2: Relationships and relationship examples
+  const allLexiconClassNames = new Set((lexiconData.classes || []).map(c => c.type));
+  const uniqueRelationships = new Map();
+  for (const dataGroup of lexiconData.data_groups) {
+    if (!Array.isArray(dataGroup.relationships)) continue;
+    const seenGroupRelTypes = new Set();
+    for (const relationship of dataGroup.relationships) {
+      const rt = relationship.relationship_type || `has_${relationship.to}`;
+      if (strict && seenGroupRelTypes.has(rt)) {
+        throw new Error(
+          `Data group "${dataGroup.label}" defines duplicate relationship_type "${rt}"`
+        );
+      }
+      seenGroupRelTypes.add(rt);
+
+      if (strict) {
+        if (!allLexiconClassNames.has(relationship.from)) {
+          throw new Error(
+            `Data group "${dataGroup.label}" relationship "${rt}" references undefined class "${relationship.from}"`
+          );
+        }
+        if (!allLexiconClassNames.has(relationship.to)) {
+          throw new Error(
+            `Data group "${dataGroup.label}" relationship "${rt}" references undefined class "${relationship.to}"`
+          );
+        }
+      }
+
+      if (seenClassNames.has(relationship.from) && seenClassNames.has(relationship.to)) {
+        const relKey = `${relationship.from}_to_${relationship.to}`;
+        const existing = uniqueRelationships.get(relKey);
+        if (!existing) {
+          uniqueRelationships.set(relKey, {
+            relationship,
+            relationshipTypes: new Set([rt, `has_${relationship.to}`]),
+          });
+        } else {
+          existing.relationshipTypes.add(rt);
+          existing.relationshipTypes.add(`has_${relationship.to}`);
+        }
+      }
+    }
+  }
+
+  const relationshipClass = lexiconData.classes.find(c => c.type === 'relationship');
+  const relationshipExamples = relationshipClass?.examples || [];
+  const matchedExamples = new Set();
+
+  const relEntries = [...uniqueRelationships.entries()];
+  const relResults = await mapConcurrent(
+    relEntries,
+    concurrency,
+    async ([relKey, { relationship, relationshipTypes }]) => {
+      const relSchema = generateJSONSchemaForRelationship(relationship, classCids, {
+        requireCids: strict,
+      });
+      const relCid = await emitObject({
+        key: relKey,
+        fileName: `${relKey}.json`,
+        canonical: canonicalize(relSchema),
+        schema: relSchema,
+        type: 'relationship',
+        isExample: false,
+      });
+
+      const examplesForType = relationshipExamples.filter(example =>
+        relationshipTypes.has(example.type)
+      );
+      const exampleEntries = [];
+      for (const example of examplesForType) {
+        matchedExamples.add(example);
+        const exampleKey = `relationship_${example.type}_example`;
+        const exampleCid = await emitObject({
+          key: exampleKey,
+          fileName: `${relKey}_${example.type}_example.json`,
+          canonical: canonicalize(example),
+          schema: example,
+          type: 'class',
+          isExample: true,
+        });
+        exampleEntries.push({ key: exampleKey, cid: exampleCid });
+      }
+      return { relKey, relCid, exampleEntries };
+    }
+  );
+
+  if (strict) {
+    const unmatched = relationshipExamples.filter(example => !matchedExamples.has(example));
+    if (unmatched.length > 0) {
+      throw new Error(
+        `Relationship examples do not match any blockchain relationship: ${unmatched.map(e => e.type).join(', ')}`
+      );
+    }
+  }
+
+  const relationshipCids = {};
+  for (const { relKey, relCid, exampleEntries } of relResults) {
+    relationshipCids[relKey] = relCid;
+    recordManifestEntry(relKey, { ipfsCid: relCid, type: 'relationship' });
+    for (const { key, cid } of exampleEntries) {
+      recordManifestEntry(key, { ipfsCid: cid, type: 'class' });
+    }
+  }
+
+  // Pass 3: Data groups and data group examples
+  const allDataGroupLabels = lexiconData.data_groups.map(g => g.label);
+  const groupItems = [];
+  for (const dataGroup of lexiconData.data_groups) {
+    const groupRelationshipCidsMap = {};
+    if (Array.isArray(dataGroup.relationships)) {
+      for (const relationship of dataGroup.relationships) {
+        const relKey = `${relationship.from}_to_${relationship.to}`;
+        if (Object.hasOwn(relationshipCids, relKey)) {
+          const relationshipType = relationship.relationship_type || `has_${relationship.to}`;
+          if (strict && Object.hasOwn(groupRelationshipCidsMap, relationshipType)) {
+            throw new Error(
+              `Data group "${dataGroup.label}" defines duplicate relationship_type "${relationshipType}" (${relKey})`
+            );
+          }
+          groupRelationshipCidsMap[relationshipType] = {
+            relKey,
+            cid: relationshipCids[relKey],
+            relationshipType,
+          };
+        }
+      }
+    }
+    if (Object.keys(groupRelationshipCidsMap).length === 0) {
+      if (strict) {
+        throw new Error(
+          `Data group "${dataGroup.label}" emitted no valid blockchain relationships`
+        );
+      }
+      continue;
+    }
+    groupItems.push({
+      dataGroup,
+      groupKey: dataGroup.label.replace(/\s+/g, '_'),
+      groupRelationshipCidsMap,
+    });
+  }
+
+  const groupResults = await mapConcurrent(
+    groupItems,
+    concurrency,
+    async ({ dataGroup, groupKey, groupRelationshipCidsMap }) => {
+      const groupSchema = generateJSONSchemaForDataGroup(
+        dataGroup,
+        groupRelationshipCidsMap,
+        allDataGroupLabels,
+        { strict, blockchainClasses: seenClassNames }
+      );
+      const groupCid = await emitObject({
+        key: groupKey,
+        fileName: `${groupKey}.json`,
+        canonical: canonicalize(groupSchema),
+        schema: groupSchema,
+        type: 'dataGroup',
+        isExample: false,
+      });
+      const exampleCid = dataGroup.example
+        ? await emitObject({
+            key: `${groupKey}_example`,
+            fileName: `${groupKey}_example.json`,
+            canonical: canonicalize(dataGroup.example),
+            schema: dataGroup.example,
+            type: 'class',
+            isExample: true,
+          })
+        : null;
+      return { groupKey, groupCid, exampleCid };
+    }
+  );
+
+  for (const { groupKey, groupCid, exampleCid } of groupResults) {
+    recordManifestEntry(groupKey, { ipfsCid: groupCid, type: 'dataGroup' });
+    if (exampleCid !== null) {
+      recordManifestEntry(`${groupKey}_example`, { ipfsCid: exampleCid, type: 'class' });
+    }
+  }
+
+  const manifestJson = JSON.stringify(manifest, null, 2);
+  return { manifest, manifestJson, stats };
+}
