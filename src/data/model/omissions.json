@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "e86dc3dc2a3a7494b1654f214c58efd2510bb81a",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:508069c0d0f0fb9484707ef0ae818a00ea78bd9af6a7bf7620c807a56af51f3f"
+    "digest": "sha256:ec54457d39abc1429a730d156622d63310c2b3f8da851169191b8b4c74194c03"
   },
   "decisions": [
     {
@@ -695,24 +695,6 @@
     {
       "class": "loan_timeline",
       "property": "unpaid_principal_interest_balance_amount",
-      "from": "decimal",
-      "to": "number"
-    },
-    {
-      "class": "loan",
-      "property": "loan_amount",
-      "from": "decimal",
-      "to": "number"
-    },
-    {
-      "class": "loan",
-      "property": "note_amount",
-      "from": "decimal",
-      "to": "number"
-    },
-    {
-      "class": "loan",
-      "property": "note_rate_percent",
       "from": "decimal",
       "to": "number"
     },
@@ -2016,10 +1998,10 @@
   "counts": {
     "vertices": 213,
     "classRelationships": 427,
-    "dataGroupRelationships": 98,
+    "dataGroupRelationships": 99,
     "relationshipsOmitted": 12,
-    "definitions": 738,
-    "typeMappings": 217,
+    "definitions": 739,
+    "typeMappings": 214,
     "normalizations": 5,
     "droppedConstraints": 32,
     "droppedProperties": 36

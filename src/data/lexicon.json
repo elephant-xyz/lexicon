@@ -16205,7 +16205,10 @@
           ]
         },
         "loan_amount": {
-          "type": "decimal",
+          "type": [
+            "number",
+            "null"
+          ],
           "format": "currency",
           "comment": "Loan amount refers to the total amount of money that a borrower borrows from a lender to purchase a property. This amount is typically based on the purchase price of the property, minus any down payment that the borrower is able to make."
         },
@@ -16258,7 +16261,10 @@
           ]
         },
         "note_amount": {
-          "type": "decimal",
+          "type": [
+            "number",
+            "null"
+          ],
           "format": "currency",
           "comment": "The amount to be repaid as disclosed on the note."
         },
@@ -16272,7 +16278,10 @@
           "minLength": 1
         },
         "note_rate_percent": {
-          "type": "decimal",
+          "type": [
+            "number",
+            "null"
+          ],
           "format": "rate_percent",
           "comment": "The actual interest rate as disclosed on the note."
         },
@@ -16290,7 +16299,10 @@
           ]
         },
         "prepayment_penalty_indicator": {
-          "type": "boolean",
+          "type": [
+            "boolean",
+            "null"
+          ],
           "comment": "Indicates whether the loan includes a penalty charged to the borrower in the event of prepayment."
         }
       },
@@ -27445,6 +27457,12 @@
         },
         {
           "type": "relationship",
+          "from": "company",
+          "to": "loan",
+          "relationship_type": "company_has_loan"
+        },
+        {
+          "type": "relationship",
           "from": "property",
           "to": "fact_sheet",
           "relationship_type": "property_has_fact_sheet"
@@ -27462,12 +27480,10 @@
           "relationship_type": "person_has_fact_sheet"
         }
       ],
-      "required": [
-        "property_has_loan",
-        "person_has_loan"
-      ],
+      "required": [],
       "one_to_many_relationships": [
         "person_has_loan",
+        "company_has_loan",
         "property_has_fact_sheet",
         "loan_has_fact_sheet",
         "person_has_fact_sheet"

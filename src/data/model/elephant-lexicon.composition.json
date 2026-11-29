@@ -293,6 +293,7 @@
       "company_connection__has_product_configuration",
       "company_has_communication",
       "company_has_fact_sheet",
+      "company_has_loan",
       "company_has_mailing_address",
       "company_has_property",
       "company_relation__has_company_connectivity",
@@ -760,7 +761,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "e86dc3dc2a3a7494b1654f214c58efd2510bb81a",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:508069c0d0f0fb9484707ef0ae818a00ea78bd9af6a7bf7620c807a56af51f3f"
+        "digest": "sha256:ec54457d39abc1429a730d156622d63310c2b3f8da851169191b8b4c74194c03"
       }
     ],
     "topVertex": {
@@ -19027,6 +19028,32 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County, Property Management)."
+      }
+    },
+    {
+      "definitionId": "company_has_loan",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "company_has_loan",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "company_has_loan"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "import",
+          "importAlias": "base",
+          "definitionId": "company"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "loan"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Mortgage)."
       }
     },
     {
