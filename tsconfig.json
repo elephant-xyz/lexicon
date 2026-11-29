@@ -25,7 +25,8 @@
     }
   },
   "include": [
-    "src"
+    "src",
+    "vite-plugins"
   ],
   "exclude": [
     "node_modules"

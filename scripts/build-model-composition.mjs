@@ -18,18 +18,16 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:ec54457d39abc1429a730d156622d63310c2b3f8da851169191b8b4c74194c03';
-export const SOURCE_REVISION = 'e86dc3dc2a3a7494b1654f214c58efd2510bb81a';
+  'sha256:b18b2029c8821f62e13bc2136a90e9220a5ec4b9909539c1f403106041f57814';
+export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =
   'sha256:07e2289b6eab0d55eefc229b4b34375ba8be941905e63c39d1943fb1c66882a5';
 export const BASE_RELEASE_ID = 'model-shared-base-v2.0.0';
 export const BASE_RELEASE_DIGEST =
   'sha256:c8309ebae693d026ec33f0f862639eb85b61f77cfc166c499e5ead4655f56f41';
-export const COMPILED_DIGEST =
-  'sha256:0f9a400f71675313652b484cb49f68f332f8b2a192bfcc0bf9349bfc3854bdf3';
-export const DEPENDENCY_LOCK_DIGEST =
-  'sha256:a657cddf7dc63b924ba8ed596dce724a5a7d5ff8b8f6e14e6a9e48a62ff27362';
+export const COMPILED_DIGEST = null;
+export const DEPENDENCY_LOCK_DIGEST = null;
 export const GOVERNANCE_BASE_RELEASE_ID = 'rel-30b456730cd6ee29';
 export const DOCUMENT_ARTIFACT_ID = 'elephant-lexicon-contract-1-1-compatibility';
 const BASE_LABELS = new Set(['person', 'company', 'address', 'payment']);
@@ -221,14 +219,15 @@ export function buildModelComposition({ lexicon, choices, runtime = {}, compatib
     .digest('hex')}`;
   compatibility.model = {
     governanceBaseReleaseId: GOVERNANCE_BASE_RELEASE_ID,
+    compilationStatus: COMPILED_DIGEST ? 'COMPILED' : 'UNVERIFIED_PENDING_RECOMPILE',
     sourceDigest,
     sourceByteLength: sourceBytes.byteLength,
     candidateDigest,
     plannedReleaseId: `rel-${candidateDigest.slice(7, 23)}`,
     compiledDigest: COMPILED_DIGEST,
-    compiledByteLength: 468058,
+    compiledByteLength: COMPILED_DIGEST ? 468058 : null,
     dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,
-    dependencyLockByteLength: 267,
+    dependencyLockByteLength: DEPENDENCY_LOCK_DIGEST ? 267 : null,
     compilerVersion: '2.2.0',
     profileVersion: 'model-persist-lexicon/v2',
     persistSchemaRevision: '2e1418890c18af9ccba3eb3b6bb27f575527c555',

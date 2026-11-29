@@ -1,9 +1,9 @@
 {
   "source": {
     "repository": "https://github.com/elephant-xyz/lexicon",
-    "revision": "e86dc3dc2a3a7494b1654f214c58efd2510bb81a",
+    "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:ec54457d39abc1429a730d156622d63310c2b3f8da851169191b8b4c74194c03"
+    "digest": "sha256:b18b2029c8821f62e13bc2136a90e9220a5ec4b9909539c1f403106041f57814"
   },
   "decisions": [
     {
@@ -1361,18 +1361,6 @@
   ],
   "normalizations": [
     {
-      "class": "unnormalized_address",
-      "property": "county_jurisdiction",
-      "kind": "enumDuplicatesRemoved",
-      "removed": 2
-    },
-    {
-      "class": "layout",
-      "property": "space_type",
-      "kind": "enumDuplicatesRemoved",
-      "removed": 2
-    },
-    {
       "class": "lead",
       "property": "has_employment",
       "kind": "relationshipTargetDuplicatesRemoved",
@@ -1976,17 +1964,6 @@
       "reason": "targets [\"class\"] are not lexicon classes"
     },
     {
-      "from": "sales_history",
-      "name": "property_has_sales_history",
-      "targets": [
-        "file"
-      ],
-      "groups": [
-        "Sales History"
-      ],
-      "reason": "relationship_type property_has_sales_history is also declared as property -> sales_history; a label has one endpoint pair"
-    },
-    {
       "from": "property_seed",
       "name": "property_seed",
       "targets": [
@@ -1998,11 +1975,11 @@
   "counts": {
     "vertices": 213,
     "classRelationships": 427,
-    "dataGroupRelationships": 99,
-    "relationshipsOmitted": 12,
-    "definitions": 739,
+    "dataGroupRelationships": 100,
+    "relationshipsOmitted": 11,
+    "definitions": 740,
     "typeMappings": 214,
-    "normalizations": 5,
+    "normalizations": 3,
     "droppedConstraints": 32,
     "droppedProperties": 36
   }

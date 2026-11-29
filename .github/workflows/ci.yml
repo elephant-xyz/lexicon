@@ -54,6 +54,9 @@ jobs:
       - name: Run tests with coverage
         run: npm run test:coverage
 
+      - name: Validate IPFS schema catalog (dry-run)
+        run: npm run publish:ipfs:dry-run
+
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v4
         with:

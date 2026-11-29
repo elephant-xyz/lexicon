@@ -12,7 +12,7 @@ export default [
 
   // TypeScript and React files
   {
-    files: ['**/*.{js,jsx,ts,tsx}'],
+    files: ['**/*.{js,jsx,mjs,ts,tsx}'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -131,6 +131,24 @@ export default [
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
       },
+    },
+  },
+
+  // Node CLI scripts
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        AbortSignal: 'readonly',
+        Blob: 'readonly',
+        FormData: 'readonly',
+        Response: 'readonly',
+        structuredClone: 'readonly',
+      },
+    },
+    rules: {
+      'no-console': 'off',
+      'no-redeclare': 'off',
     },
   },
 

@@ -30,7 +30,7 @@ describe('published Filebase catalog reader', () => {
     process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: vi.fn().mockResolvedValue(manifest) })
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(manifest), { status: 200 }))
     );
 
     const response = await handler();
@@ -48,7 +48,7 @@ describe('published Filebase catalog reader', () => {
     process.env.LEXICON_MANIFEST_URL = 'https://ipfs.filebase.io/ipfs/bafy-manifest';
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: vi.fn().mockResolvedValue(manifest) })
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(manifest), { status: 200 }))
     );
 
     const response = await handler();
@@ -58,5 +58,56 @@ describe('published Filebase catalog reader', () => {
       'https://ipfs.filebase.io/ipfs/bafy-manifest',
       expect.objectContaining({ cache: 'no-store' })
     );
+  });
+
+  it('retries transient 502 and dropped-body responses before succeeding', async () => {
+    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 502 })
+      .mockResolvedValueOnce({
+        ok: true,
+        text: vi.fn().mockRejectedValue(new TypeError('body stream interrupted')),
+      })
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await handler();
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects an empty manifest object with 502 without retrying', async () => {
+    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await handler();
+
+    expect(response.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails fast on malformed JSON body with 502 without retrying', async () => {
+    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await handler();
+
+    expect(response.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails fast on non-retryable HTTP 404 without retrying', async () => {
+    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 404 });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await handler();
+
+    expect(response.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

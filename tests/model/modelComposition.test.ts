@@ -64,14 +64,15 @@ type Built = {
     verdict: string;
     model: {
       governanceBaseReleaseId: string;
+      compilationStatus: string;
       sourceDigest: string;
       sourceByteLength: number;
       candidateDigest: string;
       plannedReleaseId: string;
-      compiledDigest: string;
-      compiledByteLength: number;
-      dependencyLockDigest: string;
-      dependencyLockByteLength: number;
+      compiledDigest: string | null;
+      compiledByteLength: number | null;
+      dependencyLockDigest: string | null;
+      dependencyLockByteLength: number | null;
     };
   };
 };
@@ -200,7 +201,7 @@ describe('Model composition of the Elephant lexicon', () => {
     }
   });
 
-  it('keeps every installed definition and adds exactly 234 relationships', () => {
+  it('keeps every installed definition and adds exactly 235 relationships', () => {
     expect(built.compatibility.baseline).toMatchObject({
       digest: ACTIVE_EXTENSION_DIGEST,
       vertices: 213,
@@ -210,10 +211,10 @@ describe('Model composition of the Elephant lexicon', () => {
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
       vertices: 213,
-      relationships: 526,
+      relationships: 527,
     });
     expect(built.compatibility.delta.addedVertices).toEqual([]);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(234);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(235);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -224,14 +225,15 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.verdict).toBe('ZERO_BREAKING_STRICT_ADDITIVE');
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
-      sourceDigest: 'sha256:123c18ba510fb640448f76dcb7d85d41c9b956a4f198b97b21fc5abaee5dafb1',
-      sourceByteLength: 1106896,
-      candidateDigest: 'sha256:d9c565b33e34430eb11b34ca8e4db9e6604328e1f785ab285f58942ba7573d97',
-      plannedReleaseId: 'rel-d9c565b33e34430e',
+      compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
+      sourceDigest: 'sha256:690cf96f0d78088c5b518b86b77a56ce5c50e8e6671f621d8c82cd393caa4544',
+      sourceByteLength: 1107621,
+      candidateDigest: 'sha256:92316225ba98a0f9b8247edc72745dd808864c1f12b046ad9cd9cfa421bc3b72',
+      plannedReleaseId: 'rel-92316225ba98a0f9',
       compiledDigest: COMPILED_DIGEST,
-      compiledByteLength: 468058,
+      compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,
-      dependencyLockByteLength: 267,
+      dependencyLockByteLength: null,
     });
   });
 
