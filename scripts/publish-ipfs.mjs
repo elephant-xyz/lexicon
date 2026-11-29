@@ -213,8 +213,8 @@ export async function filebaseRpc(
         .map(line => JSON.parse(line));
     }
 
-    // Kubo reports an unpinned CID as HTTP 500 "not pinned"; check full body and never retry it.
-    const isNotPinned = status === 500 && /not pinned/i.test(text);
+    // Filebase reports an unpinned CID as HTTP 400 (Kubo as HTTP 500) "not pinned"; check full body and never retry it.
+    const isNotPinned = (status === 400 || status === 500) && /not pinned/i.test(text);
     const preview = text.slice(0, 200);
     const detail =
       isNotPinned && !/not pinned/i.test(preview) ? `${preview} ... (not pinned)` : preview;
@@ -277,7 +277,8 @@ export async function isPinned(
     }
     if (
       error?.notPinned ||
-      ((error?.status === 500 || error?.status == null) && /not pinned/i.test(error.message))
+      ((error?.status === 400 || error?.status === 500 || error?.status == null) &&
+        /not pinned/i.test(error.message))
     ) {
       return false;
     }
@@ -761,9 +762,11 @@ export async function publishManifestAndIpns(
     }
     log(`name/publish: ${JSON.stringify(published)}`);
     const publishedName = published?.Name;
-    if (publishedName !== cleanId) {
+    // Standard Kubo returns the k51... peer ID in Name; Filebase returns the IPNS key name
+    // (already verified against LEXICON_IPNS_ID via key/list and re-verified via name/resolve below).
+    if (publishedName !== cleanId && publishedName !== cleanKey) {
       throw new Error(
-        `IPNS key ${cleanKey} published to ${publishedName}, expected LEXICON_IPNS_ID=${cleanId}`
+        `IPNS key ${cleanKey} published to ${publishedName}, expected LEXICON_IPNS_ID=${cleanId} or key ${cleanKey}`
       );
     }
 

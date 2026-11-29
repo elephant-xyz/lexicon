@@ -384,13 +384,29 @@ describe('scripts/publish-ipfs.mjs', () => {
       })
     ).toBe(true);
 
+    // Both Kubo HTTP 500 and Filebase HTTP 400 "not pinned" return false quietly (no warning)
+    const quietWarnings: string[] = [];
     expect(
       await isPinned('bafkrei123', {
         call: async () => {
           throw new Error('pin/ls: HTTP 500 {"Message":"path is not pinned"}');
         },
+        log: (m: string) => quietWarnings.push(m),
       })
     ).toBe(false);
+    expect(
+      await isPinned('bafkrei123', {
+        call: async () => {
+          const err: any = new Error(
+            'pin/ls: HTTP 400 {"Message":"path \'bafkrei123\' is not pinned","Code":1,"Type":"error"}'
+          );
+          err.status = 400;
+          throw err;
+        },
+        log: (m: string) => quietWarnings.push(m),
+      })
+    ).toBe(false);
+    expect(quietWarnings).toEqual([]);
 
     // Non-auth transient error falls through with warning instead of aborting publish
     const warnings: string[] = [];
@@ -523,7 +539,8 @@ describe('scripts/publish-ipfs.mjs', () => {
         return [{ Path: `/ipfs/${manifestCid}` }];
       }
       if (rpcPath.startsWith('name/publish?')) {
-        return [{ Name: ipnsId, Value: `/ipfs/${manifestCid}` }];
+        // Filebase returns the key name in Name (while Kubo returns the k51... ID); both are accepted
+        return [{ Name: 'elephant-lexicon', Value: manifestCid }];
       }
       throw new Error(`unexpected rpc ${rpcPath}`);
     });
