@@ -444,6 +444,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     // Exact HEAD === origin/main succeeds
     expect(
       requireMainHead('/repo', {
+        env: {},
         runGit: (...args: string[]) =>
           args[0] === 'fetch' || args[0] === 'status' ? '' : 'abc123',
       })
@@ -452,6 +453,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     // Two-push sequence: docs-only commit landed on origin/main while HEAD is an ancestor with identical publish inputs -> allowed
     expect(
       requireMainHead('/repo', {
+        env: {},
         runGit: (...args: string[]) => {
           if (args[0] === 'fetch' || args[0] === 'status' || args[0] === 'merge-base') return '';
           if (args[0] === 'diff') return '';
@@ -463,6 +465,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     // Two-push sequence: origin/main updated src/data/lexicon.json after checkout -> rejected as stale
     expect(() =>
       requireMainHead('/repo', {
+        env: {},
         runGit: (...args: string[]) => {
           if (args[0] === 'fetch' || args[0] === 'merge-base') return '';
           if (args[0] === 'diff') return 'src/data/lexicon.json';
@@ -474,6 +477,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     // Diverged / non-ancestor commit -> rejected as non-main
     expect(() =>
       requireMainHead('/repo', {
+        env: {},
         runGit: (...args: string[]) => {
           if (args[0] === 'fetch') return '';
           if (args[0] === 'merge-base') throw new Error('exit 1');
@@ -498,6 +502,7 @@ describe('scripts/publish-ipfs.mjs', () => {
 
     expect(() =>
       requireMainHead('/repo', {
+        env: {},
         runGit: (...args: string[]) =>
           args[0] === 'fetch' ? '' : args[0] === 'status' ? ' M src/data/lexicon.json' : 'abc123',
       })
