@@ -60,6 +60,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -220,6 +236,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -389,6 +421,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -541,6 +589,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -1458,6 +1522,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -1526,6 +1606,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -3482,6 +3578,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -3617,6 +3729,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -5990,6 +6118,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -7526,6 +7670,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -10928,6 +11088,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -12306,6 +12482,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -13142,6 +13334,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -13363,6 +13571,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -15088,6 +15312,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -16127,6 +16367,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -16344,6 +16600,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -17769,6 +18041,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -18767,6 +19055,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -18834,6 +19138,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -18983,6 +19303,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -19412,6 +19748,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -20264,6 +20616,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -20385,6 +20753,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -20516,6 +20900,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -20814,6 +21214,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -22267,6 +22683,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -22386,6 +22818,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -23337,6 +23785,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -23430,6 +23894,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -24879,6 +25359,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -25150,6 +25646,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -25278,6 +25790,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
@@ -26118,6 +26646,22 @@
                     null
                   ],
                   "comment": "Content-Type header for the request, indicating the media type of the resource."
+                },
+                "tenantId": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+                },
+                "tenantName": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant name header."
+                },
+                "Tyler-TenantUrl": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant URL header."
+                },
+                "Tyler-Tenant-Culture": {
+                  "type": "string",
+                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
                 }
               },
               "additionalProperties": false
