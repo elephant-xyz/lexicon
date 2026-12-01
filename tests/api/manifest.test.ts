@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import handler from '../../api/manifest';
+import handler, { PUBLISHED_LEXICON_IPNS } from '../../api/manifest';
 
 const manifest = {
   property: {
@@ -21,13 +21,9 @@ describe('published Filebase catalog reader', () => {
     delete process.env.LEXICON_MANIFEST_URL;
   });
 
-  it('asks for the Filebase pointer when none is configured', async () => {
-    const response = await handler();
-    expect(response.status).toBe(503);
-  });
-
-  it('reads the live Filebase IPNS catalog', async () => {
-    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
+  it('reads the published lexicon IPNS catalog, whatever the deployment settings say', async () => {
+    process.env.LEXICON_MANIFEST_IPNS = 'k51-some-other-name';
+    process.env.LEXICON_MANIFEST_URL = 'https://ipfs.filebase.io/ipfs/bafy-pinned-old-catalog';
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(new Response(JSON.stringify(manifest), { status: 200 }))
@@ -37,31 +33,15 @@ describe('published Filebase catalog reader', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('X-Lexicon-Manifest-Source')).toBe('filebase');
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith(
-      'https://ipfs.filebase.io/ipns/k51-example',
+      `https://ipfs.filebase.io/ipns/${PUBLISHED_LEXICON_IPNS}`,
       expect.objectContaining({ cache: 'no-store' })
     );
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
 
-  it('reads a direct Filebase catalog URL', async () => {
-    process.env.LEXICON_MANIFEST_URL = 'https://ipfs.filebase.io/ipfs/bafy-manifest';
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify(manifest), { status: 200 }))
-    );
-
-    const response = await handler();
-
-    expect(response.status).toBe(200);
-    expect(fetch).toHaveBeenCalledWith(
-      'https://ipfs.filebase.io/ipfs/bafy-manifest',
-      expect.objectContaining({ cache: 'no-store' })
-    );
-  });
-
   it('retries transient 502 and dropped-body responses before succeeding', async () => {
-    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 502 })
@@ -79,7 +59,6 @@ describe('published Filebase catalog reader', () => {
   });
 
   it('rejects an empty manifest object with 502 without retrying', async () => {
-    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
     const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
@@ -90,7 +69,6 @@ describe('published Filebase catalog reader', () => {
   });
 
   it('fails fast on malformed JSON body with 502 without retrying', async () => {
-    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
     const fetchMock = vi.fn().mockResolvedValue(new Response('{', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
@@ -101,7 +79,6 @@ describe('published Filebase catalog reader', () => {
   });
 
   it('fails fast on non-retryable HTTP 404 without retrying', async () => {
-    process.env.LEXICON_MANIFEST_IPNS = 'k51-example';
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 404 });
     vi.stubGlobal('fetch', fetchMock);
 

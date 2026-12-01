@@ -29,10 +29,13 @@ function isManifest(value: unknown): value is Record<string, ManifestEntry> {
   );
 }
 
-function catalogUrl(): string | null {
-  const ipns = process.env.LEXICON_MANIFEST_IPNS?.trim();
-  if (ipns) return `https://ipfs.filebase.io/ipns/${ipns}`;
-  return process.env.LEXICON_MANIFEST_URL?.trim() || null;
+// The one IPNS name the publish workflow writes (repository variable LEXICON_IPNS_ID; publish-ipfs.mjs refuses any
+// other). Reading it here, instead of a deployment setting, keeps /api/manifest on the catalog every merge publishes.
+export const PUBLISHED_LEXICON_IPNS =
+  'k51qzi5uqu5dgf5wuxw5fm9kucczml4m6g0lbo0ljmg7qtx6zdx0h41zitehgp';
+
+function catalogUrl(): string {
+  return `https://ipfs.filebase.io/ipns/${PUBLISHED_LEXICON_IPNS}`;
 }
 
 async function fetchManifestWithRetry(url: string): Promise<Record<string, ManifestEntry>> {
@@ -88,18 +91,6 @@ async function fetchManifestWithRetry(url: string): Promise<Record<string, Manif
 
 export default async function handler(): Promise<Response> {
   const url = catalogUrl();
-  if (!url) {
-    return new Response(
-      JSON.stringify({
-        error:
-          'Set LEXICON_MANIFEST_IPNS or LEXICON_MANIFEST_URL to the published Filebase catalog.',
-      }),
-      {
-        status: 503,
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-      }
-    );
-  }
 
   try {
     const value = await fetchManifestWithRetry(url);
