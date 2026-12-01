@@ -31,7 +31,8 @@ function isManifest(value: unknown): value is Record<string, ManifestEntry> {
 
 // The one IPNS name the publish workflow writes (repository variable LEXICON_IPNS_ID; publish-ipfs.mjs refuses any
 // other). Reading it here, instead of a deployment setting, keeps /api/manifest on the catalog every merge publishes.
-export const PUBLISHED_LEXICON_IPNS = 'k51qzi5uqu5dgf5wuxw5fm9kucczml4m6g0lbo0ljmg7qtx6zdx0h41zitehgp';
+export const PUBLISHED_LEXICON_IPNS =
+  'k51qzi5uqu5dgf5wuxw5fm9kucczml4m6g0lbo0ljmg7qtx6zdx0h41zitehgp';
 
 function catalogUrl(): string {
   return `https://ipfs.filebase.io/ipns/${PUBLISHED_LEXICON_IPNS}`;
