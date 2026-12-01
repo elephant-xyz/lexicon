@@ -27356,6 +27356,12 @@
           "from": "address",
           "to": "parcel",
           "relationship_type": "address_has_parcel"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "parcel",
+          "relationship_type": "property_has_parcel"
         }
       ],
       "required": [],
