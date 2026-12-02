@@ -554,6 +554,7 @@
       "loan_application_process__has_property",
       "loan_application_process__has_w2",
       "loan_has_fact_sheet",
+      "loan_has_file",
       "lot_has_fact_sheet",
       "mailpiece__has_customer_contact",
       "mapping__has_from_graph_entity",
@@ -762,7 +763,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:5c96eb855044433f3621967251f2a5d1086535039ea99629d2d1ee3771991628"
+        "digest": "sha256:f9c45de8c95b434adc97ce797c2f60c115edb788ed6e5bfd142fa246e540e7e0"
       }
     ],
     "topVertex": {
@@ -25631,6 +25632,31 @@
         "to": {
           "scope": "local",
           "definitionId": "fact_sheet"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Mortgage)."
+      }
+    },
+    {
+      "definitionId": "loan_has_file",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "loan_has_file",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "loan_has_file"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "loan"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "file"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Mortgage)."
