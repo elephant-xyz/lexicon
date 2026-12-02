@@ -16556,16 +16556,6 @@
             "null"
           ],
           "comment": "Indicates whether the loan includes a penalty charged to the borrower in the event of prepayment."
-        },
-        "document_s3_uri": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "uri",
-          "comment": "S3 URI of the recorded mortgage instrument's source PDF in the Elephant mortgage-documents bucket, for example s3://elephant-mortgage-documents-904370092316/documents/FL/hillsborough/2021/2021653645/document.pdf. The document stays in S3; only the link is stored (no raw PDF bytes, no IPFS pinning).",
-          "minLength": 1,
-          "optional": true
         }
       },
       "relationships": {}
@@ -28009,6 +27999,12 @@
         },
         {
           "type": "relationship",
+          "from": "loan",
+          "to": "file",
+          "relationship_type": "loan_has_file"
+        },
+        {
+          "type": "relationship",
           "from": "person",
           "to": "fact_sheet",
           "relationship_type": "person_has_fact_sheet"
@@ -28020,6 +28016,7 @@
         "company_has_loan",
         "property_has_fact_sheet",
         "loan_has_fact_sheet",
+        "loan_has_file",
         "person_has_fact_sheet"
       ]
     },
