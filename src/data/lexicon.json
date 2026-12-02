@@ -11151,6 +11151,7 @@
             "jpeg",
             "png",
             "txt",
+            "pdf",
             null
           ],
           "comment": "The format or MIME type of the file.",
