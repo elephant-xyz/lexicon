@@ -526,5 +526,9 @@
   "Sale_Availability": {
     "ipfsCid": "",
     "type": "dataGroup"
+  },
+  "loan_to_file": {
+    "ipfsCid": "",
+    "type": "relationship"
   }
 }

@@ -13,7 +13,7 @@
     "baseReleaseId": "model-shared-base-v2.0.0",
     "baseReleaseDigest": "sha256:c8309ebae693d026ec33f0f862639eb85b61f77cfc166c499e5ead4655f56f41",
     "vertices": 213,
-    "relationships": 527
+    "relationships": 528
   },
   "delta": {
     "addedVertices": [],
@@ -67,6 +67,7 @@
       "lead__has_employment",
       "loan_application_process__has_employment",
       "loan_has_fact_sheet",
+      "loan_has_file",
       "lot_has_fact_sheet",
       "ontology__has_product_family",
       "outage__has_product",
@@ -274,10 +275,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:3801be8814fbb898894a038c2f15bf012d7891b7b513e9fbf307b051e59a0914",
-    "sourceByteLength": 1107627,
-    "candidateDigest": "sha256:fe519c7356413a3f8c570716952c2da3626e90e459ed4c268c26b27ead93fd05",
-    "plannedReleaseId": "rel-fe519c7356413a3f",
+    "sourceDigest": "sha256:a5707e6eeb820b4daf6448d1411bb4edda4ba23953fb02132d8adb2f7278bcc0",
+    "sourceByteLength": 1108302,
+    "candidateDigest": "sha256:c8ff6e93a0ac7cf350d3b7f287ade217601309be70dcb095aacbd68ccd208d41",
+    "plannedReleaseId": "rel-c8ff6e93a0ac7cf3",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -288,15 +289,15 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:3801be8814fbb898894a038c2f15bf012d7891b7b513e9fbf307b051e59a0914",
+      "sourceDigest": "sha256:a5707e6eeb820b4daf6448d1411bb4edda4ba23953fb02132d8adb2f7278bcc0",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:3801be8814fbb898894a038c2f15bf012d7891b7b513e9fbf307b051e59a0914",
-          "byteLength": 1107627,
+          "digest": "sha256:a5707e6eeb820b4daf6448d1411bb4edda4ba23953fb02132d8adb2f7278bcc0",
+          "byteLength": 1108302,
           "governsExecutionOnly": false
         }
       ],

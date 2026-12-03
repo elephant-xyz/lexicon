@@ -11151,6 +11151,7 @@
             "jpeg",
             "png",
             "txt",
+            "pdf",
             null
           ],
           "comment": "The format or MIME type of the file.",
@@ -27999,6 +28000,12 @@
         },
         {
           "type": "relationship",
+          "from": "loan",
+          "to": "file",
+          "relationship_type": "loan_has_file"
+        },
+        {
+          "type": "relationship",
           "from": "person",
           "to": "fact_sheet",
           "relationship_type": "person_has_fact_sheet"
@@ -28010,6 +28017,7 @@
         "company_has_loan",
         "property_has_fact_sheet",
         "loan_has_fact_sheet",
+        "loan_has_file",
         "person_has_fact_sheet"
       ]
     },

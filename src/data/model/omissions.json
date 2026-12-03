@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:5c96eb855044433f3621967251f2a5d1086535039ea99629d2d1ee3771991628"
+    "digest": "sha256:1b7015bcf4302fc4424f247d879b3fea5ece303b13d5078edfea2e62bbf81465"
   },
   "decisions": [
     {
@@ -1975,9 +1975,9 @@
   "counts": {
     "vertices": 213,
     "classRelationships": 427,
-    "dataGroupRelationships": 100,
+    "dataGroupRelationships": 101,
     "relationshipsOmitted": 11,
-    "definitions": 740,
+    "definitions": 741,
     "typeMappings": 214,
     "normalizations": 3,
     "droppedConstraints": 32,
