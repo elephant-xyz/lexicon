@@ -530,5 +530,9 @@
   "loan_to_file": {
     "ipfsCid": "",
     "type": "relationship"
+  },
+  "loan_to_deed": {
+    "ipfsCid": "",
+    "type": "relationship"
   }
 }
