@@ -76,6 +76,8 @@ export interface DataGroupRelationship {
   from: string;
   to: string;
   relationship_type: string;
+  /** JSON Schema rules checked against the resolved `{ from, to }` pair. */
+  allOf?: Record<string, unknown>[];
 }
 
 export interface DataGroup {

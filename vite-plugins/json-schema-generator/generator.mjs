@@ -468,7 +468,7 @@ export function generateJSONSchemaForRelationship(
     );
   }
 
-  return {
+  const schema = {
     $schema: 'https://json-schema.org/draft-07/schema#',
     type: 'object',
     title: `${relationship.from}_to_${relationship.to}`,
@@ -488,6 +488,21 @@ export function generateJSONSchemaForRelationship(
     required: ['from', 'to'],
     additionalProperties: false,
   };
+
+  // Rules that look at both ends at once. Validation resolves `from` and `to` to the linked
+  // records before checking, so a rule can say "when the property is a Unit, the address
+  // needs a unit_identifier". The rules themselves live in lexicon.json on the data group
+  // relationship; the generator only carries them over.
+  if (relationship.allOf !== undefined) {
+    if (!Array.isArray(relationship.allOf) || relationship.allOf.length === 0) {
+      throw new Error(
+        `Relationship ${relationship.from}_to_${relationship.to} has an allOf that is not a non-empty array`
+      );
+    }
+    schema.allOf = relationship.allOf;
+  }
+
+  return schema;
 }
 
 function isOneToManyRelationship(relationshipType, oneToManyRelationships) {
@@ -753,6 +768,17 @@ export async function generateBlockchainCatalog(
       if (seenClassNames.has(relationship.from) && seenClassNames.has(relationship.to)) {
         const relKey = `${relationship.from}_to_${relationship.to}`;
         const existing = uniqueRelationships.get(relKey);
+        if (existing && relationship.allOf !== undefined) {
+          // One schema per from/to pair, so every data group must agree on its rules.
+          const kept = existing.relationship.allOf;
+          if (kept === undefined) {
+            existing.relationship = relationship;
+          } else if (canonicalize(kept) !== canonicalize(relationship.allOf)) {
+            throw new Error(
+              `Relationship ${relKey} has different allOf rules in data group "${dataGroup.label}"`
+            );
+          }
+        }
         if (!existing) {
           uniqueRelationships.set(relKey, {
             relationship,
