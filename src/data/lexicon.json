@@ -28013,6 +28013,7 @@
       ],
       "required": [],
       "one_to_many_relationships": [
+        "property_has_loan",
         "person_has_loan",
         "company_has_loan",
         "property_has_fact_sheet",
