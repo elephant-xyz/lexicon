@@ -16567,6 +16567,11 @@
           "comment": "The date the county recorder recorded the security instrument.",
           "minLength": 1
         },
+        "loan_identifier": {
+          "type": "string",
+          "comment": "The identifier that distinguishes this loan from every other loan: the five-digit FIPS code of the county whose recorder recorded the security instrument, a colon, and the instrument number that recorder assigned to it, as the recorder writes it. For example 12057:2022239050. A recorder's instrument number is unique only within its county; the county code makes the identifier unique across counties.",
+          "pattern": "^[0-9]{5}:\\S(.*\\S)?$"
+        },
         "mers_mortgage_identification_number": {
           "type": [
             "string",
