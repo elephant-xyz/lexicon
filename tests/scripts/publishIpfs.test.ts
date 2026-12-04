@@ -165,6 +165,8 @@ describe('scripts/publish-ipfs.mjs', () => {
     expect(addrRelCid).toBe(manifest.property_to_address.ipfsCid);
     const addrRelSchema = JSON.parse(pinned.get(addrRelCid)!);
     expect(addrRelSchema.properties.to.cid).toBe(manifest.address.ipfsCid);
+    expect(Array.isArray(addrRelSchema.allOf)).toBe(true);
+    expect(addrRelSchema.allOf).toHaveLength(3);
     const addrSchema = JSON.parse(pinned.get(manifest.address.ipfsCid)!);
     expect(addrSchema.oneOf[0].properties.county_name.enum).toContain('Cobb');
     expect(addrSchema.oneOf[0].properties.county_name.enum).toContain('Pima');
@@ -245,6 +247,18 @@ describe('scripts/publish-ipfs.mjs', () => {
     );
     expect(groupOne.properties.relationships.properties.a_owns_b.cid).toBe(
       sharedOut.manifest.a_to_b.ipfsCid
+    );
+
+    // Conflicting allOf rules for the same (from, to) relationship fail in strict mode
+    const conflictingAllOf = baseLexicon();
+    conflictingAllOf.data_groups[1].relationships.push({
+      from: 'a',
+      to: 'b',
+      relationship_type: 'a_has_b_strict',
+      allOf: [{ properties: { to: { required: ['y'] } } }],
+    } as any);
+    await expect(generateAndPinLexicon(conflictingAllOf, { pin: fakePin })).rejects.toThrow(
+      /Relationship "a_to_b" has conflicting allOf rules/
     );
 
     // Missing class CID fails when requireCids=true
