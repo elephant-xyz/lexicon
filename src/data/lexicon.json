@@ -16558,43 +16558,6 @@
           ],
           "comment": "Indicates whether the loan includes a penalty charged to the borrower in the event of prepayment."
         },
-        "security_instrument_type": {
-          "enum": [
-            "Mortgage",
-            "DeedOfTrust",
-            "SecurityDeed",
-            null
-          ],
-          "comment": "The kind of recorded security instrument that secures the loan against the property, as the document names itself.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "recording_instrument_number": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The instrument number the county recorder assigned to the security instrument when it was recorded.",
-          "minLength": 1
-        },
-        "recording_book": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The book of the official records in which the security instrument is recorded.",
-          "minLength": 1
-        },
-        "recording_page": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The page of the official records book at which the security instrument starts.",
-          "minLength": 1
-        },
         "recording_date": {
           "type": [
             "string",
@@ -23016,6 +22979,9 @@
             "Vacation of Plat Deed",
             "Assignment of Contract",
             "Release of Contract",
+            "Mortgage",
+            "Deed of Trust",
+            "Security Deed",
             "Miscellaneous"
           ],
           "optional": true
@@ -28214,6 +28180,12 @@
           "from": "loan",
           "to": "file",
           "relationship_type": "loan_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "loan",
+          "to": "deed",
+          "relationship_type": "loan_has_deed"
         },
         {
           "type": "relationship",

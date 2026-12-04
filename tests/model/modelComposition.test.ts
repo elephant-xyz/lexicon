@@ -201,7 +201,7 @@ describe('Model composition of the Elephant lexicon', () => {
     }
   });
 
-  it('keeps every installed definition and adds exactly 236 relationships', () => {
+  it('keeps every installed definition and adds exactly 237 relationships', () => {
     expect(built.compatibility.baseline).toMatchObject({
       digest: ACTIVE_EXTENSION_DIGEST,
       vertices: 213,
@@ -211,10 +211,10 @@ describe('Model composition of the Elephant lexicon', () => {
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
       vertices: 213,
-      relationships: 528,
+      relationships: 529,
     });
     expect(built.compatibility.delta.addedVertices).toEqual([]);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(236);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(237);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -226,10 +226,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:50a3aa88120c6e66f686f4e136e33849b7c74aa03d2096cebbb33db82216b9fc',
-      sourceByteLength: 1108302,
-      candidateDigest: 'sha256:cc3864002759c539bfbb21e598e8159cb1cadce63ed94cca4b69d991b01d3df8',
-      plannedReleaseId: 'rel-cc3864002759c539',
+      sourceDigest: 'sha256:2404f1e8ac16f186e44c7d3279a76c28e235a9fc8adc17005b3bf7b23cd03a89',
+      sourceByteLength: 1108977,
+      candidateDigest: 'sha256:91a79951549af63c022b0857204bcd195a0b5d40d4fe5365f0e6bfe7a1f11ee5',
+      plannedReleaseId: 'rel-91a79951549af63c',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,
