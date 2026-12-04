@@ -468,7 +468,7 @@ export function generateJSONSchemaForRelationship(
     );
   }
 
-  return {
+  const schema = {
     $schema: 'https://json-schema.org/draft-07/schema#',
     type: 'object',
     title: `${relationship.from}_to_${relationship.to}`,
@@ -488,6 +488,12 @@ export function generateJSONSchemaForRelationship(
     required: ['from', 'to'],
     additionalProperties: false,
   };
+
+  if (Array.isArray(relationship.allOf) && relationship.allOf.length > 0) {
+    schema.allOf = relationship.allOf;
+  }
+
+  return schema;
 }
 
 function isOneToManyRelationship(relationshipType, oneToManyRelationships) {
@@ -756,9 +762,19 @@ export async function generateBlockchainCatalog(
         if (!existing) {
           uniqueRelationships.set(relKey, {
             relationship,
+            dataGroupLabel: dataGroup.label,
             relationshipTypes: new Set([rt, `has_${relationship.to}`]),
           });
         } else {
+          if (
+            strict &&
+            canonicalize(existing.relationship.allOf || []) !==
+              canonicalize(relationship.allOf || [])
+          ) {
+            throw new Error(
+              `Relationship "${relKey}" has conflicting allOf rules across data groups "${existing.dataGroupLabel}" and "${dataGroup.label}"`
+            );
+          }
           existing.relationshipTypes.add(rt);
           existing.relationshipTypes.add(`has_${relationship.to}`);
         }

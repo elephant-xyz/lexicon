@@ -27399,7 +27399,106 @@
           "type": "relationship",
           "from": "property",
           "to": "address",
-          "relationship_type": "property_has_address"
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name (also blocks raw unnormalized_address-only addresses)",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["street_name"]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": ["property_type"]
+                  }
+                },
+                "required": ["from"]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": ["street_number"]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": ["property_type"]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": ["ownership_estate_type"]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": ["ApartmentUnit", "Loft"]
+                          }
+                        },
+                        "required": ["structure_form"]
+                      }
+                    ]
+                  }
+                },
+                "required": ["from"]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": ["unit_identifier"]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",

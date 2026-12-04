@@ -76,6 +76,7 @@ export interface DataGroupRelationship {
   from: string;
   to: string;
   relationship_type: string;
+  allOf?: Array<Record<string, unknown>>;
 }
 
 export interface DataGroup {
