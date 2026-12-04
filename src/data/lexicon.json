@@ -16557,6 +16557,118 @@
             "null"
           ],
           "comment": "Indicates whether the loan includes a penalty charged to the borrower in the event of prepayment."
+        },
+        "security_instrument_type": {
+          "enum": [
+            "Mortgage",
+            "DeedOfTrust",
+            "SecurityDeed",
+            null
+          ],
+          "comment": "The kind of recorded security instrument that secures the loan against the property, as the document names itself.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recording_instrument_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The instrument number the county recorder assigned to the security instrument when it was recorded.",
+          "minLength": 1
+        },
+        "recording_book": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The book of the official records in which the security instrument is recorded.",
+          "minLength": 1
+        },
+        "recording_page": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The page of the official records book at which the security instrument starts.",
+          "minLength": 1
+        },
+        "recording_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "comment": "The date the county recorder recorded the security instrument.",
+          "minLength": 1
+        },
+        "mers_mortgage_identification_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The 18-digit Mortgage Identification Number (MIN) that Mortgage Electronic Registration Systems assigned to the loan, digits only.",
+          "pattern": "^[0-9]{18}$"
+        },
+        "loan_term_months": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "comment": "The length of the loan in months, from the first payment to the date the debt is due in full.",
+          "minimum": 1
+        },
+        "interest_rate_type": {
+          "enum": [
+            "Fixed",
+            "Adjustable",
+            null
+          ],
+          "comment": "Whether the interest rate stays the same for the life of the loan or can change, as the security instrument or its riders state.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trustee_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The name of the trustee who holds title for the lender under a deed of trust.",
+          "minLength": 1
+        },
+        "property_address_as_written": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The address of the property securing the loan, copied as the security instrument writes it.",
+          "minLength": 1
+        },
+        "legal_description_as_written": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The legal description of the property securing the loan, copied as the security instrument writes it.",
+          "minLength": 1
+        },
+        "condominium_rider_indicator": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "comment": "Indicates whether a Condominium Rider is attached to the security instrument."
+        },
+        "planned_unit_development_rider_indicator": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "comment": "Indicates whether a Planned Unit Development Rider is attached to the security instrument."
         }
       },
       "relationships": {}
