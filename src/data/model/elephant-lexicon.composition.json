@@ -577,6 +577,7 @@
       "parcel_has_fact_sheet",
       "parcel_has_file",
       "parcel_has_geometry",
+      "parcel_has_loan",
       "parcel_has_property_improvement",
       "permission__has_company",
       "person_has_fact_sheet",
@@ -624,7 +625,6 @@
       "property_has_hoa_policy",
       "property_has_homeowners_association",
       "property_has_layout",
-      "property_has_loan",
       "property_has_lot",
       "property_has_parcel",
       "property_has_property_improvement",
@@ -763,7 +763,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:bd3731d0dd52f8688e94f3d322f0f4cd69adc82ca72568462a6bf29d811f9035"
+        "digest": "sha256:591724412c8115208b818efd4261f67585d0149eaa2f8129094f2f3018da80fe"
       }
     ],
     "topVertex": {
@@ -26216,6 +26216,31 @@
       }
     },
     {
+      "definitionId": "parcel_has_loan",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "parcel_has_loan",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "parcel_has_loan"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "parcel"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "loan"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Mortgage)."
+      }
+    },
+    {
       "definitionId": "parcel_has_property_improvement",
       "body": {
         "schemaVersion": "1.1",
@@ -27401,31 +27426,6 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County, Photo Metadata)."
-      }
-    },
-    {
-      "definitionId": "property_has_loan",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "property_has_loan",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "property_has_loan"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "property"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "loan"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (Mortgage)."
       }
     },
     {
