@@ -367,7 +367,7 @@
     "ipfsCid": "",
     "type": "relationship"
   },
-  "property_to_loan": {
+  "parcel_to_loan": {
     "ipfsCid": "",
     "type": "relationship"
   },
