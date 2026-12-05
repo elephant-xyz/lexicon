@@ -553,6 +553,7 @@
       "loan_application_process__has_projected_payment",
       "loan_application_process__has_property",
       "loan_application_process__has_w2",
+      "loan_has_deed",
       "loan_has_fact_sheet",
       "loan_has_file",
       "lot_has_fact_sheet",
@@ -763,7 +764,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:591724412c8115208b818efd4261f67585d0149eaa2f8129094f2f3018da80fe"
+        "digest": "sha256:509f2cfcad075040ebec4e8ac88ce944d8234f15a85346fb1495829efddcd345"
       }
     ],
     "topVertex": {
@@ -25610,6 +25611,31 @@
         },
         "cardinality": "unspecified",
         "description": "A document which may be uploaded as part of a loan application process."
+      }
+    },
+    {
+      "definitionId": "loan_has_deed",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "loan_has_deed",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "loan_has_deed"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "loan"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "deed"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Mortgage)."
       }
     },
     {

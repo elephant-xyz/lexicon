@@ -16557,6 +16557,86 @@
             "null"
           ],
           "comment": "Indicates whether the loan includes a penalty charged to the borrower in the event of prepayment."
+        },
+        "recording_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "comment": "The date the county recorder recorded the security instrument.",
+          "minLength": 1
+        },
+        "loan_identifier": {
+          "type": "string",
+          "comment": "The identifier that distinguishes this loan from every other loan: the five-digit FIPS code of the county whose recorder recorded the security instrument, a colon, and the instrument number that recorder assigned to it, as the recorder writes it. For example 12057:2022239050. A recorder's instrument number is unique only within its county; the county code makes the identifier unique across counties.",
+          "pattern": "^[0-9]{5}:\\S(.*\\S)?$"
+        },
+        "mers_mortgage_identification_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The 18-digit Mortgage Identification Number (MIN) that Mortgage Electronic Registration Systems assigned to the loan, digits only.",
+          "pattern": "^[0-9]{18}$"
+        },
+        "loan_term_months": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "comment": "The length of the loan in months, from the first payment to the date the debt is due in full.",
+          "minimum": 1
+        },
+        "interest_rate_type": {
+          "enum": [
+            "Fixed",
+            "Adjustable",
+            null
+          ],
+          "comment": "Whether the interest rate stays the same for the life of the loan or can change, as the security instrument or its riders state.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trustee_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The name of the trustee who holds title for the lender under a deed of trust.",
+          "minLength": 1
+        },
+        "property_address_as_written": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The address of the property securing the loan, copied as the security instrument writes it.",
+          "minLength": 1
+        },
+        "legal_description_as_written": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "The legal description of the property securing the loan, copied as the security instrument writes it.",
+          "minLength": 1
+        },
+        "condominium_rider_indicator": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "comment": "Indicates whether a Condominium Rider is attached to the security instrument."
+        },
+        "planned_unit_development_rider_indicator": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "comment": "Indicates whether a Planned Unit Development Rider is attached to the security instrument."
         }
       },
       "relationships": {}
@@ -22904,6 +22984,9 @@
             "Vacation of Plat Deed",
             "Assignment of Contract",
             "Release of Contract",
+            "Mortgage",
+            "Deed of Trust",
+            "Security Deed",
             "Miscellaneous"
           ],
           "optional": true
@@ -28102,6 +28185,12 @@
           "from": "loan",
           "to": "file",
           "relationship_type": "loan_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "loan",
+          "to": "deed",
+          "relationship_type": "loan_has_deed"
         },
         {
           "type": "relationship",
