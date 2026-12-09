@@ -406,7 +406,7 @@ function collectClassMatches(cls: LexiconClass, query: ParsedQuery): SearchMatch
         query,
         target,
         WEIGHTS.RELATIONSHIP_TARGET,
-        { type: 'relationship', field: 'target', value: relName, matchedTarget: target },
+        { type: 'relationship', field: 'target', value: relName },
         isRelDeprecated,
         { allowFuzzy: true }
       );
@@ -529,7 +529,7 @@ export function searchDataGroups(dataGroups: DataGroup[], rawQuery: string): Dat
           query,
           rel.from,
           WEIGHTS.RELATIONSHIP_TARGET,
-          { type: 'relationship', field: 'from', value: relKey, matchedTarget: rel.from },
+          { type: 'relationship', field: 'from', value: relKey },
           isDeprecated,
           { allowFuzzy: true }
         );
@@ -538,7 +538,7 @@ export function searchDataGroups(dataGroups: DataGroup[], rawQuery: string): Dat
           query,
           rel.to,
           WEIGHTS.RELATIONSHIP_TARGET,
-          { type: 'relationship', field: 'to', value: relKey, matchedTarget: rel.to },
+          { type: 'relationship', field: 'to', value: relKey },
           isDeprecated,
           { allowFuzzy: true }
         );

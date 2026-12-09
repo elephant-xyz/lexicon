@@ -418,7 +418,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       relName => cls.deprecated_relationships?.[relName] !== true
     ).length;
     const bodyId = `class-body-${clsKey}`;
-    // Relationships are never filtered: the class page lists them, the legacy routes don't search
+    // Relationships are never filtered: the class page lists them, the legacy routes pass no search term
     const filterFields = !showAllFields && matchedPropsSet.size > 0;
     const isFilteringFields = filterFields && matchedPropsSet.size < totalPropCount;
     const shouldShowProperty = (propName: string): boolean =>
@@ -1106,36 +1106,34 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 relName: string,
                 relData: LexiconRelationship,
                 isDeprecated: boolean = false
-              ) => {
-                return (
-                  <div key={relName} className="space-y-1.5 px-2 py-3">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span
-                        data-slot="relationship-name"
-                        className={cn(
-                          'text-[15px] font-bold break-words',
-                          isDeprecated && 'text-muted-foreground'
-                        )}
-                      >
-                        {relName}
-                      </span>
-                      {relData.targets && (
-                        <Field label="Targets:">
-                          <div
-                            data-slot="targets-list"
-                            className="flex flex-wrap gap-x-3 gap-y-1 text-sm"
-                          >
-                            {relData.targets.map((target: string, idx: number) => (
-                              <ClassLink key={idx} name={target} />
-                            ))}
-                          </div>
-                        </Field>
+              ) => (
+                <div key={relName} className="space-y-1.5 px-2 py-3">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span
+                      data-slot="relationship-name"
+                      className={cn(
+                        'text-[15px] font-bold break-words',
+                        isDeprecated && 'text-muted-foreground'
                       )}
-                    </div>
-                    {relData.comment && <p className={prose}>{relData.comment}</p>}
+                    >
+                      {relName}
+                    </span>
+                    {relData.targets && (
+                      <Field label="Targets:">
+                        <div
+                          data-slot="targets-list"
+                          className="flex flex-wrap gap-x-3 gap-y-1 text-sm"
+                        >
+                          {relData.targets.map((target: string, idx: number) => (
+                            <ClassLink key={idx} name={target} />
+                          ))}
+                        </div>
+                      </Field>
+                    )}
                   </div>
-                );
-              };
+                  {relData.comment && <p className={prose}>{relData.comment}</p>}
+                </div>
+              );
 
               return (
                 <div className="space-y-2">

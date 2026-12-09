@@ -45,7 +45,6 @@ export interface SearchMatch {
   isFuzzy?: boolean;
   nestedPath?: string;
   matchedEnumValue?: string;
-  matchedTarget?: string;
 }
 
 export interface LexiconClass {

@@ -33,7 +33,6 @@ const sampleGroup: DataGroup = {
       type: 'relationship',
       field: 'to',
       value: 'property_to_tax',
-      matchedTarget: 'tax',
       score: 0.5,
     },
   ],
