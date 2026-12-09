@@ -133,7 +133,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 **URL State**: What the user is looking at is in the URL, so it survives refresh, sharing and Back:
 - **Query and category**: `?q=<query>&tag=<category>` on every shell route; defaults (empty query, `blockchain`) are omitted. The input keeps local state for typing. A change navigates to `/`: with `replace` when already there (typing adds no history entries), with a push when it leaves an entry page. An unknown `tag` falls back to the default. Every link inside the shell keeps the query, except a property's `#` permalink, which is the canonical `/class/<class>#<class>-<property>` (a filtered view might not contain the row)
-- **Property Anchors**: Every property row has the id `<class>-<property>`; `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL
+- **Property Anchors**: In the detail pane every property row has the id `<class>-<property>` (for a name with two definitions, only the first one's rows); `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL
 - **Document Title**: `<entry> · Elephant Lexicon` on an entry route, restored on leaving
 
 **Individual Class Views**: Dedicated `SingleClassViewer` component for viewing single classes:
@@ -155,7 +155,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - **Scroll Detection**: `useEffect` with scroll event listener and cleanup
 - **State Management**: `visible` React state controls button visibility
 - **Styling**: `ScrollToTopButton` (`src/components/ScrollToTopButton.tsx`), an outline icon `Button`, rendered once, in the shell
-- **Responsive**: Adapts size and position for mobile devices
+- **Responsive**: Sits closer to the corner on small screens
 - **Accessibility**: Proper ARIA labels and keyboard navigation support
 
 ### Technical Implementation Notes

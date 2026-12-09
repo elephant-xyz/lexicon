@@ -31,7 +31,7 @@ const SearchField: React.FC<SearchFieldProps> = ({
       const typing = (event.target as HTMLElement).closest?.(
         'input, textarea, select, [contenteditable]'
       );
-      const commandK = event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey);
+      const commandK = event.key?.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey);
       const slash = event.key === '/' && !typing && !event.metaKey && !event.ctrlKey;
       if (!commandK && !slash) return;
       event.preventDefault();

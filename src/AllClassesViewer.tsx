@@ -261,9 +261,11 @@ const AllClassesViewer = () => {
         {/* On a phone the list and the entry are separate screens: `/` is the list */}
         <nav
           ref={navRef}
+          id="lexicon-nav"
+          tabIndex={-1}
           aria-label="Lexicon"
           className={cn(
-            'px-4 pt-5 pb-10 sm:px-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:w-76 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-divider lg:px-4',
+            'px-4 pt-5 pb-10 outline-none sm:px-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:w-76 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-divider lg:px-4',
             selected && 'max-lg:hidden'
           )}
         >

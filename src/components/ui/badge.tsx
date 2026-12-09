@@ -22,7 +22,7 @@ const badgeVariants = cva(
 
 function Badge({
   className,
-  variant = 'default',
+  variant,
   ...props
 }: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
   return (

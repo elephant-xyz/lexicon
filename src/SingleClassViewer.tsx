@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import dataService from './services/dataService';
 import LexiconClassViewer from './components/LexiconClassViewer';
 import ClassLink from './components/ClassLink';
+import HighlightedText from './components/HighlightedText';
 import { Button } from '@/components/ui/button';
 import { groupPath, linkClass, titleClass } from '@/lib/utils';
 import { scrollBehavior } from './utils/a11y';
@@ -124,7 +125,9 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
                 <div className="text-[15px] font-semibold">
                   <ClassLink name={edge.other} />
                 </div>
-                <div data-slot="relationship-name">{edge.name}</div>
+                <div data-slot="relationship-name">
+                  <HighlightedText text={edge.name} query={searchTerm} />
+                </div>
                 <div className="text-muted-foreground">
                   {edge.groups.length > 0 && <span className="md:sr-only">In </span>}
                   {edge.groups.map((group, idx) => (

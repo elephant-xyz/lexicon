@@ -14,7 +14,13 @@ const App: React.FC = () => {
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground"
         onClick={e => {
           e.preventDefault();
-          document.getElementById('main-content')?.focus();
+          const main = document.getElementById('main-content');
+          // On a phone's list screen the entry pane is hidden: the list is the content
+          const content =
+            main && window.getComputedStyle(main).display === 'none'
+              ? document.getElementById('lexicon-nav')
+              : main;
+          content?.focus();
         }}
       >
         Skip to content

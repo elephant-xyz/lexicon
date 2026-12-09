@@ -439,10 +439,13 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       relName => cls.deprecated_relationships?.[relName] !== true
     ).length;
     const bodyId = `class-body-${clsKey}`;
-    const filterFields = !showAllFields && matchedPropsSet.size + matchedRelsSet.size > 0;
+    // The detail pane leaves relationships to the class page, so only a property match filters it
+    const relMatchCount = expandByDefault ? 0 : matchedRelsSet.size;
+    const filterFields = !showAllFields && matchedPropsSet.size + relMatchCount > 0;
     const isFilteringFields =
       filterFields &&
-      (matchedPropsSet.size < totalPropCount || matchedRelsSet.size < totalRelCount);
+      (matchedPropsSet.size < totalPropCount ||
+        (!expandByDefault && matchedRelsSet.size < totalRelCount));
     const shouldShowProperty = (propName: string): boolean =>
       !filterFields || matchedPropsSet.has(propName);
     const shouldShowRelationship = (relName: string): boolean =>

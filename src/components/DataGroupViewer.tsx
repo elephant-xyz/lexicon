@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRightIcon, ExternalLinkIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { DataGroup, DataGroupRelationship } from '../types/lexicon';
@@ -12,25 +11,6 @@ import ClassLink from './ClassLink';
 import CopyButton from './CopyButton';
 import { IpfsLinks, ToggleIcon } from './LexiconClassViewer';
 import { Item, ItemBody } from './ItemList';
-
-/** An external link to a schema or example on IPFS. */
-const IpfsLink = ({
-  cid,
-  className,
-  children,
-  ...rest
-}: { cid: string } & React.ComponentProps<'a'>) => (
-  <a
-    className={buttonVariants({ variant: 'link', size: 'sm', className: cn('px-0', className) })}
-    href={schemaService.getIPFSUrl(cid)}
-    target="_blank"
-    rel="noopener noreferrer"
-    {...rest}
-  >
-    {children}
-    <ExternalLinkIcon aria-hidden="true" />
-  </a>
-);
 
 interface DataGroupViewerProps {
   group: DataGroup;
@@ -70,24 +50,13 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ group, searchT
     setShowAllRelsToggled(false);
   }, [searchTerm, group]);
 
-  const matchesOf = (group: DataGroup) => (searchTerm && group._searchMatches) || [];
+  const matches = (searchTerm && group._searchMatches) || [];
+  const matchedRelKeys = new Set(matches.filter(m => m.type === 'relationship').map(m => m.value));
 
-  const getMatchedRelKeys = (group: DataGroup): Set<string> =>
-    new Set(
-      matchesOf(group)
-        .filter(m => m.type === 'relationship')
-        .map(m => m.value)
-    );
-
-  const isOneToManyRelationship = (relationshipType: string, group: DataGroup): boolean => {
-    return group.one_to_many_relationships?.includes(relationshipType) || false;
-  };
-
-  const getMatchSummary = (group: DataGroup): string | null => {
-    const matches = matchesOf(group);
+  const getMatchSummary = (): string | null => {
     if (matches.length === 0) return null;
     const hasLabel = matches.some(m => m.type === 'class');
-    const matchedRelCount = getMatchedRelKeys(group).size;
+    const matchedRelCount = matchedRelKeys.size;
 
     if (hasLabel && matchedRelCount > 0) {
       return `Matched in label and ${matchedRelCount} relationship${matchedRelCount === 1 ? '' : 's'}`;
@@ -100,11 +69,9 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ group, searchT
       : 'Matched in label';
   };
 
-  const matches = matchesOf(group);
-  const matchedRelKeys = getMatchedRelKeys(group);
   const showAllRels = !searchTerm || showAllRelsToggled || matchedRelKeys.size === 0;
   const labelMatch = matches.find(m => m.type === 'class' && m.field === 'type');
-  const matchSummary = getMatchSummary(group);
+  const matchSummary = getMatchSummary();
   const classCount = new Set(group.relationships.flatMap(rel => [rel.from, rel.to])).size;
 
   // "Data Group Schema:" / "JSON Example:" line: the IPFS link and the CID to copy
@@ -276,7 +243,7 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ group, searchT
                         />
                       </ClassLink>
                     </span>
-                    {isOneToManyRelationship(rel.relationship_type, group) && (
+                    {group.one_to_many_relationships?.includes(rel.relationship_type) && (
                       <Badge variant="flag" title="One-to-many relationship (array)">
                         Array
                       </Badge>
@@ -287,14 +254,21 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ group, searchT
                       </Badge>
                     )}
                     {relSchemaInfo && relSchemaInfo.type === 'relationship' && (
-                      <IpfsLink
-                        cid={relSchemaInfo.ipfsCid}
-                        className="ml-auto"
+                      <a
+                        className={buttonVariants({
+                          variant: 'link',
+                          size: 'sm',
+                          className: 'ml-auto px-0',
+                        })}
+                        href={schemaService.getIPFSUrl(relSchemaInfo.ipfsCid)}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         title={`Download ${relKey} schema from IPFS`}
                         aria-label={`Schema for ${relKey}: download from IPFS`}
                       >
                         Schema
-                      </IpfsLink>
+                        <ExternalLinkIcon aria-hidden="true" />
+                      </a>
                     )}
                   </li>
                 );

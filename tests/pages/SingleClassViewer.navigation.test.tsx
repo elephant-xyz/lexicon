@@ -70,6 +70,15 @@ describe('Class page navigation', () => {
     expect(within(name).queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('keeps the properties when the search matches only a relationship, and marks it in the list', () => {
+    renderApp('/class/mortgage_rate_tracking?q=has_person&tag=all');
+
+    expect(document.querySelectorAll('main [data-slot="property-name"]')).toHaveLength(
+      Object.keys(dataService.getClassByName('mortgage_rate_tracking')!.properties).length
+    );
+    expect(slot('outbound-relationships').querySelector('mark')).toHaveTextContent('has_person');
+  });
+
   it('lists a name defined in two containers once, and shows every definition on its page', () => {
     renderApp('/class/ticket?tag=all');
 
@@ -104,7 +113,7 @@ describe('Class page navigation', () => {
 
     // A relationship several data groups define: one row, a link per group
     const file = outboundList
-      .getByText('property_has_file', { selector: '[data-slot="relationship-name"]' })
+      .getByText('property_has_file', { selector: '[data-slot="relationship-name"] *' })
       .closest('li')!;
     expect(within(file).getByRole('link', { name: 'file' })).toHaveAttribute(
       'href',
@@ -120,7 +129,7 @@ describe('Class page navigation', () => {
 
     // A relationship of the class itself: no data group, and its comment under the row
     const management = outboundList
-      .getByText('has_property_management', { selector: '[data-slot="relationship-name"]' })
+      .getByText('has_property_management', { selector: '[data-slot="relationship-name"] *' })
       .closest('li')!;
     expect(within(management).getAllByRole('link')).toHaveLength(1);
     expect(management).toHaveTextContent(

@@ -25,7 +25,7 @@ tests/
 
 ## Page Structure Under Test
 
-`/`, `/class/:name`, `/group/:name` and `/pattern/:name` all render one shell (`AllClassesViewer`): the header with the search, the `Lexicon` sidebar that links to every class, data group and pattern, and `<main>` with the one entry on show (at `/`, the first one listed). Nothing expands in the sidebar; `LexiconClassViewer`, `DataGroupViewer` and `CommonPatternsViewer` only collapse when rendered without `expandByDefault`.
+`/`, `/class/:name`, `/group/:name` and `/pattern/:name` all render one shell (`AllClassesViewer`): the header with the search, the `Lexicon` sidebar that links to every class, data group and pattern, and `<main>` with the one entry on show (at `/`, the first one listed). Nothing expands in the sidebar or the detail pane; only `LexiconClassViewer` rendered without `expandByDefault` (the legacy list routes) has collapsible rows.
 
 `accessibility.test.tsx` checks each of those routes for the landmarks, a single h1, a heading outline that never skips a level, an accessible name on every control, `aria-current="page"` on the sidebar link of the entry on show, and the result count announced in `#live-region` once typing settles.
 
