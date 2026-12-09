@@ -61,11 +61,13 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - **Blockchain only**: The viewer covers the classes listed in the file's `blockchain` tag. `dataService` drops every other class when it loads, so they cannot be browsed, searched or linked to (a `ClassLink` to one is plain text). There is no category to choose
 - **Structure**: Array of `LexiconClass` objects with properties and relationships
 - **Important**: Deprecated properties are filtered out during rendering
+- **Changing the file**: its digest is pinned. Put the new SHA-256 in `SOURCE_DIGEST` (`scripts/build-model-composition.mjs`), run `npm run model:composition`, and update the digests in `tests/model/modelComposition.test.ts`. A merge to `main` then publishes the changed schemas and examples to IPFS
 
 ### Component Architecture
 
 **Shared Component**: `LexiconClassViewer` handles the display logic for all lexicon classes:
 - Renders class metadata (type, container_name, deprecation status)
+- Shows the class's examples as copyable JSON above the properties (`examples`, else the single `example`). Every blockchain class has one, and `tests/schema/class-examples.test.ts` checks it against the class's schema
 - Displays non-deprecated properties with type information and enums
 - Shows relationships with target information
 - All styling via Tailwind utilities and shadcn components (no inline styles)

@@ -474,9 +474,14 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
               const hasSingleExample = Boolean(
                 cls.example && schemaManifest[`${cls.type}_example`]
               );
-              const hasMultipleExamples = Boolean(cls.examples && cls.examples.length > 0);
+              // Shown in full on the page: the class's list of examples, else its one example
+              const examples = cls.examples?.length
+                ? cls.examples
+                : cls.example
+                  ? [cls.example]
+                  : [];
               const hasBoilerplate =
-                hasSourceUrl || hasJsonSchema || hasSingleExample || hasMultipleExamples;
+                hasSourceUrl || hasJsonSchema || hasSingleExample || examples.length > 0;
 
               if (!hasBoilerplate) return null;
 
@@ -521,10 +526,10 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                     </div>
                   )}
 
-                  {hasMultipleExamples && cls.examples && (
+                  {examples.length > 0 && (
                     <div className="space-y-3">
                       <Section className={sectionClass}>JSON Examples:</Section>
-                      {cls.examples.map((example, idx) => {
+                      {examples.map((example, idx) => {
                         if (cls.type === 'relationship' && 'type' in example) {
                           const exampleType = (example as Record<string, unknown>).type as string;
                           const exampleKey = `${cls.type}_${exampleType}_example`;
@@ -565,7 +570,10 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                                 Copy Example
                               </CopyButton>
                             </div>
-                            <pre className="overflow-x-auto rounded-md bg-secondary p-4 font-mono text-[13px]">
+                            {/* A long example scrolls inside its box, so the properties stay near the top.
+                                ponytail: no tabIndex (the lint forbids it on a pre); Chrome and Firefox make scroll boxes
+                                focusable themselves, and Copy gives the whole text everywhere */}
+                            <pre className="max-h-96 overflow-auto rounded-md bg-secondary p-4 font-mono text-[13px]">
                               {serialized}
                             </pre>
                           </div>

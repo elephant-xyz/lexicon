@@ -545,6 +545,16 @@ describe('LexiconClassViewer', () => {
   });
 
   describe('Edge Cases', () => {
+    it('shows a class with one example the same way as a class with a list of them', () => {
+      const withExample = { ...mockLexiconClass, example: { testProperty: 'value' } };
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[withExample]} expandByDefault />
+      );
+
+      expect(container.querySelector('pre')).toHaveTextContent('"testProperty": "value"');
+      expect(screen.getByRole('button', { name: 'Copy Example 1' })).toBeInTheDocument();
+    });
+
     it('lets a long property name wrap after an underscore without changing its text', () => {
       const longClass = {
         ...mockLexiconClass,
