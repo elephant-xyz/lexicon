@@ -259,6 +259,42 @@ describe('sale availability graph model', () => {
         to: 'source_http_request',
         relationship_type: 'sale_availability_assessment_has_source_http_request',
       },
+      {
+        type: 'relationship',
+        from: 'listing_observation',
+        to: 'work',
+        relationship_type: 'listing_observation_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'address',
+        to: 'work',
+        relationship_type: 'address_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'file',
+        to: 'work',
+        relationship_type: 'file_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'property',
+        to: 'work',
+        relationship_type: 'property_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'sale_availability_assessment',
+        to: 'work',
+        relationship_type: 'sale_availability_assessment_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'work',
+        to: 'source_http_request',
+        relationship_type: 'work_has_source_http_request',
+      },
     ]);
     expect(dataGroup!.required).toEqual([
       'listing_observation_has_address',
@@ -274,6 +310,12 @@ describe('sale availability graph model', () => {
       'file_has_source_http_request',
       'property_has_source_http_request',
       'sale_availability_assessment_has_source_http_request',
+      'listing_observation_has_work',
+      'address_has_work',
+      'file_has_work',
+      'property_has_work',
+      'sale_availability_assessment_has_work',
+      'work_has_source_http_request',
     ]);
     expect(dataGroup!.required).not.toContain('listing_observation_has_property');
     expect(dataGroup!.required).not.toContain('sale_availability_assessment_has_property');

@@ -199,6 +199,14 @@
     "ipfsCid": "",
     "type": "class"
   },
+  "work": {
+    "ipfsCid": "",
+    "type": "class"
+  },
+  "work_example": {
+    "ipfsCid": "",
+    "type": "class"
+  },
   "property_seed_to_unnormalized_address": {
     "ipfsCid": "",
     "type": "relationship"
@@ -407,6 +415,82 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "person_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "property_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "company_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "address_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "tax_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "tax_jurisdiction_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "tax_exemption_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "lot_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "sales_history_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "file_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "layout_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "flood_storm_information_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "structure_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "property_improvement_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "utility_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "deed_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "parcel_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "geometry_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "work_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
   "parcel_to_file": {
     "ipfsCid": "",
     "type": "relationship"
@@ -419,6 +503,10 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "appliance_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
   "property_to_homeowners_association": {
     "ipfsCid": "",
     "type": "relationship"
@@ -428,6 +516,10 @@
     "type": "relationship"
   },
   "homeowners_association_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "homeowners_association_to_work": {
     "ipfsCid": "",
     "type": "relationship"
   },
@@ -459,11 +551,19 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "loan_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
   "property_to_property_ranking_overall": {
     "ipfsCid": "",
     "type": "relationship"
   },
   "property_ranking_overall_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "property_ranking_overall_to_work": {
     "ipfsCid": "",
     "type": "relationship"
   },
@@ -535,11 +635,27 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "communication_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "license_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "inspection_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
   "property_to_environment_characteristics": {
     "ipfsCid": "",
     "type": "relationship"
   },
   "environment_characteristics_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "environment_characteristics_to_work": {
     "ipfsCid": "",
     "type": "relationship"
   },
@@ -551,6 +667,10 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "safety_security_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
   "property_to_transportation_access": {
     "ipfsCid": "",
     "type": "relationship"
@@ -559,11 +679,19 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "transportation_access_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
   "property_to_school": {
     "ipfsCid": "",
     "type": "relationship"
   },
   "school_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "school_to_work": {
     "ipfsCid": "",
     "type": "relationship"
   },
@@ -584,6 +712,10 @@
     "type": "relationship"
   },
   "tax_authority_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "tax_authority_to_work": {
     "ipfsCid": "",
     "type": "relationship"
   },
@@ -608,6 +740,10 @@
     "type": "relationship"
   },
   "business_location_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "business_location_to_work": {
     "ipfsCid": "",
     "type": "relationship"
   },
@@ -640,6 +776,14 @@
     "type": "relationship"
   },
   "sale_availability_assessment_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "listing_observation_to_work": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "sale_availability_assessment_to_work": {
     "ipfsCid": "",
     "type": "relationship"
   },

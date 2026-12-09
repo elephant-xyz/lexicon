@@ -39,7 +39,8 @@ describe('property management lexicon', () => {
         relationship =>
           relationship.to === 'company' ||
           relationship.from === 'company' ||
-          relationship.to === 'source_http_request'
+          relationship.to === 'source_http_request' ||
+          relationship.to === 'work'
       )
     ).toBe(true);
   });

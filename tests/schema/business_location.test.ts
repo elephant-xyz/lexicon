@@ -156,6 +156,42 @@ describe('business_location lexicon concept', () => {
         to: 'source_http_request',
         relationship_type: 'parcel_has_source_http_request',
       },
+      {
+        type: 'relationship',
+        from: 'business_location',
+        to: 'work',
+        relationship_type: 'business_location_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'geometry',
+        to: 'work',
+        relationship_type: 'geometry_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'address',
+        to: 'work',
+        relationship_type: 'address_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'company',
+        to: 'work',
+        relationship_type: 'company_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'parcel',
+        to: 'work',
+        relationship_type: 'parcel_has_work',
+      },
+      {
+        type: 'relationship',
+        from: 'work',
+        to: 'source_http_request',
+        relationship_type: 'work_has_source_http_request',
+      },
     ]);
     expect(dataGroup!.required).toEqual(['business_location_has_geometry']);
     expect(dataGroup!.required).not.toContain('business_location_has_address');
@@ -169,6 +205,12 @@ describe('business_location lexicon concept', () => {
       'address_has_source_http_request',
       'company_has_source_http_request',
       'parcel_has_source_http_request',
+      'business_location_has_work',
+      'geometry_has_work',
+      'address_has_work',
+      'company_has_work',
+      'parcel_has_work',
+      'work_has_source_http_request',
     ]);
   });
 
