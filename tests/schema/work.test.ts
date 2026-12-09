@@ -8,7 +8,7 @@ import type { LexiconData } from '../../src/types/lexicon';
 const lexicon = lexiconJson as unknown as LexiconData;
 
 describe('work class and data-group wiring', () => {
-  it('defines work as a flat {from, to, from_value?} blockchain class', () => {
+  it('defines work as a staged (extracted | retained | mapped) blockchain class with conditional validation', () => {
     const blockchainTag = lexicon.tags.find(tag => tag.name === 'blockchain');
     expect(blockchainTag?.classes).toContain('work');
 
@@ -16,58 +16,108 @@ describe('work class and data-group wiring', () => {
     expect(cls).toBeDefined();
 
     const schema = generateJSONSchemaForClass(cls!);
-    expect(schema.required).toEqual(['from', 'to']);
+    expect(schema.required).toEqual(['stage']);
     expect(Object.keys(schema.properties as Record<string, unknown>)).toEqual([
+      'stage',
+      'source_units',
       'from',
       'to',
-      'from_value',
     ]);
     expect(schema.additionalProperties).toBe(false);
+    expect(Array.isArray(schema.allOf)).toBe(true);
 
     const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false });
     addFormats(ajv);
     const validate = ajv.compile(schema);
 
-    // Bundled example validates cleanly
-    expect(validate(cls!.example)).toBe(true);
+    // Bundled example and all stage examples validate cleanly
+    expect(validate(cls!.example), JSON.stringify(validate.errors)).toBe(true);
+    expect(Array.isArray(cls!.examples) && cls!.examples.length === 3).toBe(true);
+    for (const ex of cls!.examples!) {
+      expect(validate(ex), JSON.stringify(validate.errors)).toBe(true);
+    }
 
-    // Mapped fact without from_value (default deduplicating form)
+    // Stage 1: extracted (all raw source units in source_document)
     expect(
       validate({
+        stage: 'extracted',
+        source_units: ['/html/body/header/nav/a[1]', '/html/body/main/table/tr[1]/td[2]'],
+      })
+    ).toBe(true);
+
+    // Stage 2: retained (empty list allowed when K = 0; explicit null from/to allowed)
+    expect(
+      validate({
+        stage: 'retained',
+        source_units: [],
+        from: null,
+        to: null,
+      })
+    ).toBe(true);
+
+    // Stage 3: mapped (flat from -> to fact)
+    expect(
+      validate({
+        stage: 'mapped',
         from: '/html/body/main/table/tr[2]/td[2]',
         to: 'parcel_identifier',
       })
     ).toBe(true);
 
-    // Unmapped unit with explicit null target and raw from_value
+    // Rejects missing stage or unknown stage
+    expect(validate({ from: '/html/body/main/table/tr[2]/td[2]', to: 'parcel_identifier' })).toBe(
+      false
+    );
+    expect(validate({ stage: 'unmapped', from: '/a', to: null })).toBe(false);
+
+    // Rejects extracted/retained missing source_units, with empty-string item, or with from/to set
+    expect(validate({ stage: 'extracted' })).toBe(false);
+    expect(validate({ stage: 'retained', source_units: [''] })).toBe(false);
+    expect(validate({ stage: 'retained', source_units: [123] })).toBe(false);
     expect(
       validate({
-        from: '/html/body/main/table/tr[3]/td[2]',
-        to: null,
-        from_value: 'EXEMPT CODE 42',
+        stage: 'extracted',
+        source_units: ['/a'],
+        from: '/a',
       })
-    ).toBe(true);
-
-    // Rejects omitted `to` (unmapped must be explicit null)
-    expect(validate({ from: '/html/body/main/table/tr[3]/td[2]' })).toBe(false);
-
-    // Rejects empty `from`
-    expect(validate({ from: '', to: 'street_name' })).toBe(false);
-
-    // Rejects invalid property name in `to` (e.g. dotted class.property)
+    ).toBe(false);
     expect(
       validate({
-        from: '/html/body/main/table/tr[1]/td[2]',
-        to: 'address.street_name',
+        stage: 'retained',
+        source_units: ['/a'],
+        to: 'street_name',
       })
     ).toBe(false);
 
-    // Rejects extra keys
+    // Rejects mapped missing from/to, null to, empty from, invalid dotted to, or source_units set
+    expect(validate({ stage: 'mapped', from: '/a' })).toBe(false);
+    expect(validate({ stage: 'mapped', from: '/a', to: null })).toBe(false);
+    expect(validate({ stage: 'mapped', from: '', to: 'street_name' })).toBe(false);
+    expect(validate({ stage: 'mapped', from: '/a', to: 'address.street_name' })).toBe(false);
     expect(
       validate({
-        from: '/html/body/main/table/tr[1]/td[2]',
+        stage: 'mapped',
+        from: '/a',
         to: 'street_name',
-        generated_at: '2026-12-09T00:00:00Z',
+        source_units: ['/a'],
+      })
+    ).toBe(false);
+    expect(
+      validate({
+        stage: 'mapped',
+        from: '/a',
+        to: 'street_name',
+        source_units: null,
+      })
+    ).toBe(false);
+
+    // Rejects extra keys (including removed from_value)
+    expect(
+      validate({
+        stage: 'mapped',
+        from: '/a',
+        to: 'street_name',
+        from_value: '123 MAIN ST',
       })
     ).toBe(false);
   });

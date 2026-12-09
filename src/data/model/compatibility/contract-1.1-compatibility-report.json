@@ -323,10 +323,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:a0dd26e238d74c3bb66e813b6a9e162cc26be17a434199925335f4e1df5072bc",
-    "sourceByteLength": 1151051,
-    "candidateDigest": "sha256:016f1642001b3c3b4b16d120d510779a8da20d0d0697b1affe9715a9d32f5529",
-    "plannedReleaseId": "rel-016f1642001b3c3b",
+    "sourceDigest": "sha256:cc7db989fe621b86cb7c53617d57e14d18bdae873cf7dc2ba796ec70f2e6a502",
+    "sourceByteLength": 1153285,
+    "candidateDigest": "sha256:2fa82d6435b3c1e11d1e0fc308abd7310105dd6d0a648f54c4777acfcaf75604",
+    "plannedReleaseId": "rel-2fa82d6435b3c1e1",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -337,15 +337,15 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:a0dd26e238d74c3bb66e813b6a9e162cc26be17a434199925335f4e1df5072bc",
+      "sourceDigest": "sha256:cc7db989fe621b86cb7c53617d57e14d18bdae873cf7dc2ba796ec70f2e6a502",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:a0dd26e238d74c3bb66e813b6a9e162cc26be17a434199925335f4e1df5072bc",
-          "byteLength": 1151051,
+          "digest": "sha256:cc7db989fe621b86cb7c53617d57e14d18bdae873cf7dc2ba796ec70f2e6a502",
+          "byteLength": 1153285,
           "governsExecutionOnly": false
         }
       ],
