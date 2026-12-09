@@ -305,7 +305,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 - **Shared Generator**: `vite-plugins/json-schema-generator/generator.mjs` (used by both the Vite plugin and `scripts/publish-ipfs.mjs`)
 - **Publisher**: `scripts/publish-ipfs.mjs` (`npm run publish:ipfs`, or `npm run publish:ipfs:dry-run` locally) pins canonicalized class, relationship, data-group, and example JSON schemas as CIDv1 raw leaves to Filebase Kubo RPC, pins `schema-manifest.json`, updates `LEXICON_IPNS_KEY`, and verifies IPNS resolution and gateway readback
-- **Published catalog**: Read at runtime from Filebase through `/api/manifest`, always from the published IPNS name (`PUBLISHED_LEXICON_IPNS` in `api/manifest.ts`, equal to `LEXICON_IPNS_ID`)
+- **Schema manifest**: Read at runtime (for IPFS schema links in the class views) from Filebase through `/api/manifest`, always from the published IPNS name (`PUBLISHED_LEXICON_IPNS` in `api/manifest.ts`, equal to `LEXICON_IPNS_ID`)
 - **Schema bodies**: Fetched by CID through `/api/ipfs/:cid`
 
 **Configuration**:
