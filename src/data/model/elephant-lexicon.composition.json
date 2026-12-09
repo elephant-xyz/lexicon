@@ -199,6 +199,7 @@
       "site_event",
       "smart_contract",
       "source",
+      "source_http_request",
       "source_property",
       "spoken_language",
       "structure",
@@ -228,9 +229,9 @@
       "view",
       "voucher",
       "work_week",
-      "address_has_fact_sheet",
       "address_has_geometry",
       "address_has_parcel",
+      "address_has_source_http_request",
       "advertiser__has_product_configuration",
       "api_scenario__has_product_api",
       "api_scenario__has_request_collection",
@@ -242,7 +243,7 @@
       "api_schema_field__has_api_schema_field__api_schema_field",
       "api_schema_field__has_api_schema_field__graph_entity",
       "api_schema_field__has_graph_entity",
-      "appliance_has_fact_sheet",
+      "appliance_has_source_http_request",
       "asset__gifted_or_granted_from",
       "asset__held_by_financial_institution",
       "asset__possessed_by",
@@ -266,6 +267,7 @@
       "business_location_has_company",
       "business_location_has_geometry",
       "business_location_has_parcel",
+      "business_location_has_source_http_request",
       "campaign__has_back_pdf_template",
       "campaign__has_back_text_template",
       "campaign__has_campaign_knowledge_base",
@@ -288,14 +290,15 @@
       "collection__has_transaction",
       "communication__has_communication_validation",
       "communication__has_mailing_address",
+      "communication_has_source_http_request",
       "company_connection__has_company_relation",
       "company_connection__has_product_api",
       "company_connection__has_product_configuration",
       "company_has_communication",
-      "company_has_fact_sheet",
       "company_has_loan",
       "company_has_mailing_address",
       "company_has_property",
+      "company_has_source_http_request",
       "company_relation__has_company_connectivity",
       "company_relation__has_from_company",
       "company_relation__has_to_company",
@@ -390,8 +393,8 @@
       "data_source__has_listing",
       "data_source__has_person",
       "declaration__has_person",
-      "deed_has_fact_sheet",
       "deed_has_file",
+      "deed_has_source_http_request",
       "deployment__has_bundle",
       "deployment__has_invocation",
       "development__has_homeowners_association",
@@ -405,14 +408,14 @@
       "employment__has_employee",
       "employment__has_employer",
       "environment__has_owner",
-      "environment_characteristics_has_fact_sheet",
+      "environment_characteristics_has_source_http_request",
       "example__has_transaction",
       "expense__paid_by__company",
       "expense__paid_by__person",
       "expense__paid_to__company",
       "expense__paid_to__person",
       "fee__has_closing_adjustment_item",
-      "file_has_fact_sheet",
+      "file_has_source_http_request",
       "filter__has_configuration__configuration",
       "filter__has_configuration__product_configuration",
       "filter__has_person",
@@ -424,8 +427,8 @@
       "finance_relation__has_property",
       "finance_relation__has_rent",
       "finance_relation__has_tax",
-      "flood_storm_information_has_fact_sheet",
-      "geometry_has_fact_sheet",
+      "flood_storm_information_has_source_http_request",
+      "geometry_has_source_http_request",
       "government_monitoring__represents",
       "graph_entity__has_language",
       "health_metric__has_address",
@@ -433,15 +436,15 @@
       "health_metric__has_product",
       "health_metric__has_product_configuration",
       "health_metric__has_transaction",
-      "hoa_policy_has_fact_sheet",
+      "hoa_policy_has_source_http_request",
       "home_buy_search__has_person",
       "home_sell_tracking__has_address",
       "home_sell_tracking__has_person",
       "homeowners_association__has_company",
       "homeowners_association__has_property_management",
       "homeowners_association_has_company",
-      "homeowners_association_has_fact_sheet",
       "homeowners_association_has_property_management",
+      "homeowners_association_has_source_http_request",
       "income__income_recipient",
       "income__paid_by__company",
       "income__paid_by__person",
@@ -451,15 +454,16 @@
       "inspection_has_company",
       "inspection_has_file",
       "inspection_has_person",
+      "inspection_has_source_http_request",
       "interaction__has_lead",
       "interaction__has_person",
       "invocation__has_graph_entity",
       "invocation__has_product",
       "invocation__has_product_api",
       "invocation__has_product_configuration",
-      "layout_has_fact_sheet",
       "layout_has_geometry",
       "layout_has_layout",
+      "layout_has_source_http_request",
       "layout_has_structure",
       "layout_has_utility",
       "lead__has_address",
@@ -499,6 +503,7 @@
       "liability__has_payoff",
       "liability__owed_by",
       "liability__owed_to",
+      "license_has_source_http_request",
       "liked_search__has_person",
       "listing__has_agent",
       "listing__has_agent_company",
@@ -511,6 +516,7 @@
       "listing_observation_has_address",
       "listing_observation_has_file",
       "listing_observation_has_property",
+      "listing_observation_has_source_http_request",
       "loan_application_process__has_asset",
       "loan_application_process__has_bank_statement",
       "loan_application_process__has_bank_statement_401_k",
@@ -554,9 +560,9 @@
       "loan_application_process__has_property",
       "loan_application_process__has_w2",
       "loan_has_deed",
-      "loan_has_fact_sheet",
       "loan_has_file",
-      "lot_has_fact_sheet",
+      "loan_has_source_http_request",
+      "lot_has_source_http_request",
       "mailpiece__has_customer_contact",
       "mapping__has_from_graph_entity",
       "mapping__has_to_graph_entity",
@@ -575,16 +581,16 @@
       "ownership__owned_automobile",
       "ownership__owned_by",
       "ownership__owned_property",
-      "parcel_has_fact_sheet",
       "parcel_has_file",
       "parcel_has_geometry",
       "parcel_has_loan",
       "parcel_has_property_improvement",
+      "parcel_has_source_http_request",
       "permission__has_company",
-      "person_has_fact_sheet",
       "person_has_loan",
       "person_has_mailing_address",
       "person_has_property",
+      "person_has_source_http_request",
       "process__has_loan_application_process",
       "product__has_outage",
       "product__has_product_api",
@@ -620,7 +626,6 @@
       "property_has_address",
       "property_has_appliance",
       "property_has_environment_characteristics",
-      "property_has_fact_sheet",
       "property_has_file",
       "property_has_flood_storm_information",
       "property_has_hoa_policy",
@@ -634,6 +639,7 @@
       "property_has_safety_security",
       "property_has_sales_history",
       "property_has_school",
+      "property_has_source_http_request",
       "property_has_structure",
       "property_has_tax",
       "property_has_tax_authority",
@@ -641,13 +647,13 @@
       "property_has_utility",
       "property_improvement_has_address",
       "property_improvement_has_contractor",
-      "property_improvement_has_fact_sheet",
       "property_improvement_has_file",
       "property_improvement_has_inspection",
       "property_improvement_has_layout",
+      "property_improvement_has_source_http_request",
       "property_improvement_has_structure",
       "property_improvement_has_utility",
-      "property_ranking_overall_has_fact_sheet",
+      "property_ranking_overall_has_source_http_request",
       "property_seed__has_property",
       "property_unit__has_expense",
       "qualification__has_document",
@@ -661,18 +667,19 @@
       "residence__has_landlord",
       "residence__has_property",
       "residence__has_resident",
-      "safety_security_has_fact_sheet",
+      "safety_security_has_source_http_request",
       "sale_availability_assessment_has_address",
       "sale_availability_assessment_has_listing_observation",
       "sale_availability_assessment_has_property",
+      "sale_availability_assessment_has_source_http_request",
       "sales_history_has_company",
       "sales_history_has_deed",
-      "sales_history_has_fact_sheet",
       "sales_history_has_file",
       "sales_history_has_person",
+      "sales_history_has_source_http_request",
       "saved_property__has_person",
       "saved_property__has_property",
-      "school_has_fact_sheet",
+      "school_has_source_http_request",
       "settlement__has_address",
       "settlement__has_asset",
       "settlement__has_communication",
@@ -697,7 +704,7 @@
       "source_property__has_source_product_api",
       "source_property__has_source_product_configuration",
       "spoken_language__has_person",
-      "structure_has_fact_sheet",
+      "structure_has_source_http_request",
       "subscription__for_api",
       "subscription__has_lead",
       "subscription__has_subscription_filter",
@@ -714,14 +721,14 @@
       "task__has_task_tag",
       "task_member__has_person",
       "task_member__has_task_project",
-      "tax_authority_has_fact_sheet",
-      "tax_exemption_has_fact_sheet",
+      "tax_authority_has_source_http_request",
+      "tax_exemption_has_source_http_request",
       "tax_has_authority",
       "tax_has_exemptions",
-      "tax_has_fact_sheet",
       "tax_has_file",
+      "tax_has_source_http_request",
       "tax_has_tax_jurisdiction",
-      "tax_jurisdiction_has_fact_sheet",
+      "tax_jurisdiction_has_source_http_request",
       "tax_jurisdiction_has_tax_exemption",
       "terms_of_loan__has_closing_adjustment_item",
       "terms_of_loan__has_loan",
@@ -742,14 +749,14 @@
       "transaction__has_health_metric",
       "transaction__has_site",
       "transaction__has_trace",
-      "transportation_access_has_fact_sheet",
+      "transportation_access_has_source_http_request",
       "unsubscribe__has_email_address",
       "unsubscribe__has_input_name",
       "unsubscribe__has_lead",
       "unsubscribe__has_phone_number",
       "unsubscribe__has_residence",
       "unsubscribe__has_unsubscribe",
-      "utility_has_fact_sheet",
+      "utility_has_source_http_request",
       "value_history__has_property",
       "view__has_configuration__configuration",
       "view__has_configuration__product_configuration",
@@ -764,7 +771,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:509f2cfcad075040ebec4e8ac88ce944d8234f15a85346fb1495829efddcd345"
+        "digest": "sha256:d70432ca5114d3cb5525e8126cc6a964b7fb8007bd4c6ecb50b8b44728e87fcf"
       }
     ],
     "topVertex": {
@@ -6676,7 +6683,7 @@
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "Represents a fact sheet document stored on IPFS that contains detailed information about a related entity."
+        "isDeprecated": true
       }
     },
     {
@@ -14754,6 +14761,51 @@
       }
     },
     {
+      "definitionId": "source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "source_http_request"
+        },
+        "properties": {
+          "body": {
+            "type": "string",
+            "comment": "The body of the request, which may contain JSON or other data formats."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH"
+            ],
+            "comment": "HTTP method used to execute the source request.",
+            "required": true
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$",
+            "comment": "The URL endpoint for the request.",
+            "required": true
+          }
+        },
+        "required": [
+          "method",
+          "url"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "Represents an HTTP request configuration used to retrieve source data for entities in Elephant Lexicon."
+      }
+    },
+    {
       "definitionId": "source_property",
       "body": {
         "schemaVersion": "1.1",
@@ -17393,32 +17445,6 @@
       }
     },
     {
-      "definitionId": "address_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "address_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "address_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "import",
-          "importAlias": "base",
-          "definitionId": "address"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County)."
-      }
-    },
-    {
       "definitionId": "address_has_geometry",
       "body": {
         "schemaVersion": "1.1",
@@ -17468,6 +17494,32 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Seed)."
+      }
+    },
+    {
+      "definitionId": "address_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "address_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "address_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "import",
+          "importAlias": "base",
+          "definitionId": "address"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Business Location, County, Property Improvement, Sale Availability)."
       }
     },
     {
@@ -17746,15 +17798,15 @@
       }
     },
     {
-      "definitionId": "appliance_has_fact_sheet",
+      "definitionId": "appliance_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "appliance_has_fact_sheet",
+        "name": "appliance_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "appliance_has_fact_sheet"
+          "type": "appliance_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -17764,7 +17816,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Photo Metadata)."
@@ -18355,6 +18407,31 @@
       }
     },
     {
+      "definitionId": "business_location_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "business_location_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "business_location_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "business_location"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Business Location)."
+      }
+    },
+    {
       "definitionId": "campaign__has_back_pdf_template",
       "body": {
         "schemaVersion": "1.1",
@@ -18907,6 +18984,31 @@
       }
     },
     {
+      "definitionId": "communication_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "communication_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "communication_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "communication"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Property Improvement)."
+      }
+    },
+    {
       "definitionId": "company_connection__has_company_relation",
       "body": {
         "schemaVersion": "1.1",
@@ -19008,32 +19110,6 @@
       }
     },
     {
-      "definitionId": "company_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "company_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "company_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "import",
-          "importAlias": "base",
-          "definitionId": "company"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Property Management)."
-      }
-    },
-    {
       "definitionId": "company_has_loan",
       "body": {
         "schemaVersion": "1.1",
@@ -19112,6 +19188,32 @@
         "description": "Elephant data-group relationship (County).",
         "isDeprecated": true,
         "deprecatedReason": "Deprecated in data groups: County."
+      }
+    },
+    {
+      "definitionId": "company_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "company_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "company_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "import",
+          "importAlias": "base",
+          "definitionId": "company"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Business Location, County, HOA , Mortgage, Property Improvement, Property Management)."
       }
     },
     {
@@ -21500,31 +21602,6 @@
       }
     },
     {
-      "definitionId": "deed_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "deed_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "deed_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "deed"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County)."
-      }
-    },
-    {
       "definitionId": "deed_has_file",
       "body": {
         "schemaVersion": "1.1",
@@ -21547,6 +21624,31 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County)."
+      }
+    },
+    {
+      "definitionId": "deed_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "deed_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "deed_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "deed"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (County, Mortgage)."
       }
     },
     {
@@ -21879,15 +21981,15 @@
       }
     },
     {
-      "definitionId": "environment_characteristics_has_fact_sheet",
+      "definitionId": "environment_characteristics_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "environment_characteristics_has_fact_sheet",
+        "name": "environment_characteristics_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "environment_characteristics_has_fact_sheet"
+          "type": "environment_characteristics_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -21897,7 +21999,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Environment Characteristics)."
@@ -22058,15 +22160,15 @@
       }
     },
     {
-      "definitionId": "file_has_fact_sheet",
+      "definitionId": "file_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "file_has_fact_sheet",
+        "name": "file_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "file_has_fact_sheet"
+          "type": "file_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -22076,10 +22178,10 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Photo, Photo Metadata, Sales History, Tax)."
+        "description": "Elephant data-group relationship (County, Mortgage, Photo, Photo Metadata, Property Improvement, Sale Availability, Sales History, Tax)."
       }
     },
     {
@@ -22361,15 +22463,15 @@
       }
     },
     {
-      "definitionId": "flood_storm_information_has_fact_sheet",
+      "definitionId": "flood_storm_information_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "flood_storm_information_has_fact_sheet",
+        "name": "flood_storm_information_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "flood_storm_information_has_fact_sheet"
+          "type": "flood_storm_information_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -22379,22 +22481,22 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County)."
       }
     },
     {
-      "definitionId": "geometry_has_fact_sheet",
+      "definitionId": "geometry_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "geometry_has_fact_sheet",
+        "name": "geometry_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "geometry_has_fact_sheet"
+          "type": "geometry_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -22404,10 +22506,10 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County)."
+        "description": "Elephant data-group relationship (Business Location, County)."
       }
     },
     {
@@ -22589,15 +22691,15 @@
       }
     },
     {
-      "definitionId": "hoa_policy_has_fact_sheet",
+      "definitionId": "hoa_policy_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "hoa_policy_has_fact_sheet",
+        "name": "hoa_policy_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "hoa_policy_has_fact_sheet"
+          "type": "hoa_policy_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -22607,7 +22709,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (HOA )."
@@ -22770,31 +22872,6 @@
       }
     },
     {
-      "definitionId": "homeowners_association_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "homeowners_association_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "homeowners_association_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "homeowners_association"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (HOA )."
-      }
-    },
-    {
       "definitionId": "homeowners_association_has_property_management",
       "body": {
         "schemaVersion": "1.1",
@@ -22818,6 +22895,31 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Property Management)."
+      }
+    },
+    {
+      "definitionId": "homeowners_association_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "homeowners_association_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "homeowners_association_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "homeowners_association"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (HOA , Property Management)."
       }
     },
     {
@@ -23051,6 +23153,31 @@
       }
     },
     {
+      "definitionId": "inspection_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "inspection_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "inspection_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "inspection"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Property Improvement)."
+      }
+    },
+    {
       "definitionId": "interaction__has_lead",
       "body": {
         "schemaVersion": "1.1",
@@ -23202,31 +23329,6 @@
       }
     },
     {
-      "definitionId": "layout_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "layout_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "layout_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "layout"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Photo Metadata)."
-      }
-    },
-    {
       "definitionId": "layout_has_geometry",
       "body": {
         "schemaVersion": "1.1",
@@ -23274,6 +23376,31 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County)."
+      }
+    },
+    {
+      "definitionId": "layout_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "layout_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "layout_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "layout"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (County, Photo Metadata, Property Improvement)."
       }
     },
     {
@@ -24258,6 +24385,31 @@
       }
     },
     {
+      "definitionId": "license_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "license_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "license_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "license"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Property Improvement)."
+      }
+    },
+    {
       "definitionId": "liked_search__has_person",
       "body": {
         "schemaVersion": "1.1",
@@ -24556,6 +24708,31 @@
         "to": {
           "scope": "local",
           "definitionId": "property"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Sale Availability)."
+      }
+    },
+    {
+      "definitionId": "listing_observation_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "listing_observation_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "listing_observation_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "listing_observation"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Sale Availability)."
@@ -25639,31 +25816,6 @@
       }
     },
     {
-      "definitionId": "loan_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "loan_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "loan_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "loan"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (Mortgage)."
-      }
-    },
-    {
       "definitionId": "loan_has_file",
       "body": {
         "schemaVersion": "1.1",
@@ -25689,15 +25841,40 @@
       }
     },
     {
-      "definitionId": "lot_has_fact_sheet",
+      "definitionId": "loan_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "lot_has_fact_sheet",
+        "name": "loan_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "lot_has_fact_sheet"
+          "type": "loan_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "loan"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Mortgage)."
+      }
+    },
+    {
+      "definitionId": "lot_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "lot_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "lot_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -25707,7 +25884,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County, Photo Metadata)."
@@ -26167,31 +26344,6 @@
       }
     },
     {
-      "definitionId": "parcel_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "parcel_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "parcel_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "parcel"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Photo)."
-      }
-    },
-    {
       "definitionId": "parcel_has_file",
       "body": {
         "schemaVersion": "1.1",
@@ -26292,6 +26444,31 @@
       }
     },
     {
+      "definitionId": "parcel_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "parcel_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "parcel_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "parcel"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Business Location, County, Mortgage, Photo, Property Improvement)."
+      }
+    },
+    {
       "definitionId": "permission__has_company",
       "body": {
         "schemaVersion": "1.1",
@@ -26315,32 +26492,6 @@
         },
         "cardinality": "unspecified",
         "description": "A company is a legal entity formed by a group of people or individuals for the purpose of carrying out a business or commercial activity."
-      }
-    },
-    {
-      "definitionId": "person_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "person_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "person_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "import",
-          "importAlias": "base",
-          "definitionId": "person"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Mortgage)."
       }
     },
     {
@@ -26422,6 +26573,32 @@
         "description": "Elephant data-group relationship (County).",
         "isDeprecated": true,
         "deprecatedReason": "Deprecated in data groups: County."
+      }
+    },
+    {
+      "definitionId": "person_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "person_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "person_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "import",
+          "importAlias": "base",
+          "definitionId": "person"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (County, Mortgage, Property Improvement)."
       }
     },
     {
@@ -27305,31 +27482,6 @@
       }
     },
     {
-      "definitionId": "property_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "property_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "property_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "property"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Environment Characteristics, HOA , Mortgage, Photo Metadata, Property Ranking, Safety and Security, Sales History, School, Tax, Transportation and Access)."
-      }
-    },
-    {
       "definitionId": "property_has_file",
       "body": {
         "schemaVersion": "1.1",
@@ -27656,6 +27808,31 @@
       }
     },
     {
+      "definitionId": "property_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "property_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "property_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "property"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (County, Environment Characteristics, HOA , Photo Metadata, Property Improvement, Property Management, Property Ranking, Safety and Security, Sale Availability, Sales History, School, Tax, Transportation and Access)."
+      }
+    },
+    {
       "definitionId": "property_has_structure",
       "body": {
         "schemaVersion": "1.1",
@@ -27833,31 +28010,6 @@
       }
     },
     {
-      "definitionId": "property_improvement_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "property_improvement_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "property_improvement_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "property_improvement"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County)."
-      }
-    },
-    {
       "definitionId": "property_improvement_has_file",
       "body": {
         "schemaVersion": "1.1",
@@ -27933,6 +28085,31 @@
       }
     },
     {
+      "definitionId": "property_improvement_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "property_improvement_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "property_improvement_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "property_improvement"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (County, Property Improvement)."
+      }
+    },
+    {
       "definitionId": "property_improvement_has_structure",
       "body": {
         "schemaVersion": "1.1",
@@ -27983,15 +28160,15 @@
       }
     },
     {
-      "definitionId": "property_ranking_overall_has_fact_sheet",
+      "definitionId": "property_ranking_overall_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "property_ranking_overall_has_fact_sheet",
+        "name": "property_ranking_overall_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "property_ranking_overall_has_fact_sheet"
+          "type": "property_ranking_overall_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -28001,7 +28178,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Property Ranking)."
@@ -28335,15 +28512,15 @@
       }
     },
     {
-      "definitionId": "safety_security_has_fact_sheet",
+      "definitionId": "safety_security_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "safety_security_has_fact_sheet",
+        "name": "safety_security_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "safety_security_has_fact_sheet"
+          "type": "safety_security_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -28353,7 +28530,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Safety and Security)."
@@ -28436,6 +28613,31 @@
       }
     },
     {
+      "definitionId": "sale_availability_assessment_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "sale_availability_assessment_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "sale_availability_assessment_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "sale_availability_assessment"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Sale Availability)."
+      }
+    },
+    {
       "definitionId": "sales_history_has_company",
       "body": {
         "schemaVersion": "1.1",
@@ -28484,31 +28686,6 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County)."
-      }
-    },
-    {
-      "definitionId": "sales_history_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "sales_history_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "sales_history_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "sales_history"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Sales History)."
       }
     },
     {
@@ -28563,6 +28740,31 @@
       }
     },
     {
+      "definitionId": "sales_history_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "sales_history_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "sales_history_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "sales_history"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (County, Sales History)."
+      }
+    },
+    {
       "definitionId": "saved_property__has_person",
       "body": {
         "schemaVersion": "1.1",
@@ -28614,15 +28816,15 @@
       }
     },
     {
-      "definitionId": "school_has_fact_sheet",
+      "definitionId": "school_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "school_has_fact_sheet",
+        "name": "school_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "school_has_fact_sheet"
+          "type": "school_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -28632,7 +28834,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (School)."
@@ -29247,15 +29449,15 @@
       }
     },
     {
-      "definitionId": "structure_has_fact_sheet",
+      "definitionId": "structure_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "structure_has_fact_sheet",
+        "name": "structure_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "structure_has_fact_sheet"
+          "type": "structure_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -29265,10 +29467,10 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Photo Metadata)."
+        "description": "Elephant data-group relationship (County, Photo Metadata, Property Improvement)."
       }
     },
     {
@@ -29675,15 +29877,15 @@
       }
     },
     {
-      "definitionId": "tax_authority_has_fact_sheet",
+      "definitionId": "tax_authority_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "tax_authority_has_fact_sheet",
+        "name": "tax_authority_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "tax_authority_has_fact_sheet"
+          "type": "tax_authority_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -29693,22 +29895,22 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Tax)."
       }
     },
     {
-      "definitionId": "tax_exemption_has_fact_sheet",
+      "definitionId": "tax_exemption_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "tax_exemption_has_fact_sheet",
+        "name": "tax_exemption_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "tax_exemption_has_fact_sheet"
+          "type": "tax_exemption_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -29718,7 +29920,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County, Tax)."
@@ -29775,31 +29977,6 @@
       }
     },
     {
-      "definitionId": "tax_has_fact_sheet",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "tax_has_fact_sheet",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "tax_has_fact_sheet"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "tax"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "fact_sheet"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Tax)."
-      }
-    },
-    {
       "definitionId": "tax_has_file",
       "body": {
         "schemaVersion": "1.1",
@@ -29822,6 +29999,31 @@
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Tax)."
+      }
+    },
+    {
+      "definitionId": "tax_has_source_http_request",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "tax_has_source_http_request",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "tax_has_source_http_request"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "tax"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (County, Tax)."
       }
     },
     {
@@ -29850,15 +30052,15 @@
       }
     },
     {
-      "definitionId": "tax_jurisdiction_has_fact_sheet",
+      "definitionId": "tax_jurisdiction_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "tax_jurisdiction_has_fact_sheet",
+        "name": "tax_jurisdiction_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "tax_jurisdiction_has_fact_sheet"
+          "type": "tax_jurisdiction_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -29868,7 +30070,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (County)."
@@ -30376,15 +30578,15 @@
       }
     },
     {
-      "definitionId": "transportation_access_has_fact_sheet",
+      "definitionId": "transportation_access_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "transportation_access_has_fact_sheet",
+        "name": "transportation_access_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "transportation_access_has_fact_sheet"
+          "type": "transportation_access_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -30394,7 +30596,7 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Transportation and Access)."
@@ -30546,15 +30748,15 @@
       }
     },
     {
-      "definitionId": "utility_has_fact_sheet",
+      "definitionId": "utility_has_source_http_request",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "utility_has_fact_sheet",
+        "name": "utility_has_source_http_request",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "utility_has_fact_sheet"
+          "type": "utility_has_source_http_request"
         },
         "properties": {},
         "required": [],
@@ -30564,10 +30766,10 @@
         },
         "to": {
           "scope": "local",
-          "definitionId": "fact_sheet"
+          "definitionId": "source_http_request"
         },
         "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (County, Photo Metadata)."
+        "description": "Elephant data-group relationship (County, Photo Metadata, Property Improvement)."
       }
     },
     {

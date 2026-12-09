@@ -16,16 +16,12 @@ describe('contractor license lexicon', () => {
     const license = getClass('license');
     expect(license.container_name).toBe('licenses');
     expect(license.properties.license_identifier.minLength).toBe(1);
-    expect(license.properties).toHaveProperty('source_http_request');
-    expect(license.properties).toHaveProperty('request_identifier');
+    expect(license.properties).not.toHaveProperty('source_http_request');
+    expect(license.properties).not.toHaveProperty('request_identifier');
     expect(license.properties.license_authority_level_type.optional).toBe(true);
 
     const generated = generateJSONSchemaForClass(license);
-    expect(generated.required).toEqual([
-      'source_http_request',
-      'request_identifier',
-      'license_identifier',
-    ]);
+    expect(generated.required).toEqual(['license_identifier']);
   });
 
   it('links the contractor company to the license', () => {

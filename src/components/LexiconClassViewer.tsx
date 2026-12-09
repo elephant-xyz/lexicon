@@ -494,8 +494,8 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       icon: string;
     }> = [];
 
-    // Check if this class has source_http_request property
-    if (!cls.properties?.source_http_request) {
+    // Check if this class is source_http_request or has a source_http_request property
+    if (cls.type !== 'source_http_request' && !cls.properties?.source_http_request) {
       return rules;
     }
 

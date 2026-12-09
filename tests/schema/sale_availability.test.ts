@@ -229,6 +229,36 @@ describe('sale availability graph model', () => {
         to: 'property',
         relationship_type: 'sale_availability_assessment_has_property',
       },
+      {
+        type: 'relationship',
+        from: 'listing_observation',
+        to: 'source_http_request',
+        relationship_type: 'listing_observation_has_source_http_request',
+      },
+      {
+        type: 'relationship',
+        from: 'address',
+        to: 'source_http_request',
+        relationship_type: 'address_has_source_http_request',
+      },
+      {
+        type: 'relationship',
+        from: 'file',
+        to: 'source_http_request',
+        relationship_type: 'file_has_source_http_request',
+      },
+      {
+        type: 'relationship',
+        from: 'property',
+        to: 'source_http_request',
+        relationship_type: 'property_has_source_http_request',
+      },
+      {
+        type: 'relationship',
+        from: 'sale_availability_assessment',
+        to: 'source_http_request',
+        relationship_type: 'sale_availability_assessment_has_source_http_request',
+      },
     ]);
     expect(dataGroup!.required).toEqual([
       'listing_observation_has_address',
@@ -239,6 +269,11 @@ describe('sale availability graph model', () => {
     expect(dataGroup!.one_to_many_relationships).toEqual([
       'listing_observation_has_file',
       'sale_availability_assessment_has_listing_observation',
+      'listing_observation_has_source_http_request',
+      'address_has_source_http_request',
+      'file_has_source_http_request',
+      'property_has_source_http_request',
+      'sale_availability_assessment_has_source_http_request',
     ]);
     expect(dataGroup!.required).not.toContain('listing_observation_has_property');
     expect(dataGroup!.required).not.toContain('sale_availability_assessment_has_property');

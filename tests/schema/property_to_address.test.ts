@@ -9,15 +9,8 @@ import {
 } from '../../vite-plugins/json-schema-generator';
 import type { LexiconData } from '../../src/types/lexicon';
 
-const BASE_SOURCE_HTTP = {
-  method: 'GET',
-  url: 'https://example.com/parcel/12345',
-};
-
 function makeProperty(overrides: Record<string, unknown> = {}) {
   return {
-    source_http_request: BASE_SOURCE_HTTP,
-    request_identifier: '12345',
     parcel_identifier: '52-43-42-05-31-003-7080',
     property_legal_description_text: 'HARBOUR OAKS LT 3708',
     property_type: 'Building',
@@ -29,8 +22,6 @@ function makeProperty(overrides: Record<string, unknown> = {}) {
 
 function makeStructuredAddress(overrides: Record<string, unknown> = {}) {
   return {
-    source_http_request: BASE_SOURCE_HTTP,
-    request_identifier: '12345',
     block: null,
     city_name: 'PALM BEACH GARDENS',
     country_code: 'US',
@@ -131,8 +122,6 @@ describe('property_to_address relationship conditional rules', () => {
       validate({
         from: makeProperty(),
         to: {
-          source_http_request: BASE_SOURCE_HTTP,
-          request_identifier: '12345',
           unnormalized_address: '2558 GARDENS PKWY, PALM BEACH GARDENS, FL 33410',
         },
       })

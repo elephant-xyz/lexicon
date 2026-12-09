@@ -18,7 +18,7 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:509f2cfcad075040ebec4e8ac88ce944d8234f15a85346fb1495829efddcd345';
+  'sha256:d70432ca5114d3cb5525e8126cc6a964b7fb8007bd4c6ecb50b8b44728e87fcf';
 export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =
@@ -518,8 +518,32 @@ function applyCompatibilityBaseline(definitions, baseline, omissions) {
   const byId = new Map(definitions.map(definition => [definition.definitionId, definition]));
 
   for (const vertex of baseline.vertices) {
-    const definition = byId.get(vertex.type);
-    if (definition?.body.kind !== 'vertex') {
+    let definition = byId.get(vertex.type);
+    if (!definition) {
+      definition = {
+        definitionId: vertex.type,
+        body: {
+          schemaVersion: CONTRACT_VERSION,
+          kind: 'vertex',
+          name: vertex.type,
+          source: {
+            sourceAlias: 'elephant-lexicon',
+            collection: 'vertices',
+            type: vertex.type,
+          },
+          properties: {},
+          required: [],
+          identity: { strategy: 'contentHash' },
+          indexes: {},
+          isDeprecated: true,
+        },
+      };
+      const firstRelIndex = definitions.findIndex(item => item.body.kind !== 'vertex');
+      const insertAt = firstRelIndex === -1 ? definitions.length : firstRelIndex;
+      definitions.splice(insertAt, 0, definition);
+      byId.set(vertex.type, definition);
+    }
+    if (definition.body.kind !== 'vertex') {
       fail(`installed vertex ${vertex.type} is missing or changes kind`);
     }
     definition.body.properties = structuredClone(vertex.properties);
@@ -528,6 +552,11 @@ function applyCompatibilityBaseline(definitions, baseline, omissions) {
     replaceOptional(definition.body, 'embeddings', vertex.embeddings);
     replaceOptional(definition.body, 'allOf', vertex.allOf);
   }
+  const vertexDefs = definitions
+    .filter(item => item.body.kind === 'vertex')
+    .sort((left, right) => left.definitionId.localeCompare(right.definitionId));
+  const relDefs = definitions.filter(item => item.body.kind !== 'vertex');
+  definitions.splice(0, definitions.length, ...vertexDefs, ...relDefs);
 
   for (const edge of baseline.edges) {
     const definition = byId.get(edge.type);

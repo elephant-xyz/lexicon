@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:509f2cfcad075040ebec4e8ac88ce944d8234f15a85346fb1495829efddcd345"
+    "digest": "sha256:d70432ca5114d3cb5525e8126cc6a964b7fb8007bd4c6ecb50b8b44728e87fcf"
   },
   "decisions": [
     {
@@ -1702,8 +1702,18 @@
   ],
   "droppedProperties": [
     {
-      "class": "school",
-      "property": "source_http_request",
+      "class": "source_http_request",
+      "property": "headers",
+      "reason": "unsupported type object"
+    },
+    {
+      "class": "source_http_request",
+      "property": "json",
+      "reason": "unsupported type undefined"
+    },
+    {
+      "class": "source_http_request",
+      "property": "multiValueQueryString",
       "reason": "unsupported type object"
     },
     {
@@ -1712,38 +1722,13 @@
       "reason": "array items type \"object\" is not a scalar"
     },
     {
-      "class": "transportation_access",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "safety_security",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
       "class": "environment_characteristics",
       "property": "beach_proximity",
       "reason": "unsupported type object"
     },
     {
-      "class": "environment_characteristics",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "property_ranking_overall",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
       "class": "unnormalized_address",
       "property": "entry_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "unnormalized_address",
-      "property": "source_http_request",
       "reason": "unsupported type object"
     },
     {
@@ -1752,133 +1737,13 @@
       "reason": "array items type \"object\" is not a scalar"
     },
     {
-      "class": "geometry",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "parcel",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
       "class": "business_location",
       "property": "source_provenance",
       "reason": "array items type \"object\" is not a scalar"
     },
     {
-      "class": "file",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "environmental_risk",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "homeowners_association",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "hoa_policy",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "license",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "loan",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "lot",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
       "class": "property_seed",
       "property": "entry_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "property_seed",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "property",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "layout",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "tax_jurisdiction",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "appliance",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "property_improvement",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "nearby_location",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "sales_history",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "deed",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "flood_storm_information",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "structure",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "tax",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "tax_exemption",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "tax_authority",
-      "property": "source_http_request",
-      "reason": "unsupported type object"
-    },
-    {
-      "class": "utility",
-      "property": "source_http_request",
       "reason": "unsupported type object"
     }
   ],
@@ -1975,12 +1840,12 @@
   "counts": {
     "vertices": 213,
     "classRelationships": 427,
-    "dataGroupRelationships": 102,
+    "dataGroupRelationships": 108,
     "relationshipsOmitted": 11,
-    "definitions": 742,
+    "definitions": 749,
     "typeMappings": 214,
     "normalizations": 3,
     "droppedConstraints": 32,
-    "droppedProperties": 36
+    "droppedProperties": 9
   }
 }

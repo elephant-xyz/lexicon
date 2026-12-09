@@ -201,7 +201,7 @@ describe('Model composition of the Elephant lexicon', () => {
     }
   });
 
-  it('keeps every installed definition and adds exactly 237 relationships', () => {
+  it('keeps every installed definition and adds source_http_request plus its relationships', () => {
     expect(built.compatibility.baseline).toMatchObject({
       digest: ACTIVE_EXTENSION_DIGEST,
       vertices: 213,
@@ -210,11 +210,11 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.candidate).toEqual({
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
-      vertices: 213,
-      relationships: 529,
+      vertices: 214,
+      relationships: 535,
     });
-    expect(built.compatibility.delta.addedVertices).toEqual([]);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(237);
+    expect(built.compatibility.delta.addedVertices).toEqual(['source_http_request']);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(243);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -226,10 +226,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:c7f4f56d87ce2407f1eaab356ad81d89c069378c8d85b5f89db5d72555efed3c',
-      sourceByteLength: 1108967,
-      candidateDigest: 'sha256:3033c6f5a3a2f7197d3aaed03fc8c28661e423e03c858632e7af6c899c26404b',
-      plannedReleaseId: 'rel-3033c6f5a3a2f719',
+      sourceDigest: 'sha256:6e272bf46bac0189b3b74442be8c68005e9acc453aaa7f9ad55ac0b9e1e2ea3e',
+      sourceByteLength: 1116836,
+      candidateDigest: 'sha256:793475bf40b8d571d062f69a31b22aae6bd5507d7f3b8c6c1229c1a3aff29d15',
+      plannedReleaseId: 'rel-793475bf40b8d571',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

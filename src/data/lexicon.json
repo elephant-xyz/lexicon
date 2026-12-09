@@ -1,24 +1,106 @@
 {
   "classes": [
     {
-      "type": "fact_sheet",
-      "container_name": "fact_sheets",
+      "type": "source_http_request",
+      "container_name": "source_http_requests",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "Represents a fact sheet document stored on IPFS that contains detailed information about a related entity.",
+      "description": "Represents an HTTP request configuration used to retrieve source data for entities in Elephant Lexicon.",
       "properties": {
-        "ipfs_url": {
+        "method": {
           "type": "string",
-          "format": "ipfs_uri",
-          "required": true,
-          "comment": "The IPFS URI pointing to the fact sheet document."
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            null
+          ],
+          "comment": "HTTP method used to execute the source request."
         },
-        "full_generation_command": {
+        "url": {
           "type": "string",
-          "required": true,
-          "comment": "The full CLI command used to generate fact sheet document, including the exact commit hash of the tool used for generation."
+          "comment": "The URL endpoint for the request.",
+          "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
+        },
+        "headers": {
+          "type": "object",
+          "optional": true,
+          "properties": {
+            "content-type": {
+              "type": "string",
+              "enum": [
+                "application/json",
+                "multipart/form-data",
+                "text/xml",
+                "application/x-www-form-urlencoded",
+                null
+              ],
+              "comment": "Content-Type header for the request, indicating the media type of the resource."
+            },
+            "tenantId": {
+              "type": "string",
+              "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
+            },
+            "tenantName": {
+              "type": "string",
+              "comment": "Tyler EnerGov self-service tenant name header."
+            },
+            "Tyler-TenantUrl": {
+              "type": "string",
+              "comment": "Tyler EnerGov self-service tenant URL header."
+            },
+            "Tyler-Tenant-Culture": {
+              "type": "string",
+              "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
+            }
+          },
+          "additionalProperties": false
+        },
+        "multiValueQueryString": {
+          "type": "object",
+          "optional": true,
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "comment": "Query string parameters for the request, where each key can have multiple values."
+          }
+        },
+        "body": {
+          "type": "string",
+          "optional": true,
+          "comment": "The body of the request, which may contain JSON or other data formats."
+        },
+        "json": {
+          "optional": true,
+          "oneOf": [
+            {
+              "type": "object",
+              "comment": "JSON object data"
+            },
+            {
+              "type": "array",
+              "comment": "JSON array data"
+            }
+          ]
         }
-      }
+      },
+      "example": {
+        "method": "GET",
+        "url": "https://pbcpao.gov/Property/Details",
+        "multiValueQueryString": {
+          "parcelId": [
+            "52434205310037080"
+          ]
+        }
+      },
+      "relationships": {},
+      "required": [
+        "method",
+        "url"
+      ]
     },
     {
       "type": "school",
@@ -27,97 +109,6 @@
       "deprecated_properties": {},
       "description": "Represents an educational institution such as an elementary, middle, or high school. Contains information about the school's name, type, ranking, and additional details to help evaluate the educational quality of a property's location.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "school_name": {
           "type": [
             "string",
@@ -203,97 +194,6 @@
       "deprecated_properties": {},
       "description": "Transportation and commute quality including walkability, highway access, and overall commute assessment.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "commute_quality": {
           "enum": [
             "Excellent",
@@ -388,97 +288,6 @@
       "deprecated_properties": {},
       "description": "Safety and security metrics including crime rates, emergency services response times, and overall safety assessments.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "crime_rate": {
           "enum": [
             "VeryLow",
@@ -556,97 +365,6 @@
       "deprecated_properties": {},
       "description": "Environmental factors, natural disaster risks, and surroundings that affect property desirability and safety.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "fire_zone": {
           "type": [
             "string",
@@ -893,83 +611,6 @@
       "deprecated_properties": {},
       "description": "Overall property ranking and assessment scores based on multiple factors including climate, safety, wellness, ambience, and location quality.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "additionalProperties": {
-                "Content-Type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "application/x-www-form-urlencoded",
-                    "multipart/form-data",
-                    "text/plain",
-                    "text/html",
-                    "application/xml",
-                    "text/xml",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                }
-              }
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "CRLF-formatted and JSON-stringified HTTPS request from which this data can be retrieved.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "overall_ranking_score": {
           "type": "number",
           "minimum": 0,
@@ -1489,90 +1130,6 @@
           "optional": true,
           "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°."
         },
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "comment": "Query string parameters for the request, where each key can have multiple values.",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "comment": "the JSON data that is returned from the request.",
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
         "entry_http_request": {
           "type": "object",
           "properties": {
@@ -1656,14 +1213,6 @@
           },
           "optional": true,
           "comment": "HTTP request configuration for retrieving this data."
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
         },
         "county_jurisdiction": {
           "type": "string",
@@ -3525,16 +3074,6 @@
       },
       "example": {
         "full_address": "2558 GARDENS PKWY",
-        "source_http_request": {
-          "method": "GET",
-          "url": "https://pbcpao.gov/Property/Details",
-          "multiValueQueryString": {
-            "parcelId": [
-              "52434205310037080"
-            ]
-          }
-        },
-        "request_identifier": "52434205310037080",
         "county_jurisdiction": "Palm Beach"
       }
     },
@@ -3545,97 +3084,6 @@
       "deprecated_properties": {},
       "description": "Represents geographical coordinate data including single points and polygonal boundaries for properties and parcels.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "latitude": {
           "type": [
             "number",
@@ -3696,97 +3144,6 @@
       },
       "description": "Represents a physical or mailing address with comprehensive location details including street information, postal codes and geographic identifiers.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "city_name": {
           "type": [
             "string",
@@ -6044,8 +5401,6 @@
         }
       },
       "example": {
-        "source_http_request": "GET /Property/Details?parcelId={{request_identifier}} HTTP/1.1\r\nHost: pbcpao.gov\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\nAccept-Language: en-US,en;q=0.5\r\nConnection: keep-alive\r\n\r\n",
-        "request_identifier": "52434205310037080",
         "street_number": "2558",
         "street_name": "GARDENS",
         "street_suffix_type": "Pkwy",
@@ -6085,97 +5440,6 @@
       "deprecated_properties": {},
       "description": "Represents a parcel of land with unique identifiers and formatted representations for property management and legal documentation purposes.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "parcel_identifier": {
           "type": "string",
           "minLength": 1,
@@ -6183,23 +5447,11 @@
         }
       },
       "example": {
-        "parcel_identifier": "52434205310037080",
-        "source_http_request": {
-          "method": "GET",
-          "url": "https://pbcpao.gov/Property/Details",
-          "multiValueQueryString": {
-            "parcelId": [
-              "52434205310037080"
-            ]
-          }
-        },
-        "request_identifier": "52434205310037080"
+        "parcel_identifier": "52434205310037080"
       },
       "relationships": {},
       "required": [
-        "parcel_identifier",
-        "request_identifier",
-        "source_http_request"
+        "parcel_identifier"
       ]
     },
     {
@@ -7637,97 +6889,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "name": {
           "type": [
             "string",
@@ -11052,100 +10213,6 @@
         ]
       },
       "properties": {
-        "source_http_request": {
-          "type": [
-            "object",
-            "null"
-          ],
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "file_format": {
           "enum": [
             "jpeg",
@@ -12450,97 +11517,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "fire_zone": {
           "type": [
             "string",
@@ -13302,97 +12278,6 @@
       "description": "The HomeownersAssociation class represents comprehensive information about homeowners associations (HOAs) governing residential properties, including community governance, financial obligations, and available amenities. It captures essential HOA details such as the association name, type (mandatory, voluntary, condominium, hybrid, or other), fee structure with amounts and payment frequencies (monthly, quarterly, annually, etc.), and applicable year information. The class documents extensive community amenities ranging from recreational facilities like pools, clubhouses, gyms, and golf courses to modern conveniences such as co-working spaces, package lockers, and rooftop decks. Additionally, it tracks security features including 24/7 guards, gated entries, surveillance systems, keycard access, and other safety measures. This information is crucial for property buyers to understand community living costs, available facilities, governance structure, and security provisions when evaluating properties within HOA-managed communities.",
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "homeowners_association_name": {
           "type": [
             "string",
@@ -13539,94 +12424,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "minItems": 1,
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": "string",
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data."
-        },
         "leasing_policy": {
           "enum": [
             "NoRental",
@@ -15280,97 +14077,6 @@
       "deprecated_properties": {},
       "description": "A license identity issued by a licensing authority. The license identifier is the authority's own id. The company that holds the license is a separate object linked by an edge.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data. For a contractor license this is the official license-detail request that produced the identifier.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "license_authority_level_type": {
           "enum": [
             "Private",
@@ -16335,97 +15041,6 @@
       "deprecated_properties": {},
       "description": "Represents a mortgage loan with comprehensive financial terms, conditions, and status information. Includes loan amounts, interest rates, payment schedules, borrower information, and regulatory compliance details for real estate financing transactions.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "borrower_count": {
           "type": [
             "integer",
@@ -16648,97 +15263,6 @@
       "description": "The Lot class captures comprehensive information about the land parcel and exterior property characteristics surrounding a structure, including physical dimensions, surface features, and condition assessments. It documents lot sizing through multiple metrics including square footage, length, width, and categorical classifications (greater than or less than quarter-acre), along with flexible dimension descriptions. The class tracks exterior infrastructure such as driveway mateClaude can make mistakes. Please double-check responses.",
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "lot_type": {
           "enum": [
             "GreaterThanOneQuarterAcre",
@@ -16984,8 +15508,6 @@
         }
       },
       "example": {
-        "source_http_request": "GET /Property/Details?parcelId={{request_identifier}} HTTP/1.1\r\nHost: pbcpao.gov\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\nAccept-Language: en-US,en;q=0.5\r\nConnection: keep-alive\r\n\r\n",
-        "request_identifier": "52434205310037080",
         "lot_type": "LessThanOrEqualToOneQuarterAcre",
         "lot_length_feet": null,
         "lot_width_feet": null,
@@ -18089,97 +16611,6 @@
       "deprecated_properties": {},
       "description": "Represents an individual person with comprehensive personal information including name, demographics, identification, citizenship status, and biographical details. Used for property ownership, loan applications, and other real estate transactions.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "birth_date": {
           "type": [
             "string",
@@ -18299,8 +16730,6 @@
         }
       },
       "example": {
-        "source_http_request": "GET /Property/Details?parcelId={{request_identifier}} HTTP/1.1\r\nHost: pbcpao.gov\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\nAccept-Language: en-US,en;q=0.5\r\nConnection: keep-alive\r\n\r\n",
-        "request_identifier": "52434205310037080",
         "prefix_name": null,
         "first_name": "Soofi",
         "middle_name": null,
@@ -19103,89 +17532,6 @@
         "property_structure_built_year": true
       },
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
         "entry_http_request": {
           "type": "object",
           "properties": {
@@ -19269,14 +17615,6 @@
           "optional": true,
           "comment": "HTTP request configuration for retrieving this data."
         },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "parcel_id": {
           "type": "string",
           "minLength": 1,
@@ -19289,17 +17627,7 @@
         }
       },
       "example": {
-        "parcel_id": "52434205310037080",
-        "source_http_request": {
-          "method": "GET",
-          "url": "https://pbcpao.gov/Property/Details",
-          "multiValueQueryString": {
-            "parcelId": [
-              "52434205310037080"
-            ]
-          }
-        },
-        "request_identifier": "52434205310037080"
+        "parcel_id": "52434205310037080"
       },
       "relationships": {
         "has_property": {
@@ -19350,97 +17678,6 @@
         ]
       },
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "minProperties": 1,
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data."
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "historic_designation": {
           "type": "boolean",
           "comment": "True if the property has been granted official historic designation by a local, state, or national authority; false otherwise.",
@@ -19756,8 +17993,6 @@
         }
       },
       "example": {
-        "source_http_request": "GET /Property/Details?parcelId={{request_identifier}} HTTP/1.1\r\nHost: pbcpao.gov\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\nAccept-Language: en-US,en;q=0.5\r\nConnection: keep-alive\r\n\r\n",
-        "request_identifier": "52434205310037080",
         "attachment_type": "Attached",
         "number_of_units_type": "One",
         "parcel_identifier": "52-43-42-05-31-003-7080",
@@ -19796,97 +18031,6 @@
       },
       "description": "The Layout class provides comprehensive documentation of individual rooms and spaces within a property, capturing detailed physical characteristics, design elements, and condition assessments. It categorizes spaces from basic residential rooms (living rooms, bedrooms, bathrooms) to specialized areas (wine cellars, safe rooms, pool houses) and exterior spaces (decks, patios, outdoor kitchens). The class documents physical attributes including flooring materials, square footage, floor levels, and window specifications with various design types and treatments. It captures aesthetic elements such as design style, decor features, lighting fixtures, countertop materials, and cabinet styles, while also assessing condition factors like paint quality, flooring wear, clutter levels, and visible damage. For pool and spa areas, it includes specialized properties for equipment, safety features, surface types, and water quality. The class also evaluates environmental factors such as natural light quality, views, and furnishing status, making it essential for property appraisals, virtual tours, maintenance planning, and detailed property marketing descriptions.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "building_number": {
           "type": [
             "integer",
@@ -20622,8 +18766,6 @@
         }
       },
       "example": {
-        "source_http_request": "GET /Property/Details?parcelId={{request_identifier}} HTTP/1.1\r\nHost: pbcpao.gov\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\nAccept-Language: en-US,en;q=0.5\r\nConnection: keep-alive\r\n\r\n",
-        "request_identifier": "52434205310037080",
         "space_type": "Kitchen",
         "flooring_material_type": "CeramicTile",
         "size_square_feet": 180.5,
@@ -20664,97 +18806,6 @@
       "deprecated_properties": {},
       "description": "The Tax Jurisdiction class captures detailed information about the various tax authorities that govern a property. It includes properties to identify the specific jurisdiction, such as county, city, school district, and special tax districts. The class documents tax rates for different types of taxes including property tax, school tax, and special assessments. It also records important dates such as assessment dates, tax due dates, and payment deadlines. Additionally, the class includes properties for exemptions and abatements that may apply to the property, as well as historical tax data for trend analysis. This comprehensive documentation is essential for accurate property valuation, tax planning, and compliance with local tax regulations.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "jurisdiction_name": {
           "type": [
             "string",
@@ -20801,94 +18852,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "minItems": 1,
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": "string",
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data."
-        },
         "appliance_type": {
           "enum": [
             "Refrigerator",
@@ -20948,94 +18911,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "minItems": 1,
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": "string",
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data."
-        },
         "improvement_type": {
           "enum": [
             "GeneralBuilding",
@@ -21262,97 +19137,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "name": {
           "type": [
             "string",
@@ -22731,97 +20515,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "ownership_transfer_date": {
           "type": [
             "string",
@@ -22853,8 +20546,6 @@
       },
       "relationships": {},
       "example": {
-        "source_http_request": "GET /Property/Details?parcelId={{request_identifier}} HTTP/1.1\r\nHost: pbcpao.gov\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\nAccept-Language: en-US,en;q=0.5\r\nConnection: keep-alive\r\n\r\n",
-        "request_identifier": "52434205310037080",
         "ownership_transfer_date": "2022-04-07",
         "purchase_price_amount": "560,000.00"
       }
@@ -22866,89 +20557,6 @@
       "deprecated_properties": {},
       "description": "Represents a legal deed document that transfers ownership of real property from one party to another. Contains information about the deed type, recording details, and associated parties.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
         "deed_type": {
           "type": "string",
           "comment": "The type of deed document used to transfer property ownership.",
@@ -23014,14 +20622,6 @@
           "comment": "The unique instrument number assigned to the deed document upon recording.",
           "minLength": 1,
           "optional": true
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
         }
       }
     },
@@ -23836,97 +21436,6 @@
           "type": "boolean",
           "comment": "Indicates whether flood insurance is required based on the flood zone designation and federal regulations."
         },
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "fema_search_url": {
           "type": [
             "string",
@@ -23945,97 +21454,6 @@
       "deprecated_properties": {},
       "description": "Represents the physical building structure with detailed architectural and construction information including materials, conditions, styles, and structural elements. Captures the physical characteristics and condition of buildings on properties.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "architectural_style_type": {
           "enum": [
             "MidCenturyModern",
@@ -25410,97 +22828,6 @@
       "deprecated_properties": {},
       "description": "Represents property tax information including assessed values, exemptions, tax amounts, and payment details. Tracks tax obligations and payments for real estate properties with authority and service provider information.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "tax_year": {
           "type": [
             "integer",
@@ -25678,8 +23005,6 @@
       },
       "relationships": {},
       "example": {
-        "source_http_request": "GET /Property/Details?parcelId={{request_identifier}} HTTP/1.1\r\nHost: pbcpao.gov\r\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\r\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\nAccept-Language: en-US,en;q=0.5\r\nConnection: keep-alive\r\n\r\n",
-        "request_identifier": "52434205310037080",
         "tax_year": 2024,
         "property_assessed_value_amount": "465,000.00",
         "property_exemption_amount": "0.00",
@@ -25697,97 +23022,6 @@
       "deprecated_properties": {},
       "description": "Represents property tax exemptions including homestead, senior, portability, and other exemption types. Tracks exemption eligibility, amounts, and status for real estate properties.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "tax_year": {
           "type": [
             "integer",
@@ -25841,97 +23075,6 @@
       "deprecated_properties": {},
       "description": "Represents tax collecting authorities including county, municipal, school district, and other special district entities that have the legal right to levy and collect property taxes.",
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "authority_name": {
           "type": [
             "string",
@@ -26697,97 +23840,6 @@
       "is_deprecated": false,
       "deprecated_properties": {},
       "properties": {
-        "source_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "comment": "Query string parameters for the request, where each key can have multiple values."
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "comment": "HTTP request configuration for retrieving this data.",
-          "minProperties": 1
-        },
-        "request_identifier": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "Identifier value that should be substituted into the source HTTP request to retrieve this specific data.",
-          "minLength": 1
-        },
         "cooling_system_type": {
           "enum": [
             "CeilingFans",
@@ -27414,7 +24466,7 @@
         "transportation_access",
         "tax_exemption",
         "tax_authority",
-        "fact_sheet",
+        "source_http_request",
         "deed",
         "inspection",
         "geometry",
@@ -27494,7 +24546,9 @@
                       "minLength": 1
                     }
                   },
-                  "required": ["street_name"]
+                  "required": [
+                    "street_name"
+                  ]
                 }
               }
             },
@@ -27508,10 +24562,14 @@
                         "const": "LandParcel"
                       }
                     },
-                    "required": ["property_type"]
+                    "required": [
+                      "property_type"
+                    ]
                   }
                 },
-                "required": ["from"]
+                "required": [
+                  "from"
+                ]
               },
               "else": {
                 "properties": {
@@ -27522,7 +24580,9 @@
                         "minLength": 1
                       }
                     },
-                    "required": ["street_number"]
+                    "required": [
+                      "street_number"
+                    ]
                   }
                 }
               }
@@ -27539,7 +24599,9 @@
                             "const": "Unit"
                           }
                         },
-                        "required": ["property_type"]
+                        "required": [
+                          "property_type"
+                        ]
                       },
                       {
                         "properties": {
@@ -27552,20 +24614,29 @@
                             ]
                           }
                         },
-                        "required": ["ownership_estate_type"]
+                        "required": [
+                          "ownership_estate_type"
+                        ]
                       },
                       {
                         "properties": {
                           "structure_form": {
-                            "enum": ["ApartmentUnit", "Loft"]
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
                           }
                         },
-                        "required": ["structure_form"]
+                        "required": [
+                          "structure_form"
+                        ]
                       }
                     ]
                   }
                 },
-                "required": ["from"]
+                "required": [
+                  "from"
+                ]
               },
               "then": {
                 "properties": {
@@ -27576,7 +24647,9 @@
                         "minLength": 1
                       }
                     },
-                    "required": ["unit_identifier"]
+                    "required": [
+                      "unit_identifier"
+                    ]
                   }
                 }
               }
@@ -27693,78 +24766,6 @@
         },
         {
           "type": "relationship",
-          "from": "person",
-          "to": "fact_sheet",
-          "relationship_type": "person_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "company",
-          "to": "fact_sheet",
-          "relationship_type": "company_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "address",
-          "to": "fact_sheet",
-          "relationship_type": "address_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "tax",
-          "to": "fact_sheet",
-          "relationship_type": "tax_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "lot",
-          "to": "fact_sheet",
-          "relationship_type": "lot_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "sales_history",
-          "to": "fact_sheet",
-          "relationship_type": "sales_history_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "file",
-          "to": "fact_sheet",
-          "relationship_type": "file_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "layout",
-          "to": "fact_sheet",
-          "relationship_type": "layout_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "flood_storm_information",
-          "to": "fact_sheet",
-          "relationship_type": "flood_storm_information_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "structure",
-          "to": "fact_sheet",
-          "relationship_type": "structure_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "utility",
-          "to": "fact_sheet",
-          "relationship_type": "utility_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
           "from": "sales_history",
           "to": "deed",
           "relationship_type": "sales_history_has_deed"
@@ -27777,27 +24778,9 @@
         },
         {
           "type": "relationship",
-          "from": "deed",
-          "to": "fact_sheet",
-          "relationship_type": "deed_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
           "from": "property",
           "to": "parcel",
           "relationship_type": "property_has_parcel"
-        },
-        {
-          "type": "relationship",
-          "from": "parcel",
-          "to": "fact_sheet",
-          "relationship_type": "parcel_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "property_improvement",
-          "to": "fact_sheet",
-          "relationship_type": "property_improvement_has_fact_sheet"
         },
         {
           "type": "relationship",
@@ -27819,21 +24802,111 @@
         },
         {
           "type": "relationship",
-          "from": "geometry",
-          "to": "fact_sheet",
-          "relationship_type": "geometry_has_fact_sheet"
+          "from": "person",
+          "to": "source_http_request",
+          "relationship_type": "person_has_source_http_request"
         },
         {
           "type": "relationship",
-          "from": "tax_exemption",
-          "to": "fact_sheet",
-          "relationship_type": "tax_exemption_has_fact_sheet"
+          "from": "property",
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "source_http_request",
+          "relationship_type": "company_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "source_http_request",
+          "relationship_type": "address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "tax",
+          "to": "source_http_request",
+          "relationship_type": "tax_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "tax_jurisdiction",
-          "to": "fact_sheet",
-          "relationship_type": "tax_jurisdiction_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "tax_jurisdiction_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "tax_exemption",
+          "to": "source_http_request",
+          "relationship_type": "tax_exemption_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "lot",
+          "to": "source_http_request",
+          "relationship_type": "lot_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "sales_history",
+          "to": "source_http_request",
+          "relationship_type": "sales_history_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "layout",
+          "to": "source_http_request",
+          "relationship_type": "layout_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "flood_storm_information",
+          "to": "source_http_request",
+          "relationship_type": "flood_storm_information_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "structure",
+          "to": "source_http_request",
+          "relationship_type": "structure_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property_improvement",
+          "to": "source_http_request",
+          "relationship_type": "property_improvement_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "utility",
+          "to": "source_http_request",
+          "relationship_type": "utility_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "deed",
+          "to": "source_http_request",
+          "relationship_type": "deed_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "source_http_request",
+          "relationship_type": "parcel_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "geometry",
+          "to": "source_http_request",
+          "relationship_type": "geometry_has_source_http_request"
         }
       ],
       "one_to_many_relationships": [
@@ -27850,33 +24923,33 @@
         "sales_history_has_deed",
         "sales_history_has_person",
         "sales_history_has_company",
-        "person_has_fact_sheet",
         "person_has_mailing_address",
         "company_has_mailing_address",
-        "property_has_fact_sheet",
-        "company_has_fact_sheet",
-        "address_has_fact_sheet",
-        "tax_has_fact_sheet",
-        "lot_has_fact_sheet",
-        "sales_history_has_fact_sheet",
-        "file_has_fact_sheet",
-        "layout_has_fact_sheet",
-        "flood_storm_information_has_fact_sheet",
-        "structure_has_fact_sheet",
-        "utility_has_fact_sheet",
         "sales_history_has_deed",
         "deed_has_file",
-        "deed_has_fact_sheet",
         "property_has_parcel",
-        "parcel_has_fact_sheet",
-        "property_improvement_has_fact_sheet",
-        "geometry_has_fact_sheet",
         "layout_has_geometry",
         "parcel_has_geometry",
-        "tax_jurisdiction_has_fact_sheet",
-        "tax_exemption_has_fact_sheet",
         "tax_has_tax_jurisdiction",
-        "tax_jurisdiction_has_tax_exemption"
+        "tax_jurisdiction_has_tax_exemption",
+        "person_has_source_http_request",
+        "property_has_source_http_request",
+        "company_has_source_http_request",
+        "address_has_source_http_request",
+        "tax_has_source_http_request",
+        "tax_jurisdiction_has_source_http_request",
+        "tax_exemption_has_source_http_request",
+        "lot_has_source_http_request",
+        "sales_history_has_source_http_request",
+        "file_has_source_http_request",
+        "layout_has_source_http_request",
+        "flood_storm_information_has_source_http_request",
+        "structure_has_source_http_request",
+        "property_improvement_has_source_http_request",
+        "utility_has_source_http_request",
+        "deed_has_source_http_request",
+        "parcel_has_source_http_request",
+        "geometry_has_source_http_request"
       ],
       "example": {
         "label": "County",
@@ -27950,14 +25023,14 @@
         {
           "type": "relationship",
           "from": "parcel",
-          "to": "fact_sheet",
-          "relationship_type": "parcel_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "parcel_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "file",
-          "to": "fact_sheet",
-          "relationship_type": "file_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
         }
       ],
       "required": [
@@ -27965,8 +25038,8 @@
       ],
       "one_to_many_relationships": [
         "parcel_has_file",
-        "parcel_has_fact_sheet",
-        "file_has_fact_sheet"
+        "parcel_has_source_http_request",
+        "file_has_source_http_request"
       ]
     },
     {
@@ -28011,44 +25084,44 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "lot",
-          "to": "fact_sheet",
-          "relationship_type": "lot_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "lot_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "layout",
-          "to": "fact_sheet",
-          "relationship_type": "layout_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "layout_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "structure",
-          "to": "fact_sheet",
-          "relationship_type": "structure_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "structure_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "utility",
-          "to": "fact_sheet",
-          "relationship_type": "utility_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "utility_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "appliance",
-          "to": "fact_sheet",
-          "relationship_type": "appliance_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "appliance_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "file",
-          "to": "fact_sheet",
-          "relationship_type": "file_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
         }
       ],
       "required": [
@@ -28061,13 +25134,13 @@
         "property_has_utility",
         "property_has_structure",
         "property_has_lot",
-        "property_has_fact_sheet",
-        "lot_has_fact_sheet",
-        "layout_has_fact_sheet",
-        "structure_has_fact_sheet",
-        "utility_has_fact_sheet",
-        "appliance_has_fact_sheet",
-        "file_has_fact_sheet"
+        "property_has_source_http_request",
+        "lot_has_source_http_request",
+        "layout_has_source_http_request",
+        "structure_has_source_http_request",
+        "utility_has_source_http_request",
+        "appliance_has_source_http_request",
+        "file_has_source_http_request"
       ]
     },
     {
@@ -28087,27 +25160,33 @@
         },
         {
           "type": "relationship",
-          "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
           "from": "homeowners_association",
           "to": "company",
           "relationship_type": "homeowners_association_has_company"
         },
         {
           "type": "relationship",
+          "from": "property",
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "homeowners_association",
-          "to": "fact_sheet",
-          "relationship_type": "homeowners_association_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "homeowners_association_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "hoa_policy",
-          "to": "fact_sheet",
-          "relationship_type": "hoa_policy_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "hoa_policy_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "source_http_request",
+          "relationship_type": "company_has_source_http_request"
         }
       ],
       "required": [
@@ -28115,9 +25194,10 @@
         "property_has_hoa_policy"
       ],
       "one_to_many_relationships": [
-        "property_has_fact_sheet",
-        "homeowners_association_has_fact_sheet",
-        "hoa_policy_has_fact_sheet"
+        "property_has_source_http_request",
+        "homeowners_association_has_source_http_request",
+        "hoa_policy_has_source_http_request",
+        "company_has_source_http_request"
       ]
     },
     {
@@ -28137,14 +25217,28 @@
         },
         {
           "type": "relationship",
+          "from": "property",
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "company",
-          "to": "fact_sheet",
-          "relationship_type": "company_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "company_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "homeowners_association",
+          "to": "source_http_request",
+          "relationship_type": "homeowners_association_has_source_http_request"
         }
       ],
       "required": [],
       "one_to_many_relationships": [
-        "company_has_fact_sheet"
+        "property_has_source_http_request",
+        "company_has_source_http_request",
+        "homeowners_association_has_source_http_request"
       ]
     },
     {
@@ -28170,18 +25264,6 @@
         },
         {
           "type": "relationship",
-          "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
-          "from": "loan",
-          "to": "fact_sheet",
-          "relationship_type": "loan_has_fact_sheet"
-        },
-        {
-          "type": "relationship",
           "from": "loan",
           "to": "file",
           "relationship_type": "loan_has_file"
@@ -28194,9 +25276,39 @@
         },
         {
           "type": "relationship",
+          "from": "parcel",
+          "to": "source_http_request",
+          "relationship_type": "parcel_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "loan",
+          "to": "source_http_request",
+          "relationship_type": "loan_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "person",
-          "to": "fact_sheet",
-          "relationship_type": "person_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "person_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "source_http_request",
+          "relationship_type": "company_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "deed",
+          "to": "source_http_request",
+          "relationship_type": "deed_has_source_http_request"
         }
       ],
       "required": [],
@@ -28204,10 +25316,13 @@
         "parcel_has_loan",
         "person_has_loan",
         "company_has_loan",
-        "property_has_fact_sheet",
-        "loan_has_fact_sheet",
         "loan_has_file",
-        "person_has_fact_sheet"
+        "parcel_has_source_http_request",
+        "loan_has_source_http_request",
+        "person_has_source_http_request",
+        "company_has_source_http_request",
+        "file_has_source_http_request",
+        "deed_has_source_http_request"
       ]
     },
     {
@@ -28222,22 +25337,22 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "property_ranking_overall",
-          "to": "fact_sheet",
-          "relationship_type": "property_ranking_overall_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_ranking_overall_has_source_http_request"
         }
       ],
       "required": [
         "property_has_ranking"
       ],
       "one_to_many_relationships": [
-        "property_has_fact_sheet",
-        "property_ranking_overall_has_fact_sheet"
+        "property_has_source_http_request",
+        "property_ranking_overall_has_source_http_request"
       ]
     },
     {
@@ -28332,6 +25447,84 @@
           "from": "property_improvement",
           "to": "address",
           "relationship_type": "property_improvement_has_address"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property_improvement",
+          "to": "source_http_request",
+          "relationship_type": "property_improvement_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "source_http_request",
+          "relationship_type": "parcel_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "source_http_request",
+          "relationship_type": "company_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "communication",
+          "to": "source_http_request",
+          "relationship_type": "communication_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "person",
+          "to": "source_http_request",
+          "relationship_type": "person_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "license",
+          "to": "source_http_request",
+          "relationship_type": "license_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "layout",
+          "to": "source_http_request",
+          "relationship_type": "layout_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "structure",
+          "to": "source_http_request",
+          "relationship_type": "structure_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "utility",
+          "to": "source_http_request",
+          "relationship_type": "utility_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "inspection",
+          "to": "source_http_request",
+          "relationship_type": "inspection_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "source_http_request",
+          "relationship_type": "address_has_source_http_request"
         }
       ],
       "required": [],
@@ -28345,7 +25538,20 @@
         "inspection_has_company",
         "inspection_has_person",
         "inspection_has_file",
-        "property_improvement_has_file"
+        "property_improvement_has_file",
+        "property_has_source_http_request",
+        "property_improvement_has_source_http_request",
+        "parcel_has_source_http_request",
+        "company_has_source_http_request",
+        "communication_has_source_http_request",
+        "person_has_source_http_request",
+        "license_has_source_http_request",
+        "layout_has_source_http_request",
+        "structure_has_source_http_request",
+        "utility_has_source_http_request",
+        "inspection_has_source_http_request",
+        "file_has_source_http_request",
+        "address_has_source_http_request"
       ]
     },
     {
@@ -28360,22 +25566,22 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "environment_characteristics",
-          "to": "fact_sheet",
-          "relationship_type": "environment_characteristics_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "environment_characteristics_has_source_http_request"
         }
       ],
       "required": [
         "property_has_environment_characteristics"
       ],
       "one_to_many_relationships": [
-        "property_has_fact_sheet",
-        "environment_characteristics_has_fact_sheet"
+        "property_has_source_http_request",
+        "environment_characteristics_has_source_http_request"
       ]
     },
     {
@@ -28390,22 +25596,22 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "safety_security",
-          "to": "fact_sheet",
-          "relationship_type": "safety_security_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "safety_security_has_source_http_request"
         }
       ],
       "required": [
         "property_has_safety_security"
       ],
       "one_to_many_relationships": [
-        "property_has_fact_sheet",
-        "safety_security_has_fact_sheet"
+        "property_has_source_http_request",
+        "safety_security_has_source_http_request"
       ]
     },
     {
@@ -28420,22 +25626,22 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "transportation_access",
-          "to": "fact_sheet",
-          "relationship_type": "transportation_access_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "transportation_access_has_source_http_request"
         }
       ],
       "required": [
         "property_has_transportation_access"
       ],
       "one_to_many_relationships": [
-        "property_has_fact_sheet",
-        "transportation_access_has_fact_sheet"
+        "property_has_source_http_request",
+        "transportation_access_has_source_http_request"
       ]
     },
     {
@@ -28450,14 +25656,14 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "school",
-          "to": "fact_sheet",
-          "relationship_type": "school_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "school_has_source_http_request"
         }
       ],
       "required": [
@@ -28465,8 +25671,8 @@
       ],
       "one_to_many_relationships": [
         "property_has_school",
-        "property_has_fact_sheet",
-        "school_has_fact_sheet"
+        "property_has_source_http_request",
+        "school_has_source_http_request"
       ]
     },
     {
@@ -28511,32 +25717,32 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "tax",
-          "to": "fact_sheet",
-          "relationship_type": "tax_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "tax_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "file",
-          "to": "fact_sheet",
-          "relationship_type": "file_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "tax_authority",
-          "to": "fact_sheet",
-          "relationship_type": "tax_authority_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "tax_authority_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "tax_exemption",
-          "to": "fact_sheet",
-          "relationship_type": "tax_exemption_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "tax_exemption_has_source_http_request"
         }
       ],
       "required": [
@@ -28548,11 +25754,11 @@
         "property_has_tax",
         "property_has_file",
         "tax_has_file",
-        "property_has_fact_sheet",
-        "tax_has_fact_sheet",
-        "file_has_fact_sheet",
-        "tax_authority_has_fact_sheet",
-        "tax_exemption_has_fact_sheet"
+        "property_has_source_http_request",
+        "tax_has_source_http_request",
+        "file_has_source_http_request",
+        "tax_authority_has_source_http_request",
+        "tax_exemption_has_source_http_request"
       ]
     },
     {
@@ -28579,20 +25785,20 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "fact_sheet",
-          "relationship_type": "property_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "sales_history",
-          "to": "fact_sheet",
-          "relationship_type": "sales_history_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "sales_history_has_source_http_request"
         },
         {
           "type": "relationship",
           "from": "file",
-          "to": "fact_sheet",
-          "relationship_type": "file_has_fact_sheet"
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
         }
       ],
       "required": [
@@ -28600,9 +25806,9 @@
       ],
       "one_to_many_relationships": [
         "property_has_file",
-        "property_has_fact_sheet",
-        "sales_history_has_fact_sheet",
-        "file_has_fact_sheet"
+        "property_has_source_http_request",
+        "sales_history_has_source_http_request",
+        "file_has_source_http_request"
       ]
     },
     {
@@ -28631,6 +25837,36 @@
           "from": "business_location",
           "to": "parcel",
           "relationship_type": "business_location_has_parcel"
+        },
+        {
+          "type": "relationship",
+          "from": "business_location",
+          "to": "source_http_request",
+          "relationship_type": "business_location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "geometry",
+          "to": "source_http_request",
+          "relationship_type": "geometry_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "source_http_request",
+          "relationship_type": "address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "source_http_request",
+          "relationship_type": "company_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "source_http_request",
+          "relationship_type": "parcel_has_source_http_request"
         }
       ],
       "required": [
@@ -28638,7 +25874,12 @@
       ],
       "one_to_many_relationships": [
         "business_location_has_company",
-        "business_location_has_parcel"
+        "business_location_has_parcel",
+        "business_location_has_source_http_request",
+        "geometry_has_source_http_request",
+        "address_has_source_http_request",
+        "company_has_source_http_request",
+        "parcel_has_source_http_request"
       ]
     },
     {
@@ -28679,6 +25920,36 @@
           "from": "sale_availability_assessment",
           "to": "property",
           "relationship_type": "sale_availability_assessment_has_property"
+        },
+        {
+          "type": "relationship",
+          "from": "listing_observation",
+          "to": "source_http_request",
+          "relationship_type": "listing_observation_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "source_http_request",
+          "relationship_type": "address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "source_http_request",
+          "relationship_type": "file_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "sale_availability_assessment",
+          "to": "source_http_request",
+          "relationship_type": "sale_availability_assessment_has_source_http_request"
         }
       ],
       "required": [
@@ -28689,7 +25960,12 @@
       ],
       "one_to_many_relationships": [
         "listing_observation_has_file",
-        "sale_availability_assessment_has_listing_observation"
+        "sale_availability_assessment_has_listing_observation",
+        "listing_observation_has_source_http_request",
+        "address_has_source_http_request",
+        "file_has_source_http_request",
+        "property_has_source_http_request",
+        "sale_availability_assessment_has_source_http_request"
       ]
     }
   ],
