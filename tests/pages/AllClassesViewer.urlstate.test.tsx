@@ -120,6 +120,31 @@ describe('AllClassesViewer URL state', () => {
     expect(tagSelect()).toHaveValue('all');
   });
 
+  it('says under a search result where it matched, unless its name did', () => {
+    renderAt('/?q=zip');
+
+    const results = screen.getAllByRole('link').filter(link => link.closest('#lexicon-nav'));
+    expect(results[0]).toHaveTextContent(/^address/);
+    expect(results[0].querySelector('[data-slot="match-hint"]')).toHaveTextContent(
+      'plus_four_postal_code (description)'
+    );
+
+    renderAt('/?q=parcel');
+    const parcel = screen.getAllByRole('link').find(link => link.textContent === 'parcel')!;
+    expect(parcel.querySelector('[data-slot="match-hint"]')).toBeNull();
+  });
+
+  it('moves the keyboard focus to the entry when a link opens one, not on load', async () => {
+    renderAt('/class/deed');
+    const main = document.getElementById('main-content');
+    expect(main).not.toHaveFocus();
+
+    fireEvent.click(screen.getAllByRole('link').find(link => link.textContent === 'address')!);
+
+    await waitFor(() => expect(url()).toBe('/class/address'));
+    expect(main).toHaveFocus();
+  });
+
   it('follows the URL when it changes without leaving the page', async () => {
     renderAt('/?q=tax');
 

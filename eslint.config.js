@@ -43,6 +43,7 @@ export default [
         JSX: 'readonly',
         HTMLElement: 'readonly',
         KeyboardEvent: 'readonly',
+        ResizeObserver: 'readonly',
         fetch: 'readonly',
         AggregateError: 'readonly',
       },

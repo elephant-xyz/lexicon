@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import lexiconData from '../../src/data/lexicon.json';
 import { LexiconData } from '../../src/types/lexicon';
 import {
+  matchHint,
   searchClasses,
   searchCommonPatterns,
   searchDataGroups,
@@ -43,5 +44,32 @@ describe('cross-type ranking', () => {
     const currency = scores('currency');
     expect(currency.patterns).toBe(1);
     expect(currency.patterns).toBeGreaterThan(currency.classes);
+  });
+
+  it('ranks a word that starts with the query above one that only contains it', () => {
+    // "zip" is a word in address's postal code description; source_document only has "gzip"
+    const zip = searchClasses(classes, 'zip').map(cls => cls.type);
+    expect(zip.indexOf('address')).toBeLessThan(zip.indexOf('source_document'));
+
+    // "ownership_estate_type" starts a word with "owner"; "homeowners_association" does not
+    const owner = searchClasses(classes, 'owner').map(cls => cls.type);
+    expect(owner.indexOf('property')).toBeLessThan(owner.indexOf('homeowners_association'));
+  });
+});
+
+describe('matchHint', () => {
+  const hintFor = (query: string, type: string) =>
+    matchHint(searchClasses(classes, query).find(cls => cls.type === type)?._searchMatches);
+
+  it('names the property, value or description the class matched through', () => {
+    expect(hintFor('zip', 'address')).toBe('plus_four_postal_code (description)');
+    expect(hintFor('gzip', 'source_document')).toBe('content_encoding: gzip');
+    expect(hintFor('owner', 'property')).toBe('ownership_estate_type');
+    expect(hintFor('parcel', 'geometry')).toBe('Description');
+  });
+
+  it('says nothing when the class name is the best match, or there are no matches', () => {
+    expect(hintFor('parcel', 'parcel')).toBeUndefined();
+    expect(matchHint()).toBeUndefined();
   });
 });

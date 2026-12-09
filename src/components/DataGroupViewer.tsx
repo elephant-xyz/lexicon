@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRightIcon, ExternalLinkIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { sectionClass } from '@/lib/utils';
 import { DataGroup, DataGroupRelationship } from '../types/lexicon';
 import { schemaService } from '../services/schemaService';
 import { useCopyToClipboard } from '../utils/useCopyToClipboard';
@@ -128,7 +129,7 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ group, searchT
                 ) : (
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold">JSON Example:</h3>
+                      <h3 className={sectionClass}>JSON Example:</h3>
                       <CopyButton
                         value={exampleJson}
                         copiedValue={copiedValue}
@@ -163,7 +164,7 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ group, searchT
 
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold">Relationships:</h3>
+            <h3 className={sectionClass}>Relationships:</h3>
             {searchTerm &&
               matchedRelKeys.size > 0 &&
               group.relationships.length > matchedRelKeys.size && (

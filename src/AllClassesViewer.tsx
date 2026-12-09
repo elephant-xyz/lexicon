@@ -9,7 +9,7 @@ import {
 } from 'react-router-dom';
 import { ArrowLeftIcon } from 'lucide-react';
 import dataService from './services/dataService';
-import { MIN_SEARCH_LENGTH, parseQuery, topScore } from './services/searchService';
+import { MIN_SEARCH_LENGTH, matchHint, parseQuery, topScore } from './services/searchService';
 import SingleClassViewer from './SingleClassViewer';
 import { DataGroupViewer } from './components/DataGroupViewer';
 import CommonPatternsViewer from './components/CommonPatternsViewer';
@@ -80,13 +80,17 @@ const AllClassesViewer = () => {
     setSelectedTag(urlTag);
   }, [urlQuery, urlTag]);
 
-  // A new entry starts at its top, unless the URL names a property to land on.
+  // A new entry starts at its top, unless the URL names a property to land on, and takes the
+  // keyboard focus, so Tab continues in the entry and not where the followed link used to be.
   // On a phone the list is its own screen: coming back to the same list lands on the entry just left.
   const navRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const lastEntry = useRef({ pathname, search });
+  const isEntryRoute = Boolean(selected);
   useEffect(() => {
     const left = lastEntry.current;
     lastEntry.current = { pathname, search };
+    if (isEntryRoute && left.pathname !== pathname) mainRef.current?.focus({ preventScroll: true });
     if (hash) return;
     window.scrollTo({ top: 0 });
     if (
@@ -98,7 +102,7 @@ const AllClassesViewer = () => {
     [...(navRef.current?.querySelectorAll('a') ?? [])]
       .find(link => link.pathname === left.pathname)
       ?.scrollIntoView?.({ block: 'center' });
-  }, [pathname, search, hash]);
+  }, [pathname, search, hash, isEntryRoute]);
 
   // Name the entry in the tab title; put the previous title back on the way out
   const selectedName = selected?.name;
@@ -165,7 +169,12 @@ const AllClassesViewer = () => {
       kind: 'class',
       label: 'Classes',
       items: filteredClasses,
-      entries: classNames.map(type => ({ name: type, to: `/class/${type}` })),
+      // While searching, each class says where it matched
+      entries: classNames.map(type => ({
+        name: type,
+        to: `/class/${type}`,
+        hint: matchHint(filteredClasses.find(cls => cls.type === type)?._searchMatches),
+      })),
     },
     {
       kind: 'group',
@@ -174,6 +183,7 @@ const AllClassesViewer = () => {
       entries: filteredDataGroups.map(group => ({
         name: group.label.trim(),
         to: groupPath(group.label),
+        hint: undefined,
       })),
     },
     {
@@ -183,6 +193,7 @@ const AllClassesViewer = () => {
       entries: filteredCommonPatterns.map(pattern => ({
         name: pattern.type,
         to: `/pattern/${pattern.type}`,
+        hint: undefined,
       })),
     },
   ].filter(section => section.items.length > 0);
@@ -209,7 +220,6 @@ const AllClassesViewer = () => {
 
   // Keep the current entry's link in view when a link in the detail pane changes it.
   // Not on `/`: its entry is the first link, and a phone's list has its own position to keep.
-  const isEntryRoute = Boolean(selected);
   useEffect(() => {
     if (!isEntryRoute) return;
     navRef.current?.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' });
@@ -328,6 +338,14 @@ const AllClassesViewer = () => {
                       className="block rounded-md px-3 py-2.5 text-[15px] break-words hover:bg-secondary lg:py-1.5 lg:aria-[current]:bg-accent lg:aria-[current]:font-semibold lg:aria-[current]:text-accent-foreground"
                     >
                       <HighlightedText text={entry.name} query={activeSearchTerm} />
+                      {entry.hint && (
+                        <span
+                          data-slot="match-hint"
+                          className="block text-[13px] font-normal text-muted-foreground"
+                        >
+                          <HighlightedText text={entry.hint} query={activeSearchTerm} />
+                        </span>
+                      )}
                     </Link>
                   </li>
                 ))}
@@ -337,6 +355,7 @@ const AllClassesViewer = () => {
         </nav>
 
         <main
+          ref={mainRef}
           id="main-content"
           tabIndex={-1}
           className={cn(

@@ -12,11 +12,12 @@ import dataService from '../services/dataService';
 import { toggleInSet } from '../utils/toggleInSet';
 import { useCopyToClipboard } from '../utils/useCopyToClipboard';
 import { ChevronDownIcon, ExternalLinkIcon, ScaleIcon } from 'lucide-react';
-import { cn, linkClass } from '@/lib/utils';
+import { cn, linkClass, proseClass as prose, sectionClass } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import HighlightedText from './HighlightedText';
 import CardHeader from './CardHeader';
+import ClampedText from './ClampedText';
 import ClassLink from './ClassLink';
 import CopyButton from './CopyButton';
 import { Item, ItemBody } from './ItemList';
@@ -39,9 +40,8 @@ const rows = 'divide-y divide-divider border-t border-divider';
 // A property set like a dictionary entry: from md up the term hangs in its own column,
 // and everything that defines it runs beside it
 const entryRow =
-  'flow-root space-y-2 px-2 py-4 md:[&>*:first-child]:float-left md:[&>*:first-child]:w-68 md:[&>*:not(:first-child)]:ml-76';
+  'flow-root scroll-mt-20 space-y-2 px-2 py-4 md:[&>*:first-child]:float-left md:[&>*:first-child]:w-68 md:[&>*:not(:first-child)]:ml-76';
 const nestedRows = 'divide-y divide-divider border-l border-divider pl-4';
-const prose = 'max-w-[75ch] text-sm text-muted-foreground';
 const linkText = cn(linkClass, 'text-[13px]');
 const patternTypes = new Set(dataService.getAllCommonPatterns().map(pattern => pattern.type));
 const typeText = 'text-[13px] break-words text-muted-foreground';
@@ -475,13 +475,16 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
             )}
 
             {cls.description && (
-              <p className="max-w-[68ch] text-[17px] leading-relaxed text-pretty">
+              <ClampedText
+                className="max-w-[56ch] text-[17px] leading-relaxed text-pretty"
+                defaultOpen={Boolean(classDescMatch)}
+              >
                 {classDescMatch ? (
                   <HighlightedText text={cls.description} query={searchTerm} />
                 ) : (
                   cls.description
                 )}
-              </p>
+              </ClampedText>
             )}
 
             {(() => {
@@ -543,7 +546,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
                   {hasMultipleExamples && cls.examples && (
                     <div className="space-y-3">
-                      <Section className="text-sm font-bold">JSON Examples:</Section>
+                      <Section className={sectionClass}>JSON Examples:</Section>
                       {cls.examples.map((example, idx) => {
                         if (cls.type === 'relationship' && 'type' in example) {
                           const exampleType = (example as Record<string, unknown>).type as string;
@@ -621,7 +624,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                   ref={validationRulesRef}
                   aria-label="Validation Rules"
                 >
-                  <Section className="text-sm font-bold">Validation Rules:</Section>
+                  <Section className={sectionClass}>Validation Rules:</Section>
                   <div className={`-mx-2 ${rows}`}>
                     {conditionalRules.map((rule, ruleIdx) => (
                       <div
@@ -1062,7 +1065,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
               return (
                 <div className="space-y-2">
-                  <Section className="text-sm font-bold">Properties:</Section>
+                  <Section className={sectionClass}>Properties:</Section>
                   <div className={`-mx-2 ${rows}`}>
                     {nonDeprecatedProps.map(([propName, propData]) =>
                       renderProperty(propName, propData, false)
@@ -1137,7 +1140,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
               return (
                 <div className="space-y-2">
-                  <Section className="text-sm font-bold">Relationships:</Section>
+                  <Section className={sectionClass}>Relationships:</Section>
                   <div data-slot="relationships-list" className={`-mx-2 ${rows}`}>
                     {nonDeprecatedRels.map(([relName, relData]) =>
                       renderRelationship(relName, relData, false)

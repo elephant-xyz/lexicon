@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SingleClassViewer from '../../src/SingleClassViewer';
 
@@ -208,26 +208,19 @@ describe('SingleClassViewer', () => {
       ).toEqual(['/class/Seed', '/group/Seed']);
     });
 
-    it('should scroll to a list from its "On this page" button', () => {
+    it('should link to each list from "On this page"', () => {
       renderViewer();
-      const scrollIntoView = vi.mocked(HTMLElement.prototype.scrollIntoView);
       const onThisPage = within(screen.getByRole('navigation', { name: 'On this page' }));
 
-      fireEvent.click(onThisPage.getByRole('button', { name: 'Inbound relationships' }));
-      expect(scrollIntoView.mock.contexts).toEqual([
-        document.getElementById('inbound-relationships'),
-      ]);
-
-      fireEvent.click(onThisPage.getByRole('button', { name: 'Outbound relationships' }));
-      expect(scrollIntoView.mock.contexts[1]).toBe(
-        document.getElementById('outbound-relationships')
-      );
-      expect(document.getElementById('outbound-relationships')).toContainElement(
-        list('outbound-relationships')
-      );
+      // Fragment links: the browser scrolls to the list and continues the Tab order there
+      for (const id of ['outbound-relationships', 'inbound-relationships']) {
+        const link = onThisPage.getByRole('link', { name: new RegExp(id.split('-')[0], 'i') });
+        expect(link).toHaveAttribute('href', `#${id}`);
+        expect(document.getElementById(id)).toContainElement(list(id));
+      }
     });
 
-    it('should render neither a list without edges nor its button', () => {
+    it('should render neither a list without edges nor its link', () => {
       mockDataService.getClassRelationships.mockReturnValue({ outbound: [], inbound });
 
       renderViewer();
@@ -236,7 +229,7 @@ describe('SingleClassViewer', () => {
       expect(screen.queryByText('Outbound relationships')).not.toBeInTheDocument();
       expect(list('inbound-relationships')).toBeInTheDocument();
       expect(
-        within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('button')
+        within(screen.getByRole('navigation', { name: 'On this page' })).getAllByRole('link')
       ).toHaveLength(1);
     });
 

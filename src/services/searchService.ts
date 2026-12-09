@@ -129,12 +129,14 @@ function matchText(
     return { matches: false, quality: 0, isFuzzy: false };
   }
 
+  // Inside a word ("zip" in "gzip", "owner" in "homeowners"): well below a word that starts
+  // with the query, so it cannot outrank one in a weaker field
   if (lowerTarget.includes(query.raw) || normalizedTarget.includes(query.normalized)) {
-    return { matches: true, quality: 0.72, isFuzzy: false };
+    return { matches: true, quality: 0.5, isFuzzy: false };
   }
 
   if (query.tokens.length > 1 && query.tokens.every(qTok => lowerTarget.includes(qTok))) {
-    return { matches: true, quality: 0.65, isFuzzy: false };
+    return { matches: true, quality: 0.45, isFuzzy: false };
   }
 
   if (options.allowFuzzy) {
@@ -588,4 +590,22 @@ export function searchCommonPatterns(patterns: CommonPattern[], rawQuery: string
  */
 export function topScore(results: Array<{ _searchMatches?: SearchMatch[] }>): number {
   return Math.max(0, ...(results[0]?._searchMatches ?? []).map(m => m.score));
+}
+
+/**
+ * Where a class's best match is, for the line under its name in the result list:
+ * "plus_four_postal_code (description)", "content_encoding: gzip". Nothing when the
+ * name itself is the best match.
+ */
+export function matchHint(matches: SearchMatch[] = []): string | undefined {
+  const best = matches.reduce<SearchMatch | undefined>(
+    (top, match) => (top && top.score >= match.score ? top : match),
+    undefined
+  );
+  if (!best) return undefined;
+  if (best.type === 'class') return best.field === 'description' ? 'Description' : undefined;
+  if (best.field === 'name' || best.field === 'target') return best.value;
+  if (best.field === 'enum') return `${best.value}: ${best.matchedEnumValue}`;
+  if (best.field === 'nested') return `${best.value}.${best.nestedPath}`;
+  return `${best.value} (${best.field})`;
 }

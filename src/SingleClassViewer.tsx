@@ -4,9 +4,7 @@ import dataService from './services/dataService';
 import LexiconClassViewer from './components/LexiconClassViewer';
 import ClassLink from './components/ClassLink';
 import HighlightedText from './components/HighlightedText';
-import { Button } from '@/components/ui/button';
-import { groupPath, linkClass, titleClass } from '@/lib/utils';
-import { scrollBehavior } from './utils/a11y';
+import { cn, groupPath, linkClass, proseClass, sectionClass, titleClass } from '@/lib/utils';
 
 // Class, relationship, data groups: one grid for the column heads and every row
 const columns = 'md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,4fr)_minmax(0,4fr)] md:gap-x-6';
@@ -23,12 +21,12 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
   // Usually one; a few names are defined in more than one container
   const definitions = useMemo(() => dataService.getClassesByName(className), [className]);
 
-  // Land on the property named in the URL hash and mark it briefly
+  // Land on what the URL hash names; a property row is marked briefly, a whole list is not
   useEffect(() => {
     const target = hash ? document.getElementById(hash.slice(1)) : null;
     if (!target) return;
 
-    target.classList.add('anchor-target');
+    if (target.tagName !== 'SECTION') target.classList.add('anchor-target');
     target.scrollIntoView();
     const timer = setTimeout(() => target.classList.remove('anchor-target'), 2500);
     return () => {
@@ -80,19 +78,18 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
     <>
       {relationshipLists.length > 0 && (
         <nav aria-label="On this page" className="mb-3 flex flex-wrap gap-x-5">
+          {/* Plain fragment links: the browser scrolls and moves the Tab order to the list */}
           {relationshipLists.map(({ id, label }) => (
-            <Button
+            <a
               key={id}
-              type="button"
-              variant="link"
-              size="sm"
-              className="px-0 text-muted-foreground"
-              onClick={() =>
-                document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() })
-              }
+              href={`#${id}`}
+              className={cn(
+                linkClass,
+                'inline-flex h-9 items-center text-sm font-semibold text-muted-foreground'
+              )}
             >
               {label}
-            </Button>
+            </a>
           ))}
         </nav>
       )}
@@ -105,7 +102,7 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
 
       {relationshipLists.map(({ id, label, edges }) => (
         <section key={id} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 pb-8">
-          <h3 id={`${id}-title`} className="text-sm font-bold">
+          <h3 id={`${id}-title`} className={sectionClass}>
             {label}
           </h3>
           <div
@@ -140,9 +137,7 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
                   ))}
                 </div>
                 {edge.comment && (
-                  <p className="col-span-full max-w-[75ch] text-muted-foreground md:mt-1">
-                    {edge.comment}
-                  </p>
+                  <p className={cn(proseClass, 'col-span-full md:mt-1')}>{edge.comment}</p>
                 )}
               </li>
             ))}

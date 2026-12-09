@@ -109,6 +109,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - `src/components/ItemList.tsx` (`Item`, `ItemBody`), `CardHeader.tsx`: an entry's frame. Without `onToggle` (the detail pane) `CardHeader` is the pane's `h2` title; with it (the legacy list routes) it is a collapsible row with an `h3`. `meta` is for screen readers only: no counts on screen
 - `src/components/SiteHeader.tsx`: the one sticky espresso bar (`z-20`): the h1 "Elephant Lexicon", the search (its `children`), a link to elephant.xyz. There is no footer
 - `src/components/CopyButton.tsx`, `SearchField.tsx`: copy chip and search input. `/` (outside a field) and Cmd/Ctrl+K focus the search
+- `src/components/ClampedText.tsx`: a paragraph cut to three lines with "Show more" (only when something is hidden); used for a class's description
 - `DESIGN.md`: the visual system (compiled from elephant.xyz); follow it for any UI change
 - `vite.config.ts`: Vite configuration with React plugin and path aliases
 
@@ -116,7 +117,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 **Performance**: The lexicon.json file is large (784KB) and loaded at startup. This is intentional for the current use case, but consider lazy loading or chunking for larger datasets.
 
-**Search Implementation**: Real-time search updates as user types, searches across multiple fields (class type, container, property names, relationship names).
+**Search Implementation**: Real-time search updates as user types, searches across multiple fields (class type, container, property names, relationship names). A word that starts with the query outranks one that only contains it (`matchText` in `searchService.ts`). In the sidebar a class result says where it matched on a second line (`matchHint`), unless its own name is the best match.
 
 **Styling**: Tailwind utilities and shadcn components only; the only hand-written classes are the three in `src/index.css`: `.band-espresso` (inverted tokens for the header), `.on-light` (a white control on it) and `.anchor-target` (the marked property row). Colors come from the theme tokens (`bg-card`, `text-muted-foreground`, `border-divider`…), never hex values. Markup that tests need to find carries a `data-slot` attribute (`item`, `item-header`, `item-body`, `item-toggle`, `property-name`…). Add a shadcn component with `npx shadcn@latest add <name>`, then restyle it to the theme. Monospace (`font-mono`, `CopyButton mono`) is for literal code only: regex patterns, CIDs, JSON. Names, types and enum values are set in the text face.
 
@@ -133,14 +134,15 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 **URL State**: What the user is looking at is in the URL, so it survives refresh, sharing and Back:
 - **Query and category**: `?q=<query>&tag=<category>` on every shell route; defaults (empty query, `blockchain`) are omitted. The input keeps local state for typing. A change navigates to `/`: with `replace` when already there (typing adds no history entries), with a push when it leaves an entry page. An unknown `tag` falls back to the default. Every link inside the shell keeps the query, except a property's `#` permalink, which is the canonical `/class/<class>#<class>-<property>` (a filtered view might not contain the row)
-- **Property Anchors**: In the detail pane every property row has the id `<class>-<property>` (for a name with two definitions, only the first one's rows); `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL
+- **Property Anchors**: In the detail pane every property row has the id `<class>-<property>` (for a name with two definitions, only the first one's rows); `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL. Rows have `scroll-mt-20` so they land below the sticky header
+- **Focus**: Opening another entry moves the keyboard focus to `<main>` (not on first load, and never while typing a query). The "On this page" links are plain fragment links (`#outbound-relationships`), so the browser scrolls and continues the Tab order in the list
 - **Document Title**: `<entry> · Elephant Lexicon` on an entry route, restored on leaving
 
 **Individual Class Views**: Dedicated `SingleClassViewer` component for viewing single classes:
 - **Route Pattern**: `/class/:name`; the shell reads the entry with `useMatch('/:kind/:name')` and passes `className` and the active search term as props. A class the query does not match is shown in full. A name defined in more than one container (`ticket`, `product_api`, `product_configuration`) is one sidebar entry; its page shows every definition (`dataService.getClassesByName`), each flagged with its container
 - **Data Access**: Uses `dataService.getClassByName(className)` for individual class retrieval
 - **Relationships**: `dataService.getClassRelationships(className)` returns `{ outbound, inbound }`, merging class-level relationships with the ones data groups define (deprecated ones left out). Each row: the other class (`ClassLink`), the relationship name, links to the data groups, the comment. `LexiconClassViewer` leaves its own "Relationships:" section out when `expandByDefault`
-- **Always Expanded**: `expandByDefault` keeps a class open, removes the collapse control and moves body headings up one level (`h3` under the `h2` title). `DataGroupViewer` and `CommonPatternsViewer` are only used in the detail pane and are always open
+- **Always Expanded**: `expandByDefault` keeps a class open, removes the collapse control and moves body headings up one level (`h3` under the `h2` title). `DataGroupViewer` and `CommonPatternsViewer` are only used in the detail pane and are always open. Section headings (`sectionClass`, 18px) sit above row size; comments use `proseClass` (about 80 characters a line)
 - **Error Handling**: "Class Not Found" suggests up to 3 near matches from `dataService.suggestClassNames(className)` (the search service's fuzzy matching)
 
 ### Scroll-to-Top Feature (December 2024)
