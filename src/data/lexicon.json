@@ -1120,7 +1120,7 @@
             "null"
           ],
           "optional": true,
-          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole."
+          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90\u00b0 at the South Pole to +90\u00b0 at the North Pole."
         },
         "longitude": {
           "type": [
@@ -1128,7 +1128,7 @@
             "null"
           ],
           "optional": true,
-          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°."
+          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180\u00b0 to +180\u00b0."
         },
         "entry_http_request": {
           "type": "object",
@@ -2370,7 +2370,7 @@
             "Cibola",
             "Curry",
             "De Baca",
-            "Doña Ana",
+            "Do\u00f1a Ana",
             "Eddy",
             "Guadalupe",
             "Harding",
@@ -3091,7 +3091,7 @@
           ],
           "minimum": -90,
           "maximum": 90,
-          "comment": "Latitude coordinate of a single point location, ranging from -90° (South Pole) to +90° (North Pole).",
+          "comment": "Latitude coordinate of a single point location, ranging from -90\u00b0 (South Pole) to +90\u00b0 (North Pole).",
           "optional": true
         },
         "longitude": {
@@ -3101,7 +3101,7 @@
           ],
           "minimum": -180,
           "maximum": 180,
-          "comment": "Longitude coordinate of a single point location, ranging from -180° to +180°.",
+          "comment": "Longitude coordinate of a single point location, ranging from -180\u00b0 to +180\u00b0.",
           "optional": true
         },
         "polygon": {
@@ -4317,7 +4317,7 @@
             "Cibola",
             "Curry",
             "De Baca",
-            "Doña Ana",
+            "Do\u00f1a Ana",
             "Eddy",
             "Guadalupe",
             "Harding",
@@ -5024,7 +5024,7 @@
             "number",
             "null"
           ],
-          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole.",
+          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90\u00b0 at the South Pole to +90\u00b0 at the North Pole.",
           "optional": true
         },
         "longitude": {
@@ -5032,7 +5032,7 @@
             "number",
             "null"
           ],
-          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°.",
+          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180\u00b0 to +180\u00b0.",
           "optional": true
         },
         "municipality_name": {
@@ -8671,7 +8671,7 @@
           "targets": [
             "credit_file"
           ],
-          "comment": "Refers to the compilation of data that details a borrower’s credit history and current credit status as collected by a credit reporting agency."
+          "comment": "Refers to the compilation of data that details a borrower\u2019s credit history and current credit status as collected by a credit reporting agency."
         },
         "has_credit_liability": {
           "targets": [
@@ -8802,7 +8802,7 @@
           "targets": [
             "credit_file"
           ],
-          "comment": "Refers to the compilation of data that details a borrower’s credit history and current credit status as collected by a credit reporting agency."
+          "comment": "Refers to the compilation of data that details a borrower\u2019s credit history and current credit status as collected by a credit reporting agency."
         },
         "has_credit_public_record_attorney": {
           "targets": [
@@ -9238,7 +9238,7 @@
           "targets": [
             "credit_file"
           ],
-          "comment": "Refers to the compilation of data that details a borrower’s credit history and current credit status as collected by a credit reporting agency."
+          "comment": "Refers to the compilation of data that details a borrower\u2019s credit history and current credit status as collected by a credit reporting agency."
         },
         "has_credit_inquiry": {
           "targets": [
@@ -11342,7 +11342,7 @@
             "company",
             "person"
           ],
-          "comment": "The 'paid_to' attribute specifies the recipient—whether a company or individual—who receives the disbursement of funds as an expense. It clearly identifies where the money is directed, ensuring transparency in financial transactions."
+          "comment": "The 'paid_to' attribute specifies the recipient\u2014whether a company or individual\u2014who receives the disbursement of funds as an expense. It clearly identifies where the money is directed, ensuring transparency in financial transactions."
         }
       }
     },
@@ -14709,7 +14709,7 @@
           "targets": [
             "open_house"
           ],
-          "comment": "An event organized by the listing agent or broker where a property that’s for sale is opened to the public for viewing."
+          "comment": "An event organized by the listing agent or broker where a property that\u2019s for sale is opened to the public for viewing."
         },
         "has_property": {
           "targets": [
@@ -17699,7 +17699,7 @@
             "null"
           ],
           "optional": true,
-          "comment": "Also called “Living Area Under Air” or “Heated Living Area,” this refers to the total finished square footage of a building that is served by a permanent heating and/or cooling system (HVAC).",
+          "comment": "Also called \u201cLiving Area Under Air\u201d or \u201cHeated Living Area,\u201d this refers to the total finished square footage of a building that is served by a permanent heating and/or cooling system (HVAC).",
           "pattern": ".*\\d{2,}.*"
         },
         "total_area": {
@@ -17786,7 +17786,7 @@
             "null"
           ],
           "pattern": "^[0-9]{4}$",
-          "comment": "The year assigned by the property appraiser that reflects the building’s overall condition, age, and the impact of major renovations or additions, rather than the actual calendar year of original construction.",
+          "comment": "The year assigned by the property appraiser that reflects the building\u2019s overall condition, age, and the impact of major renovations or additions, rather than the actual calendar year of original construction.",
           "optional": true
         },
         "build_status": {
@@ -18120,7 +18120,7 @@
             "Primary Bedroom",
             "Secondary Bedroom",
             "Guest Bedroom",
-            "Children’s Bedroom",
+            "Children\u2019s Bedroom",
             "Nursery",
             "Full Bathroom",
             "Three-Quarter Bathroom",
@@ -18171,7 +18171,7 @@
             "Utility Closet",
             "Elevator Lobby",
             "Mail Room",
-            "Janitor’s Closet",
+            "Janitor\u2019s Closet",
             "Pool Area",
             "Indoor Pool",
             "Outdoor Pool",
@@ -18686,7 +18686,7 @@
             "Unknown",
             null
           ],
-          "comment": "The visible material or finish used for the pool’s interior surface.",
+          "comment": "The visible material or finish used for the pool\u2019s interior surface.",
           "type": [
             "string",
             "null"
@@ -20581,7 +20581,7 @@
             "Gift Deed",
             "Interspousal Transfer Deed",
             "Wild Deed",
-            "Special Master’s Deed",
+            "Special Master\u2019s Deed",
             "Court Order Deed",
             "Contract for Deed",
             "Quiet Title Deed",
@@ -22991,7 +22991,7 @@
           ],
           "pattern": "^[0-9]{4}$",
           "optional": true,
-          "comment": "The first year the parcel (land) was placed on the county’s property tax assessment roll."
+          "comment": "The first year the parcel (land) was placed on the county\u2019s property tax assessment roll."
         },
         "first_year_building_on_tax_roll": {
           "type": [
@@ -24426,6 +24426,294 @@
           "optional": true
         }
       }
+    },
+    {
+      "type": "work",
+      "container_name": "work",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "Content-deterministic transformation log ('show your work') recording which source units from raw captures were mapped to Lexicon targets and which counted units were left unmapped, enabling field-level lineage and completeness measurement without altering entity hashes.",
+      "properties": {
+        "unit_scheme_version": {
+          "type": "integer",
+          "minimum": 1,
+          "comment": "Version of the source-unit decomposition and ID scheme used to build unit IDs (for example, 1)."
+        },
+        "api_used": {
+          "type": "boolean",
+          "comment": "Whether the transformation script read values through the tracked unit API (false means the script is not yet migrated and coverage is unscored)."
+        },
+        "units_total": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Total number of source units decomposed across all captures (units_counted + units_excluded)."
+        },
+        "units_counted": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Number of non-boilerplate source units counted in the completeness denominator."
+        },
+        "units_excluded": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Number of source units excluded as boilerplate by the active selector set."
+        },
+        "units_transformed": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Number of counted source units consumed and mapped at least once."
+        },
+        "coverage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "comment": "Completeness ratio units_transformed / units_counted, or null when api_used is false or units_counted is 0."
+        },
+        "captures": {
+          "type": "array",
+          "minItems": 1,
+          "comment": "Raw source captures decomposed during transformation.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "capture_id": {
+                "type": "string",
+                "minLength": 1,
+                "required": true,
+                "comment": "Stable capture identifier referenced as the prefix of each source unit ID."
+              },
+              "content_type": {
+                "type": "string",
+                "enum": [
+                  "html",
+                  "json",
+                  "xml",
+                  "csv",
+                  "pdf",
+                  "text"
+                ],
+                "required": true,
+                "comment": "Media format of the raw capture."
+              },
+              "raw_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "required": true,
+                "comment": "Lowercase hex SHA-256 digest of the raw capture bytes."
+              },
+              "units_counted": {
+                "type": "integer",
+                "minimum": 0,
+                "required": true,
+                "comment": "Counted (non-boilerplate) source units in this capture."
+              },
+              "units_transformed": {
+                "type": "integer",
+                "minimum": 0,
+                "required": true,
+                "comment": "Counted source units in this capture that were mapped at least once."
+              },
+              "units_excluded": {
+                "type": "integer",
+                "minimum": 0,
+                "comment": "Boilerplate source units excluded in this capture."
+              }
+            }
+          }
+        },
+        "units": {
+          "type": "array",
+          "comment": "Ordered per-unit transformation trace covering both mapped and unmapped source units.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "required": true,
+                "comment": "Deterministic source unit ID (for example <capture_id>!h:<element path> for HTML or <capture_id>!j:<JSONPath> for JSON)."
+              },
+              "counted": {
+                "type": "boolean",
+                "required": true,
+                "comment": "True when the unit is counted in the completeness denominator; false when excluded as boilerplate."
+              },
+              "transformed": {
+                "type": "boolean",
+                "required": true,
+                "comment": "True when the transformation script consumed this unit at least once."
+              },
+              "source_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "comment": "Normalized raw text or value from the source unit, retained for auditability and unmapped-data discovery."
+              },
+              "targets": {
+                "type": "array",
+                "minItems": 1,
+                "comment": "Target Lexicon properties populated from this source unit (omitted when unmapped).",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "target_class": {
+                      "type": "string",
+                      "minLength": 1,
+                      "comment": "Lexicon class name receiving the mapped value (for example address, property, tax)."
+                    },
+                    "target_property": {
+                      "type": "string",
+                      "minLength": 1,
+                      "required": true,
+                      "comment": "Target property name or path populated from this source unit (for example street_name, tax_amount)."
+                    },
+                    "target_value": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "array",
+                        "null"
+                      ],
+                      "comment": "Transformed value written to target_property."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "selector_set_county_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "optional": true,
+          "comment": "County identifier of the boilerplate selector set applied during decomposition, or null if none."
+        },
+        "selector_set_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "optional": true,
+          "comment": "Immutable version of the boilerplate selector set applied, or null if none."
+        },
+        "selector_set_error": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "optional": true,
+          "comment": "Coded error reason if a configured selector set was rejected or mismatched."
+        },
+        "cli_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "optional": true,
+          "comment": "Version or build identifier of elephant-cli that produced this work log."
+        },
+        "script_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "optional": true,
+          "comment": "Version or commit identifier of the transformation script that produced this work log."
+        }
+      },
+      "required": [
+        "unit_scheme_version",
+        "api_used",
+        "units_total",
+        "units_counted",
+        "units_excluded",
+        "units_transformed",
+        "coverage",
+        "captures",
+        "units"
+      ],
+      "relationships": {},
+      "example": {
+        "unit_scheme_version": 1,
+        "api_used": true,
+        "units_total": 4,
+        "units_counted": 3,
+        "units_excluded": 1,
+        "units_transformed": 2,
+        "coverage": 0.6667,
+        "selector_set_county_id": "fl-palm-beach",
+        "selector_set_version": 1,
+        "selector_set_error": null,
+        "cli_version": "build-12866ee",
+        "script_version": "county-fl-palm-beach@1.0.0",
+        "captures": [
+          {
+            "capture_id": "cap_01",
+            "content_type": "html",
+            "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "units_counted": 3,
+            "units_excluded": 1,
+            "units_transformed": 2
+          }
+        ],
+        "units": [
+          {
+            "id": "cap_01!h:/html[1]/body[1]/header[1]/nav[1]",
+            "counted": false,
+            "transformed": false
+          },
+          {
+            "id": "cap_01!h:/html[1]/body[1]/main[1]/table[1]/tr[1]/td[2]",
+            "counted": true,
+            "transformed": true,
+            "source_value": "123 MAIN ST",
+            "targets": [
+              {
+                "target_class": "address",
+                "target_property": "street_number",
+                "target_value": "123"
+              },
+              {
+                "target_class": "address",
+                "target_property": "street_name",
+                "target_value": "MAIN"
+              },
+              {
+                "target_class": "address",
+                "target_property": "street_suffix_type",
+                "target_value": "St"
+              }
+            ]
+          },
+          {
+            "id": "cap_01!h:/html[1]/body[1]/main[1]/table[1]/tr[2]/td[2]",
+            "counted": true,
+            "transformed": true,
+            "source_value": "52434205310037080",
+            "targets": [
+              {
+                "target_class": "parcel",
+                "target_property": "parcel_identifier",
+                "target_value": "52434205310037080"
+              }
+            ]
+          },
+          {
+            "id": "cap_01!h:/html[1]/body[1]/main[1]/table[1]/tr[3]/td[2]",
+            "counted": true,
+            "transformed": false,
+            "source_value": "EXEMPT CODE 42"
+          }
+        ]
+      }
     }
   ],
   "tags": [
@@ -24470,7 +24758,8 @@
         "deed",
         "inspection",
         "geometry",
-        "tax_jurisdiction"
+        "tax_jurisdiction",
+        "work"
       ]
     }
   ],
@@ -24907,6 +25196,120 @@
           "from": "geometry",
           "to": "source_http_request",
           "relationship_type": "geometry_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "person",
+          "to": "work",
+          "relationship_type": "person_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "work",
+          "relationship_type": "company_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "work",
+          "relationship_type": "address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "tax",
+          "to": "work",
+          "relationship_type": "tax_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "tax_jurisdiction",
+          "to": "work",
+          "relationship_type": "tax_jurisdiction_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "tax_exemption",
+          "to": "work",
+          "relationship_type": "tax_exemption_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "lot",
+          "to": "work",
+          "relationship_type": "lot_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "sales_history",
+          "to": "work",
+          "relationship_type": "sales_history_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "layout",
+          "to": "work",
+          "relationship_type": "layout_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "flood_storm_information",
+          "to": "work",
+          "relationship_type": "flood_storm_information_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "structure",
+          "to": "work",
+          "relationship_type": "structure_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "property_improvement",
+          "to": "work",
+          "relationship_type": "property_improvement_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "utility",
+          "to": "work",
+          "relationship_type": "utility_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "deed",
+          "to": "work",
+          "relationship_type": "deed_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "work",
+          "relationship_type": "parcel_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "geometry",
+          "to": "work",
+          "relationship_type": "geometry_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "one_to_many_relationships": [
@@ -24949,7 +25352,26 @@
         "utility_has_source_http_request",
         "deed_has_source_http_request",
         "parcel_has_source_http_request",
-        "geometry_has_source_http_request"
+        "geometry_has_source_http_request",
+        "person_has_work",
+        "property_has_work",
+        "company_has_work",
+        "address_has_work",
+        "tax_has_work",
+        "tax_jurisdiction_has_work",
+        "tax_exemption_has_work",
+        "lot_has_work",
+        "sales_history_has_work",
+        "file_has_work",
+        "layout_has_work",
+        "flood_storm_information_has_work",
+        "structure_has_work",
+        "property_improvement_has_work",
+        "utility_has_work",
+        "deed_has_work",
+        "parcel_has_work",
+        "geometry_has_work",
+        "work_has_source_http_request"
       ],
       "example": {
         "label": "County",
@@ -25031,6 +25453,24 @@
           "from": "file",
           "to": "source_http_request",
           "relationship_type": "file_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "work",
+          "relationship_type": "parcel_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25039,7 +25479,10 @@
       "one_to_many_relationships": [
         "parcel_has_file",
         "parcel_has_source_http_request",
-        "file_has_source_http_request"
+        "file_has_source_http_request",
+        "parcel_has_work",
+        "file_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25122,6 +25565,54 @@
           "from": "file",
           "to": "source_http_request",
           "relationship_type": "file_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "lot",
+          "to": "work",
+          "relationship_type": "lot_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "layout",
+          "to": "work",
+          "relationship_type": "layout_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "structure",
+          "to": "work",
+          "relationship_type": "structure_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "utility",
+          "to": "work",
+          "relationship_type": "utility_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "appliance",
+          "to": "work",
+          "relationship_type": "appliance_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25140,7 +25631,15 @@
         "structure_has_source_http_request",
         "utility_has_source_http_request",
         "appliance_has_source_http_request",
-        "file_has_source_http_request"
+        "file_has_source_http_request",
+        "property_has_work",
+        "lot_has_work",
+        "layout_has_work",
+        "structure_has_work",
+        "utility_has_work",
+        "appliance_has_work",
+        "file_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25187,6 +25686,36 @@
           "from": "company",
           "to": "source_http_request",
           "relationship_type": "company_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "homeowners_association",
+          "to": "work",
+          "relationship_type": "homeowners_association_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "hoa_policy",
+          "to": "work",
+          "relationship_type": "hoa_policy_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "work",
+          "relationship_type": "company_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25197,7 +25726,12 @@
         "property_has_source_http_request",
         "homeowners_association_has_source_http_request",
         "hoa_policy_has_source_http_request",
-        "company_has_source_http_request"
+        "company_has_source_http_request",
+        "property_has_work",
+        "homeowners_association_has_work",
+        "hoa_policy_has_work",
+        "company_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25232,13 +25766,41 @@
           "from": "homeowners_association",
           "to": "source_http_request",
           "relationship_type": "homeowners_association_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "work",
+          "relationship_type": "company_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "homeowners_association",
+          "to": "work",
+          "relationship_type": "homeowners_association_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [],
       "one_to_many_relationships": [
         "property_has_source_http_request",
         "company_has_source_http_request",
-        "homeowners_association_has_source_http_request"
+        "homeowners_association_has_source_http_request",
+        "property_has_work",
+        "company_has_work",
+        "homeowners_association_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25309,6 +25871,48 @@
           "from": "deed",
           "to": "source_http_request",
           "relationship_type": "deed_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "work",
+          "relationship_type": "parcel_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "loan",
+          "to": "work",
+          "relationship_type": "loan_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "person",
+          "to": "work",
+          "relationship_type": "person_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "work",
+          "relationship_type": "company_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "deed",
+          "to": "work",
+          "relationship_type": "deed_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [],
@@ -25322,7 +25926,14 @@
         "person_has_source_http_request",
         "company_has_source_http_request",
         "file_has_source_http_request",
-        "deed_has_source_http_request"
+        "deed_has_source_http_request",
+        "parcel_has_work",
+        "loan_has_work",
+        "person_has_work",
+        "company_has_work",
+        "file_has_work",
+        "deed_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25345,6 +25956,24 @@
           "from": "property_ranking_overall",
           "to": "source_http_request",
           "relationship_type": "property_ranking_overall_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "property_ranking_overall",
+          "to": "work",
+          "relationship_type": "property_ranking_overall_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25352,7 +25981,10 @@
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
-        "property_ranking_overall_has_source_http_request"
+        "property_ranking_overall_has_source_http_request",
+        "property_has_work",
+        "property_ranking_overall_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25525,6 +26157,90 @@
           "from": "address",
           "to": "source_http_request",
           "relationship_type": "address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "property_improvement",
+          "to": "work",
+          "relationship_type": "property_improvement_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "work",
+          "relationship_type": "parcel_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "work",
+          "relationship_type": "company_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "communication",
+          "to": "work",
+          "relationship_type": "communication_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "person",
+          "to": "work",
+          "relationship_type": "person_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "license",
+          "to": "work",
+          "relationship_type": "license_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "layout",
+          "to": "work",
+          "relationship_type": "layout_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "structure",
+          "to": "work",
+          "relationship_type": "structure_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "utility",
+          "to": "work",
+          "relationship_type": "utility_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "inspection",
+          "to": "work",
+          "relationship_type": "inspection_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "work",
+          "relationship_type": "address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [],
@@ -25551,7 +26267,21 @@
         "utility_has_source_http_request",
         "inspection_has_source_http_request",
         "file_has_source_http_request",
-        "address_has_source_http_request"
+        "address_has_source_http_request",
+        "property_has_work",
+        "property_improvement_has_work",
+        "parcel_has_work",
+        "company_has_work",
+        "communication_has_work",
+        "person_has_work",
+        "license_has_work",
+        "layout_has_work",
+        "structure_has_work",
+        "utility_has_work",
+        "inspection_has_work",
+        "file_has_work",
+        "address_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25574,6 +26304,24 @@
           "from": "environment_characteristics",
           "to": "source_http_request",
           "relationship_type": "environment_characteristics_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "environment_characteristics",
+          "to": "work",
+          "relationship_type": "environment_characteristics_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25581,7 +26329,10 @@
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
-        "environment_characteristics_has_source_http_request"
+        "environment_characteristics_has_source_http_request",
+        "property_has_work",
+        "environment_characteristics_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25604,6 +26355,24 @@
           "from": "safety_security",
           "to": "source_http_request",
           "relationship_type": "safety_security_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "safety_security",
+          "to": "work",
+          "relationship_type": "safety_security_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25611,7 +26380,10 @@
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
-        "safety_security_has_source_http_request"
+        "safety_security_has_source_http_request",
+        "property_has_work",
+        "safety_security_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25634,6 +26406,24 @@
           "from": "transportation_access",
           "to": "source_http_request",
           "relationship_type": "transportation_access_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "transportation_access",
+          "to": "work",
+          "relationship_type": "transportation_access_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25641,7 +26431,10 @@
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
-        "transportation_access_has_source_http_request"
+        "transportation_access_has_source_http_request",
+        "property_has_work",
+        "transportation_access_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25664,6 +26457,24 @@
           "from": "school",
           "to": "source_http_request",
           "relationship_type": "school_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "school",
+          "to": "work",
+          "relationship_type": "school_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25672,7 +26483,10 @@
       "one_to_many_relationships": [
         "property_has_school",
         "property_has_source_http_request",
-        "school_has_source_http_request"
+        "school_has_source_http_request",
+        "property_has_work",
+        "school_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25743,6 +26557,42 @@
           "from": "tax_exemption",
           "to": "source_http_request",
           "relationship_type": "tax_exemption_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "tax",
+          "to": "work",
+          "relationship_type": "tax_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "tax_authority",
+          "to": "work",
+          "relationship_type": "tax_authority_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "tax_exemption",
+          "to": "work",
+          "relationship_type": "tax_exemption_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25758,7 +26608,13 @@
         "tax_has_source_http_request",
         "file_has_source_http_request",
         "tax_authority_has_source_http_request",
-        "tax_exemption_has_source_http_request"
+        "tax_exemption_has_source_http_request",
+        "property_has_work",
+        "tax_has_work",
+        "file_has_work",
+        "tax_authority_has_work",
+        "tax_exemption_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25799,6 +26655,30 @@
           "from": "file",
           "to": "source_http_request",
           "relationship_type": "file_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "sales_history",
+          "to": "work",
+          "relationship_type": "sales_history_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25808,7 +26688,11 @@
         "property_has_file",
         "property_has_source_http_request",
         "sales_history_has_source_http_request",
-        "file_has_source_http_request"
+        "file_has_source_http_request",
+        "property_has_work",
+        "sales_history_has_work",
+        "file_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25867,6 +26751,42 @@
           "from": "parcel",
           "to": "source_http_request",
           "relationship_type": "parcel_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "business_location",
+          "to": "work",
+          "relationship_type": "business_location_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "geometry",
+          "to": "work",
+          "relationship_type": "geometry_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "work",
+          "relationship_type": "address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "company",
+          "to": "work",
+          "relationship_type": "company_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "parcel",
+          "to": "work",
+          "relationship_type": "parcel_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25879,7 +26799,13 @@
         "geometry_has_source_http_request",
         "address_has_source_http_request",
         "company_has_source_http_request",
-        "parcel_has_source_http_request"
+        "parcel_has_source_http_request",
+        "business_location_has_work",
+        "geometry_has_work",
+        "address_has_work",
+        "company_has_work",
+        "parcel_has_work",
+        "work_has_source_http_request"
       ]
     },
     {
@@ -25950,6 +26876,42 @@
           "from": "sale_availability_assessment",
           "to": "source_http_request",
           "relationship_type": "sale_availability_assessment_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "listing_observation",
+          "to": "work",
+          "relationship_type": "listing_observation_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "address",
+          "to": "work",
+          "relationship_type": "address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "file",
+          "to": "work",
+          "relationship_type": "file_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "sale_availability_assessment",
+          "to": "work",
+          "relationship_type": "sale_availability_assessment_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_http_request",
+          "relationship_type": "work_has_source_http_request"
         }
       ],
       "required": [
@@ -25965,7 +26927,13 @@
         "address_has_source_http_request",
         "file_has_source_http_request",
         "property_has_source_http_request",
-        "sale_availability_assessment_has_source_http_request"
+        "sale_availability_assessment_has_source_http_request",
+        "listing_observation_has_work",
+        "address_has_work",
+        "file_has_work",
+        "property_has_work",
+        "sale_availability_assessment_has_work",
+        "work_has_source_http_request"
       ]
     }
   ],
