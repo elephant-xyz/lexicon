@@ -15,6 +15,7 @@ import ClampedText from './ClampedText';
 import ClassLink from './ClassLink';
 import CopyButton from './CopyButton';
 import { Item, ItemBody } from './ItemList';
+import JsonCode from './JsonCode';
 
 interface LexiconClassViewerProps {
   classes: LexiconClass[];
@@ -570,12 +571,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                                 Copy Example
                               </CopyButton>
                             </div>
-                            {/* A long example scrolls inside its box, so the properties stay near the top.
-                                ponytail: no tabIndex (the lint forbids it on a pre); Chrome and Firefox make scroll boxes
-                                focusable themselves, and Copy gives the whole text everywhere */}
-                            <pre className="max-h-96 overflow-auto rounded-md bg-secondary p-4 font-mono text-[13px]">
-                              {serialized}
-                            </pre>
+                            <JsonCode value={serialized} />
                           </div>
                         );
                       })}

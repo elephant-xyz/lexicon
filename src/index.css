@@ -23,6 +23,11 @@
   --color-divider: var(--divider);
   --color-input: var(--input);
 
+  /* JSON tokens on mist, all above 4.5:1. Keys stay espresso; the signal green is never text here. */
+  --color-code-string: #1d6b4f;
+  --color-code-number: #9a4a1a;
+  --color-code-literal: #6e1335;
+
   /* DESIGN.md shapes: tag, media. Actions use rounded-full (the pill). */
   --radius-sm: 7px;
   --radius-md: 8px;
