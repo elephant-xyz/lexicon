@@ -24432,287 +24432,38 @@
       "container_name": "work",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "Content-deterministic transformation log ('show your work') recording which source units from raw captures were mapped to Lexicon targets and which counted units were left unmapped, enabling field-level lineage and completeness measurement without altering entity hashes.",
+      "description": "One source-to-target transformation fact: the source unit at `from` populated property `to` of the entity linked by <class>_has_work, or was left unmapped (`to` is null, linked by work_has_source_http_request).",
       "properties": {
-        "unit_scheme_version": {
-          "type": "integer",
-          "minimum": 1,
-          "comment": "Version of the source-unit decomposition and ID scheme used to build unit IDs (for example, 1)."
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "comment": "Path of the source unit in the raw capture (XPath for HTML, JSONPath for JSON)."
         },
-        "api_used": {
-          "type": "boolean",
-          "comment": "Whether the transformation script read values through the tracked unit API (false means the script is not yet migrated and coverage is unscored)."
-        },
-        "units_total": {
-          "type": "integer",
-          "minimum": 0,
-          "comment": "Total number of source units decomposed across all captures (units_counted + units_excluded)."
-        },
-        "units_counted": {
-          "type": "integer",
-          "minimum": 0,
-          "comment": "Number of non-boilerplate source units counted in the completeness denominator."
-        },
-        "units_excluded": {
-          "type": "integer",
-          "minimum": 0,
-          "comment": "Number of source units excluded as boilerplate by the active selector set."
-        },
-        "units_transformed": {
-          "type": "integer",
-          "minimum": 0,
-          "comment": "Number of counted source units consumed and mapped at least once."
-        },
-        "coverage": {
+        "to": {
           "type": [
-            "number",
+            "string",
             "null"
           ],
-          "minimum": 0,
-          "maximum": 1,
-          "comment": "Completeness ratio units_transformed / units_counted, or null when api_used is false or units_counted is 0."
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "comment": "Property name on the linked entity's class, or null when the source unit was not mapped."
         },
-        "captures": {
-          "type": "array",
-          "minItems": 1,
-          "comment": "Raw source captures decomposed during transformation.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "capture_id": {
-                "type": "string",
-                "minLength": 1,
-                "required": true,
-                "comment": "Stable capture identifier referenced as the prefix of each source unit ID."
-              },
-              "content_type": {
-                "type": "string",
-                "enum": [
-                  "html",
-                  "json",
-                  "xml",
-                  "csv",
-                  "pdf",
-                  "text"
-                ],
-                "required": true,
-                "comment": "Media format of the raw capture."
-              },
-              "raw_sha256": {
-                "type": "string",
-                "pattern": "^[a-f0-9]{64}$",
-                "required": true,
-                "comment": "Lowercase hex SHA-256 digest of the raw capture bytes."
-              },
-              "units_counted": {
-                "type": "integer",
-                "minimum": 0,
-                "required": true,
-                "comment": "Counted (non-boilerplate) source units in this capture."
-              },
-              "units_transformed": {
-                "type": "integer",
-                "minimum": 0,
-                "required": true,
-                "comment": "Counted source units in this capture that were mapped at least once."
-              },
-              "units_excluded": {
-                "type": "integer",
-                "minimum": 0,
-                "comment": "Boilerplate source units excluded in this capture."
-              }
-            }
-          }
-        },
-        "units": {
-          "type": "array",
-          "comment": "Ordered per-unit transformation trace covering both mapped and unmapped source units.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1,
-                "required": true,
-                "comment": "Deterministic source unit ID (for example <capture_id>!h:<element path> for HTML or <capture_id>!j:<JSONPath> for JSON)."
-              },
-              "counted": {
-                "type": "boolean",
-                "required": true,
-                "comment": "True when the unit is counted in the completeness denominator; false when excluded as boilerplate."
-              },
-              "transformed": {
-                "type": "boolean",
-                "required": true,
-                "comment": "True when the transformation script consumed this unit at least once."
-              },
-              "source_value": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "comment": "Normalized raw text or value from the source unit, retained for auditability and unmapped-data discovery."
-              },
-              "targets": {
-                "type": "array",
-                "minItems": 1,
-                "comment": "Target Lexicon properties populated from this source unit (omitted when unmapped).",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "target_class": {
-                      "type": "string",
-                      "minLength": 1,
-                      "comment": "Lexicon class name receiving the mapped value (for example address, property, tax)."
-                    },
-                    "target_property": {
-                      "type": "string",
-                      "minLength": 1,
-                      "required": true,
-                      "comment": "Target property name or path populated from this source unit (for example street_name, tax_amount)."
-                    },
-                    "target_value": {
-                      "type": [
-                        "string",
-                        "number",
-                        "boolean",
-                        "array",
-                        "null"
-                      ],
-                      "comment": "Transformed value written to target_property."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "selector_set_county_id": {
+        "from_value": {
           "type": [
             "string",
             "null"
           ],
           "optional": true,
-          "comment": "County identifier of the boilerplate selector set applied during decomposition, or null if none."
-        },
-        "selector_set_version": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 1,
-          "optional": true,
-          "comment": "Immutable version of the boilerplate selector set applied, or null if none."
-        },
-        "selector_set_error": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "optional": true,
-          "comment": "Coded error reason if a configured selector set was rejected or mismatched."
-        },
-        "cli_version": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "optional": true,
-          "comment": "Version or build identifier of elephant-cli that produced this work log."
-        },
-        "script_version": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "optional": true,
-          "comment": "Version or commit identifier of the transformation script that produced this work log."
+          "comment": "Raw text of the source unit. Set on unmapped units; omitted by default on mapped units so identical mappings deduplicate."
         }
       },
       "required": [
-        "unit_scheme_version",
-        "api_used",
-        "units_total",
-        "units_counted",
-        "units_excluded",
-        "units_transformed",
-        "coverage",
-        "captures",
-        "units"
+        "from",
+        "to"
       ],
       "relationships": {},
       "example": {
-        "unit_scheme_version": 1,
-        "api_used": true,
-        "units_total": 4,
-        "units_counted": 3,
-        "units_excluded": 1,
-        "units_transformed": 2,
-        "coverage": 0.6667,
-        "selector_set_county_id": "fl-palm-beach",
-        "selector_set_version": 1,
-        "selector_set_error": null,
-        "cli_version": "build-12866ee",
-        "script_version": "county-fl-palm-beach@1.0.0",
-        "captures": [
-          {
-            "capture_id": "cap_01",
-            "content_type": "html",
-            "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-            "units_counted": 3,
-            "units_excluded": 1,
-            "units_transformed": 2
-          }
-        ],
-        "units": [
-          {
-            "id": "cap_01!h:/html[1]/body[1]/header[1]/nav[1]",
-            "counted": false,
-            "transformed": false
-          },
-          {
-            "id": "cap_01!h:/html[1]/body[1]/main[1]/table[1]/tr[1]/td[2]",
-            "counted": true,
-            "transformed": true,
-            "source_value": "123 MAIN ST",
-            "targets": [
-              {
-                "target_class": "address",
-                "target_property": "street_number",
-                "target_value": "123"
-              },
-              {
-                "target_class": "address",
-                "target_property": "street_name",
-                "target_value": "MAIN"
-              },
-              {
-                "target_class": "address",
-                "target_property": "street_suffix_type",
-                "target_value": "St"
-              }
-            ]
-          },
-          {
-            "id": "cap_01!h:/html[1]/body[1]/main[1]/table[1]/tr[2]/td[2]",
-            "counted": true,
-            "transformed": true,
-            "source_value": "52434205310037080",
-            "targets": [
-              {
-                "target_class": "parcel",
-                "target_property": "parcel_identifier",
-                "target_value": "52434205310037080"
-              }
-            ]
-          },
-          {
-            "id": "cap_01!h:/html[1]/body[1]/main[1]/table[1]/tr[3]/td[2]",
-            "counted": true,
-            "transformed": false,
-            "source_value": "EXEMPT CODE 42"
-          }
-        ]
+        "from": "/html/body/main/table/tr[1]/td[2]",
+        "to": "street_name"
       }
     }
   ],

@@ -807,7 +807,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:cbee3241841c3b40b057d5acace3cad8bcbaa1c6eb8a7616e668f117afabde0d"
+        "digest": "sha256:f2e2927bc1083b86df2ab4ee611d2d0fb907072f942e09a1e49ff3bd7d2a5d97"
       }
     ],
     "topVertex": {
@@ -17458,90 +17458,34 @@
           "type": "work"
         },
         "properties": {
-          "api_used": {
-            "type": "boolean",
-            "comment": "Whether the transformation script read values through the tracked unit API (false means the script is not yet migrated and coverage is unscored).",
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "comment": "Path of the source unit in the raw capture (XPath for HTML, JSONPath for JSON).",
             "required": true
           },
-          "cli_version": {
+          "from_value": {
             "type": "string",
-            "comment": "Version or build identifier of elephant-cli that produced this work log.",
+            "comment": "Raw text of the source unit. Set on unmapped units; omitted by default on mapped units so identical mappings deduplicate.",
             "nullable": true
           },
-          "coverage": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "comment": "Completeness ratio units_transformed / units_counted, or null when api_used is false or units_counted is 0.",
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "comment": "Property name on the linked entity's class, or null when the source unit was not mapped.",
             "required": true,
             "nullable": true
-          },
-          "script_version": {
-            "type": "string",
-            "comment": "Version or commit identifier of the transformation script that produced this work log.",
-            "nullable": true
-          },
-          "selector_set_county_id": {
-            "type": "string",
-            "comment": "County identifier of the boilerplate selector set applied during decomposition, or null if none.",
-            "nullable": true
-          },
-          "selector_set_error": {
-            "type": "string",
-            "comment": "Coded error reason if a configured selector set was rejected or mismatched.",
-            "nullable": true
-          },
-          "selector_set_version": {
-            "type": "integer",
-            "minimum": 1,
-            "comment": "Immutable version of the boilerplate selector set applied, or null if none.",
-            "nullable": true
-          },
-          "unit_scheme_version": {
-            "type": "integer",
-            "minimum": 1,
-            "comment": "Version of the source-unit decomposition and ID scheme used to build unit IDs (for example, 1).",
-            "required": true
-          },
-          "units_counted": {
-            "type": "integer",
-            "minimum": 0,
-            "comment": "Number of non-boilerplate source units counted in the completeness denominator.",
-            "required": true
-          },
-          "units_excluded": {
-            "type": "integer",
-            "minimum": 0,
-            "comment": "Number of source units excluded as boilerplate by the active selector set.",
-            "required": true
-          },
-          "units_total": {
-            "type": "integer",
-            "minimum": 0,
-            "comment": "Total number of source units decomposed across all captures (units_counted + units_excluded).",
-            "required": true
-          },
-          "units_transformed": {
-            "type": "integer",
-            "minimum": 0,
-            "comment": "Number of counted source units consumed and mapped at least once.",
-            "required": true
           }
         },
         "required": [
-          "api_used",
-          "coverage",
-          "unit_scheme_version",
-          "units_counted",
-          "units_excluded",
-          "units_total",
-          "units_transformed"
+          "from",
+          "to"
         ],
         "identity": {
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "Content-deterministic transformation log ('show your work') recording which source units from raw captures were mapped to Lexicon targets and which counted units were left unmapped, enabling field-level lineage and completeness measurement without altering entity hashes."
+        "description": "One source-to-target transformation fact: the source unit at `from` populated property `to` of the entity linked by <class>_has_work, or was left unmapped (`to` is null, linked by work_has_source_http_request)."
       }
     },
     {

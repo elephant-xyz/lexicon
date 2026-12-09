@@ -8,7 +8,7 @@ import type { LexiconData } from '../../src/types/lexicon';
 const lexicon = lexiconJson as unknown as LexiconData;
 
 describe('work class and data-group wiring', () => {
-  it('defines work as a content-deterministic blockchain class with full unit trace and mapping schema', () => {
+  it('defines work as a flat {from, to, from_value?} blockchain class', () => {
     const blockchainTag = lexicon.tags.find(tag => tag.name === 'blockchain');
     expect(blockchainTag?.classes).toContain('work');
 
@@ -16,81 +16,57 @@ describe('work class and data-group wiring', () => {
     expect(cls).toBeDefined();
 
     const schema = generateJSONSchemaForClass(cls!);
-    expect(schema.required).toEqual([
-      'unit_scheme_version',
-      'api_used',
-      'units_total',
-      'units_counted',
-      'units_excluded',
-      'units_transformed',
-      'coverage',
-      'captures',
-      'units',
+    expect(schema.required).toEqual(['from', 'to']);
+    expect(Object.keys(schema.properties as Record<string, unknown>)).toEqual([
+      'from',
+      'to',
+      'from_value',
     ]);
-    expect(schema.properties).not.toHaveProperty('generated_at');
-    expect(schema.properties).not.toHaveProperty('transaction_id');
+    expect(schema.additionalProperties).toBe(false);
 
     const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false });
     addFormats(ajv);
     const validate = ajv.compile(schema);
 
-    // The bundled example must validate cleanly against the generated JSON Schema
+    // Bundled example validates cleanly
     expect(validate(cls!.example)).toBe(true);
 
-    // Unmigrated script (api_used: false, coverage: null, nullable selector set fields)
+    // Mapped fact without from_value (default deduplicating form)
     expect(
       validate({
-        unit_scheme_version: 1,
-        api_used: false,
-        units_total: 12,
-        units_counted: 12,
-        units_excluded: 0,
-        units_transformed: 0,
-        coverage: null,
-        selector_set_county_id: null,
-        selector_set_version: null,
-        selector_set_error: 'SELECTOR_SET_MISSING',
-        captures: [
-          {
-            capture_id: 'cap_01',
-            content_type: 'json',
-            raw_sha256: 'a'.repeat(64),
-            units_counted: 12,
-            units_transformed: 0,
-          },
-        ],
-        units: [],
+        from: '/html/body/main/table/tr[2]/td[2]',
+        to: 'parcel_identifier',
       })
     ).toBe(true);
 
-    // Rejects invalid raw_sha256
+    // Unmapped unit with explicit null target and raw from_value
     expect(
       validate({
-        ...(cls!.example as Record<string, unknown>),
-        captures: [
-          {
-            capture_id: 'cap_01',
-            content_type: 'html',
-            raw_sha256: 'not-a-sha256',
-            units_counted: 1,
-            units_transformed: 1,
-          },
-        ],
+        from: '/html/body/main/table/tr[3]/td[2]',
+        to: null,
+        from_value: 'EXEMPT CODE 42',
+      })
+    ).toBe(true);
+
+    // Rejects omitted `to` (unmapped must be explicit null)
+    expect(validate({ from: '/html/body/main/table/tr[3]/td[2]' })).toBe(false);
+
+    // Rejects empty `from`
+    expect(validate({ from: '', to: 'street_name' })).toBe(false);
+
+    // Rejects invalid property name in `to` (e.g. dotted class.property)
+    expect(
+      validate({
+        from: '/html/body/main/table/tr[1]/td[2]',
+        to: 'address.street_name',
       })
     ).toBe(false);
 
-    // Rejects empty captures array
+    // Rejects extra keys
     expect(
       validate({
-        ...(cls!.example as Record<string, unknown>),
-        captures: [],
-      })
-    ).toBe(false);
-
-    // Rejects unknown properties (e.g. non-deterministic run timestamps)
-    expect(
-      validate({
-        ...(cls!.example as Record<string, unknown>),
+        from: '/html/body/main/table/tr[1]/td[2]',
+        to: 'street_name',
         generated_at: '2026-12-09T00:00:00Z',
       })
     ).toBe(false);
