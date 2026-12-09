@@ -12,6 +12,7 @@ import ClassLink from './ClassLink';
 import CopyButton from './CopyButton';
 import { IpfsLinks, ToggleIcon } from './LexiconClassViewer';
 import { Item, ItemBody } from './ItemList';
+import JsonCode from './JsonCode';
 
 interface DataGroupViewerProps {
   group: DataGroup;
@@ -140,9 +141,7 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ group, searchT
                         Copy Example
                       </CopyButton>
                     </div>
-                    <pre className="overflow-x-auto rounded-md bg-secondary p-4 font-mono text-[13px]">
-                      {exampleJson}
-                    </pre>
+                    <JsonCode value={exampleJson} />
                   </div>
                 ))}
             </div>
