@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import dataService from './services/dataService';
 import LexiconClassViewer from './components/LexiconClassViewer';
+import SiteHeader from './components/SiteHeader';
+import { Input } from '@/components/ui/input';
 import { LexiconClass } from './types/lexicon';
-
-import './styles.css';
 
 const CustomerAPIHTMLViewer = () => {
   const { language_name, product_api_identifier, schema_type, output_language } = useParams<{
@@ -37,18 +37,28 @@ const CustomerAPIHTMLViewer = () => {
   }, [searchTerm, classes]);
 
   return (
-    <div className="search-container">
-      <div className="search-bar">
-        <input
-          type="text"
-          placeholder="Search..."
-          value={searchTerm}
-          onChange={e => setSearchTerm(e.target.value)}
-          className="search-input"
-        />
-      </div>
-      <LexiconClassViewer classes={filteredClasses} />
-    </div>
+    <>
+      <SiteHeader />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[1180px] px-4 pt-6 pb-24 outline-none sm:px-6"
+      >
+        <div role="search" className="sm:max-w-md">
+          <Input
+            type="text"
+            aria-label="Search classes"
+            placeholder="Search..."
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <h2 className="sr-only">Classes</h2>
+        <div className="mt-6">
+          <LexiconClassViewer classes={filteredClasses} />
+        </div>
+      </main>
+    </>
   );
 };
 

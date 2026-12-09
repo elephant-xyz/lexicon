@@ -185,6 +185,16 @@
           "maximum": 10,
           "comment": "Overall school district rating out of 10."
         }
+      },
+      "example": {
+        "school_name": "Gardens Lakes Elementary School",
+        "school_type": "Elementary",
+        "school_ranking": "Ranked 42 of 1,870 Florida elementary schools",
+        "rating_score": 8,
+        "grade_rating": "A-",
+        "distance_miles": 1.2,
+        "description": "STEM magnet program with a dual-language track.",
+        "overall_district_rating": 7
       }
     },
     {
@@ -279,6 +289,26 @@
           "comment": "List of major highways and their accessibility.",
           "minItems": 1
         }
+      },
+      "example": {
+        "commute_quality": "Good",
+        "walkability_score": 48,
+        "walkability_description": "A grocery store, a pharmacy and two parks are within a 15-minute walk; most other errands need a car.",
+        "highway_access": "Excellent",
+        "major_highways": [
+          {
+            "highway_name": "Interstate 95",
+            "access_type": "Close",
+            "distance_miles": 1.4,
+            "description": "Exit 79 at PGA Boulevard"
+          },
+          {
+            "highway_name": "Florida's Turnpike",
+            "access_type": "Moderate",
+            "distance_miles": 3.8,
+            "description": "Exit 109 at PGA Boulevard"
+          }
+        ]
       }
     },
     {
@@ -356,6 +386,13 @@
             "null"
           ]
         }
+      },
+      "example": {
+        "crime_rate": "Low",
+        "crime_rate_comparison": "35% below national avg",
+        "emergency_services_response": "FastResponse",
+        "emergency_response_time": "5-7 min response time",
+        "overall_safety_grade": "A-"
       }
     },
     {
@@ -602,6 +639,35 @@
           },
           "comment": "Details about nearby beach access if applicable."
         }
+      },
+      "example": {
+        "fire_zone": "Palm Beach Gardens Fire Rescue District",
+        "wildfire_risk_level": "Low",
+        "air_quality_index": "Good",
+        "air_quality_compliance": true,
+        "noise_level": "Moderate",
+        "noise_sources": [
+          "Traffic"
+        ],
+        "light_pollution_level": "Suburban",
+        "earthquake_zone": "Seismic Design Category A",
+        "soil_stability": "Stable",
+        "environmental_hazards": [
+          "Hurricane storm surge"
+        ],
+        "flood_risk_level": "Low",
+        "flood_zone_designation": "Zone X",
+        "flood_insurance_required": false,
+        "wind_storm_risk": "High",
+        "hurricane_engineering_compliance": true,
+        "radon_risk_level": "Low",
+        "radon_building_type_assessment": "rarely an issue in slab-on-grade single-family homes",
+        "environmental_surroundings": "Suburban",
+        "beach_proximity": {
+          "walking_distance": false,
+          "beach_name": "Juno Beach",
+          "distance_description": "about 5 miles east, a 12-minute drive"
+        }
       }
     },
     {
@@ -666,6 +732,14 @@
           "maximum": 100,
           "comment": "Ambience and livability score."
         }
+      },
+      "example": {
+        "overall_ranking_score": 87,
+        "ranking_percentile": "top 10% of similar listings",
+        "climate_score": 72,
+        "safety_grade": "A-",
+        "wellness_score": 84,
+        "ambience_score": 90
       }
     },
     {
@@ -3132,6 +3206,32 @@
           "comment": "An array of coordinate points defining a closed polygon boundary. Requires at least 3 points to form a valid polygon.",
           "optional": true
         }
+      },
+      "example": {
+        "latitude": 26.84683,
+        "longitude": -80.08921,
+        "polygon": [
+          {
+            "latitude": 26.84695,
+            "longitude": -80.08938
+          },
+          {
+            "latitude": 26.84695,
+            "longitude": -80.08904
+          },
+          {
+            "latitude": 26.84671,
+            "longitude": -80.08904
+          },
+          {
+            "latitude": 26.84671,
+            "longitude": -80.08938
+          },
+          {
+            "latitude": 26.84695,
+            "longitude": -80.08938
+          }
+        ]
       }
     },
     {
@@ -6881,6 +6981,10 @@
           ],
           "comment": "An address describes a physical location described in terms of street address, city, state, region, province, country and other geo-location references."
         }
+      },
+      "example": {
+        "email_address": "office@gardensparkhoa.example",
+        "phone_number": "561-555-0142"
       }
     },
     {
@@ -6906,7 +7010,11 @@
           "comment": "Florida Sunbiz document number for this company when the source is the official corporate registry."
         }
       },
-      "relationships": {}
+      "relationships": {},
+      "example": {
+        "name": "Gardens Parkway Roofing LLC",
+        "sunbiz_document_number": "L18000123456"
+      }
     },
     {
       "type": "business_location",
@@ -7119,6 +7227,39 @@
           ],
           "comment": "Optionally links the location to a parcel after an accepted spatial match. Overture ingestion does not infer this relationship directly."
         }
+      },
+      "example": {
+        "source_system": "overture_places",
+        "source_record_identifier": "3f2a9c1e-7b4d-4e8a-9c21-5d6f0a1b2c3d",
+        "source_record_version": 3,
+        "source_release": "2026-10-22.0",
+        "source_provenance": [
+          {
+            "dataset": "meta",
+            "record_identifier": "1029384756102938",
+            "updated_at": "2026-09-30T00:00:00Z",
+            "confidence": 0.94,
+            "license": "CDLA-Permissive-2.0"
+          }
+        ],
+        "name": "Gardens Parkway Coffee Roasters",
+        "normalized_name": "gardens parkway coffee roasters",
+        "operating_status": "open",
+        "source_confidence": 0.94,
+        "taxonomy_primary": "coffee_shop",
+        "taxonomy_hierarchy": [
+          "food_and_drink",
+          "cafe",
+          "coffee_shop"
+        ],
+        "taxonomy_alternate": [
+          "bakery"
+        ],
+        "basic_category": "coffee_shop",
+        "brand_name": null,
+        "brand_wikidata_identifier": null,
+        "is_hosted_service": false,
+        "hosted_service_rule": "hosted-service-1"
       }
     },
     {
@@ -10299,6 +10440,13 @@
           ],
           "optional": true
         }
+      },
+      "example": {
+        "file_format": "pdf",
+        "name": "Warranty deed, Official Records Book 32641, Page 1187",
+        "original_url": "https://records.example.gov/documents/20210284516.pdf",
+        "ipfs_url": "ipfs://bafkreig5r3ayhd6yocyqpt4hvfd2purz7o4x6lpmxikwnnk7depntizm24",
+        "document_type": "ConveyanceDeedWarrantyDeed"
       }
     },
     {
@@ -11619,6 +11767,18 @@
           "comment": "List of additional environmental hazards present in the area (e.g., 'Radon', 'Industrial Pollution', 'Mining Activity').",
           "minItems": 1
         }
+      },
+      "example": {
+        "fire_zone": "Palm Beach Gardens Fire Rescue District",
+        "wildfire_risk_level": "Low",
+        "air_quality_index": "Good",
+        "noise_level": "Moderate",
+        "light_pollution_level": "Suburban",
+        "earthquake_zone": "Seismic Design Category A",
+        "soil_stability": "Stable",
+        "environmental_hazards": [
+          "Hurricane storm surge"
+        ]
       }
     },
     {
@@ -12416,6 +12576,18 @@
           ],
           "comment": "Property-management company for this association. Stamp the company CID as property_manager_cid."
         }
+      },
+      "example": {
+        "homeowners_association_name": "Gardens Park Homeowners Association, Inc.",
+        "homeowners_association_type": "Mandatory",
+        "homeowners_association_amount": 285,
+        "homeowners_association_year": 2026,
+        "homeowners_association_fee_frequency": "Monthly",
+        "amenities": "pool",
+        "security_features": "gated_entry",
+        "sunbiz_document_number": "N04000007812",
+        "company_cid": "bafkreichjl4lzxm5257p6jzvmm4zq4cu3s55torjiqju3crhstofeikvxm",
+        "property_manager_cid": "bafkreifgtuq23rdrns74ietfwa3665gtpmmysnpcg7zagcuemcn3hxz23m"
       }
     },
     {
@@ -14140,7 +14312,18 @@
           "optional": true
         }
       },
-      "relationships": {}
+      "relationships": {},
+      "example": {
+        "license_authority_level_type": "PublicState",
+        "license_exempt_indicator": false,
+        "license_expiration_date": "2028-08-31",
+        "license_identifier": "CCC1331234",
+        "license_issue_date": "2018-09-14",
+        "license_issuing_authority_name": "Florida Department of Business and Professional Regulation",
+        "license_issuing_state_code": "FL",
+        "license_issuing_state_name": "Florida",
+        "sequence_number": "1"
+      }
     },
     {
       "type": "listing_timeline",
@@ -15254,7 +15437,32 @@
           "comment": "Indicates whether a Planned Unit Development Rider is attached to the security instrument."
         }
       },
-      "relationships": {}
+      "relationships": {},
+      "example": {
+        "borrower_count": 2,
+        "end_date": "2051-07-01",
+        "lien_priority_type": "FirstLien",
+        "loan_amount": 412000,
+        "loan_closing_date": "2021-06-15",
+        "loan_purpose_type": "Purchase",
+        "lender_name": "Gardens Community Bank",
+        "mortgage_type": "Conventional",
+        "note_amount": 412000,
+        "note_date": "2021-06-15",
+        "note_rate_percent": 3.125,
+        "occupancy": "PrimaryResidence",
+        "prepayment_penalty_indicator": false,
+        "recording_date": "2021-06-18",
+        "loan_identifier": "12099:20210284517",
+        "mers_mortgage_identification_number": "100073821000456789",
+        "loan_term_months": 360,
+        "interest_rate_type": "Fixed",
+        "trustee_name": null,
+        "property_address_as_written": "2558 Gardens Parkway, Palm Beach Gardens, Florida 33410",
+        "legal_description_as_written": "LOT 14, BLOCK 3, GARDENS PARK PLAT NO. 2, ACCORDING TO THE PLAT THEREOF, AS RECORDED IN PLAT BOOK 58, PAGE 112, OF THE PUBLIC RECORDS OF PALM BEACH COUNTY, FLORIDA",
+        "condominium_rider_indicator": false,
+        "planned_unit_development_rider_indicator": true
+      }
     },
     {
       "type": "lot",
@@ -15714,7 +15922,31 @@
             }
           }
         }
-      ]
+      ],
+      "example": {
+        "model_version": "1.0.0",
+        "observation_identifier": "d6725b8ecb0c2efbd3e7853c32b9844763f2ea4c301c1a6656b1b36cad390b40",
+        "provider_identifier": "example-listing-provider",
+        "source_request_identifier": "request-2026-11-18-000412",
+        "source_listing_identifier": "RX-11034567",
+        "source_url": "https://listings.example.com/listing/RX-11034567",
+        "source_as_of": "2026-11-18T14:02:11Z",
+        "source_status": "Active",
+        "retrieved_at": "2026-11-18T14:05:42Z",
+        "observation_outcome": "LISTING_FOUND",
+        "market_status": "ACTIVE",
+        "asking_price_amount_minor": 64990000,
+        "asking_price_currency": "USD",
+        "price_parse_status": "PARSED",
+        "evidence_artifact_uri": "https://evidence.example.com/artifacts/RX-11034567.html",
+        "evidence_artifact_sha256": "440769f8f6c230741fe9a8912dc1a0134110f7902e8dfeb01df0719055714d51",
+        "exact_address_match_state": "EXACT",
+        "freshness_state": "FRESH",
+        "freshness_evaluated_at": "2026-11-18T14:05:43Z",
+        "freshness_policy_version": "freshness-1",
+        "coverage_state": "COMPLETE",
+        "authority_state": "AUTHORITATIVE"
+      }
     },
     {
       "type": "sale_availability_assessment",
@@ -15896,7 +16128,22 @@
             }
           }
         }
-      ]
+      ],
+      "example": {
+        "model_version": "1.1.0",
+        "assessment_identifier": "69225270813253215a28e1e784d8e4d385f4b802c5795960de4e92faa1ed7802",
+        "availability_status": "FOR_SALE",
+        "is_for_sale": true,
+        "list_price_amount_minor": 64990000,
+        "list_price_currency": "USD",
+        "policy_version": "sale-policy-1",
+        "assessed_at": "2026-11-18T14:10:00Z",
+        "window_start_at": "2026-11-11T14:10:00Z",
+        "window_end_at": "2026-11-18T14:10:00Z",
+        "reason_codes": [
+          "ACTIVE_AUTHORITATIVE_LISTING"
+        ]
+      }
     },
     {
       "type": "relationship",
@@ -18844,6 +19091,10 @@
             "null"
           ]
         }
+      },
+      "example": {
+        "jurisdiction_name": "City of Palm Beach Gardens",
+        "jurisdiction_type": "Municipal"
       }
     },
     {
@@ -18903,6 +19154,10 @@
             "null"
           ]
         }
+      },
+      "example": {
+        "appliance_type": "Refrigerator",
+        "finish": "Stainless Steel"
       }
     },
     {
@@ -19128,6 +19383,24 @@
           "format": "currency",
           "optional": true
         }
+      },
+      "example": {
+        "improvement_type": "Roofing",
+        "improvement_status": "Completed",
+        "completion_date": "2018-06-29",
+        "contractor_type": "Specialist",
+        "permit_required": true,
+        "permit_number": "B-18-004512",
+        "application_received_date": "2018-04-02",
+        "permit_issue_date": "2018-04-19",
+        "final_inspection_date": "2018-06-27",
+        "permit_close_date": "2018-06-29",
+        "improvement_action": "Replacement",
+        "is_owner_builder": false,
+        "is_disaster_recovery": false,
+        "private_provider_plan_review": false,
+        "private_provider_inspections": false,
+        "fee": 486.5
       }
     },
     {
@@ -19251,6 +19524,13 @@
           "type": "boolean",
           "comment": "Whether the location is considered walkable from the property."
         }
+      },
+      "example": {
+        "name": "Gardens Lakes Park",
+        "distance_miles": 0.6,
+        "location_type": "Park",
+        "features": "playground",
+        "is_walkable": true
       }
     },
     {
@@ -20623,6 +20903,12 @@
           "minLength": 1,
           "optional": true
         }
+      },
+      "example": {
+        "deed_type": "Warranty Deed",
+        "book": "32641",
+        "page": "1187",
+        "instrument_number": "20210284516"
       }
     },
     {
@@ -21445,6 +21731,16 @@
           "format": "uri",
           "comment": "The FEMA Map Service Center URL used to search and verify flood information for the specific property address."
         }
+      },
+      "example": {
+        "community_id": "120221",
+        "panel_number": "12099C0387F",
+        "map_version": "F",
+        "effective_date": "2017-10-05",
+        "evacuation_zone": "E",
+        "flood_zone": "X",
+        "flood_insurance_required": false,
+        "fema_search_url": "https://msc.fema.gov/portal/search?AddressQuery=2558%20Gardens%20Pkwy%20Palm%20Beach%20Gardens%20FL%2033410"
       }
     },
     {
@@ -22433,6 +22729,60 @@
           "null"
         ],
         "optional": true
+      },
+      "example": {
+        "window_installation_date": "2019-03-12",
+        "exterior_door_installation_date": "2019-03-12",
+        "siding_installation_date": null,
+        "foundation_repair_date": null,
+        "number_of_buildings": 1,
+        "architectural_style_type": "Ranch",
+        "attachment_type": "Detached",
+        "exterior_wall_material_primary": "Stucco",
+        "exterior_wall_material_secondary": null,
+        "exterior_wall_condition": "Good",
+        "exterior_wall_insulation_type": "Unknown",
+        "flooring_material_primary": "Ceramic Tile",
+        "flooring_material_secondary": "Carpet",
+        "subfloor_material": "Concrete Slab",
+        "flooring_condition": "Good",
+        "interior_wall_structure_material": "Wood Frame",
+        "interior_wall_surface_material_primary": "Drywall",
+        "interior_wall_surface_material_secondary": "Baseboards",
+        "interior_wall_finish_primary": "Paint",
+        "interior_wall_finish_secondary": null,
+        "interior_wall_condition": "Good",
+        "roof_covering_material": "Concrete Tile",
+        "roof_underlayment_type": "Synthetic Underlayment",
+        "roof_structure_material": "Wood Truss",
+        "roof_design_type": "Hip",
+        "roof_condition": "Good",
+        "roof_age_years": 8,
+        "roof_date": "2018-06",
+        "gutters_material": "Aluminum",
+        "gutters_condition": "Good",
+        "number_of_stories": 1,
+        "roof_material_type": "Tile",
+        "foundation_type": "Slab on Grade",
+        "foundation_material": "Poured Concrete",
+        "foundation_waterproofing": "Unknown",
+        "foundation_condition": "Good",
+        "ceiling_structure_material": "Truss System",
+        "ceiling_surface_material": "Drywall",
+        "ceiling_insulation_type": "Blown Insulation",
+        "ceiling_height_average": 9.5,
+        "ceiling_condition": "Good",
+        "exterior_door_material": "Fiberglass",
+        "interior_door_material": "Hollow Core",
+        "window_frame_material": "Aluminum",
+        "window_glazing_type": "Impact Resistant",
+        "window_operation_type": "Single Hung",
+        "window_screen_material": "Fiberglass",
+        "primary_framing_material": "Concrete Block",
+        "secondary_framing_material": null,
+        "structural_damage_indicators": "None Observed",
+        "finished_base_area": 2140,
+        "unfinished_base_area": 462
       }
     },
     {
@@ -23066,6 +23416,12 @@
           "comment": "The taxable value amount of the property.",
           "optional": true
         }
+      },
+      "example": {
+        "tax_year": 2025,
+        "exemption_type": "Homestead",
+        "exemption_value": 50000,
+        "taxable_value_amount": 318450
       }
     },
     {
@@ -23119,6 +23475,11 @@
             "null"
           ]
         }
+      },
+      "example": {
+        "authority_name": "Palm Beach County School Board",
+        "authority_account_identifier": "PBC-SB-001",
+        "authority_category": "School Board"
       }
     },
     {
@@ -24345,6 +24706,45 @@
           ],
           "optional": true
         }
+      },
+      "example": {
+        "cooling_system_type": "CentralAir",
+        "heating_system_type": "HeatPump",
+        "heating_fuel_type": "Electric",
+        "public_utility_type": "ElectricityAvailable",
+        "sewer_type": "Public",
+        "water_source_type": "Public",
+        "plumbing_system_type": "Copper",
+        "plumbing_system_type_other_description": null,
+        "plumbing_fixture_count": 14,
+        "plumbing_fixture_type_primary": "Mixed",
+        "plumbing_fixture_quality": "Standard",
+        "electrical_panel_capacity": "200 Amp",
+        "electrical_wiring_type": "Copper",
+        "hvac_condensing_unit_present": "Yes",
+        "electrical_wiring_type_other_description": null,
+        "solar_panel_present": false,
+        "solar_panel_type": null,
+        "solar_panel_type_other_description": null,
+        "smart_home_features": [
+          "SmartThermostat",
+          "SmartLocks"
+        ],
+        "smart_home_features_other_description": null,
+        "hvac_unit_condition": "Good",
+        "solar_inverter_visible": false,
+        "hvac_unit_issues": null,
+        "hvac_installation_date": "2019-05-20",
+        "electrical_panel_installation_date": "2004-03-15",
+        "plumbing_system_installation_date": "2004-03-15",
+        "water_heater_installation_date": "2020-11-03",
+        "sewer_connection_date": "2004-02-10",
+        "water_connection_date": "2004-02-10",
+        "hvac_system_configuration": "SplitSystem",
+        "hvac_equipment_component": "CondenserAndAirHandler",
+        "hvac_capacity_kw": 12.3,
+        "hvac_capacity_tons": 3.5,
+        "hvac_seer_rating": 16
       }
     },
     {
@@ -24425,6 +24825,14 @@
           "comment": "The permit number associated with this inspection, identifying the construction or renovation permit being inspected.",
           "optional": true
         }
+      },
+      "example": {
+        "inspection_number": "INSP-2018-031877",
+        "inspection_status": "Passed",
+        "scheduled_date": "2018-06-27",
+        "requested_date": "2018-06-25",
+        "completed_date": "2018-06-27",
+        "permit_number": "B-18-004512"
       }
     },
     {

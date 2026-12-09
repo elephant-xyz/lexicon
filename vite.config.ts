@@ -1,6 +1,7 @@
 /// <reference types="vitest" />
 import { defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'path';
 import * as dotenv from 'dotenv';
 import { jsonSchemaGeneratorPlugin } from './vite-plugins/json-schema-generator';
@@ -13,6 +14,7 @@ dotenv.config();
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
     jsonSchemaGeneratorPlugin({
       lexiconPath: resolve(__dirname, './src/data/lexicon.json'),
       outputDir: resolve(__dirname, './public/json-schemas'),

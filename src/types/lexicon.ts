@@ -28,6 +28,15 @@ export interface LexiconRelationship {
   comment?: string;
 }
 
+/** One edge of the class graph, seen from one class: `other` is the class at the far end. */
+export interface ClassRelationship {
+  name: string;
+  other: string;
+  /** Data groups that define this edge; empty when it comes from the class's own relationships. */
+  groups: string[];
+  comment?: string;
+}
+
 export interface SearchMatch {
   type: 'class' | 'property' | 'relationship';
   field: string;
@@ -36,7 +45,6 @@ export interface SearchMatch {
   isFuzzy?: boolean;
   nestedPath?: string;
   matchedEnumValue?: string;
-  matchedTarget?: string;
 }
 
 export interface LexiconClass {
@@ -92,6 +100,7 @@ export interface CommonPattern {
     format?: string; // Some patterns have format nested in properties
     description: string;
   };
+  _searchMatches?: SearchMatch[];
 }
 
 export interface LexiconData {

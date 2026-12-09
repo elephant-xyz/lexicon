@@ -129,12 +129,14 @@ function matchText(
     return { matches: false, quality: 0, isFuzzy: false };
   }
 
+  // Inside a word ("zip" in "gzip", "owner" in "homeowners"): well below a word that starts
+  // with the query, so it cannot outrank one in a weaker field
   if (lowerTarget.includes(query.raw) || normalizedTarget.includes(query.normalized)) {
-    return { matches: true, quality: 0.72, isFuzzy: false };
+    return { matches: true, quality: 0.5, isFuzzy: false };
   }
 
   if (query.tokens.length > 1 && query.tokens.every(qTok => lowerTarget.includes(qTok))) {
-    return { matches: true, quality: 0.65, isFuzzy: false };
+    return { matches: true, quality: 0.45, isFuzzy: false };
   }
 
   if (options.allowFuzzy) {
@@ -406,7 +408,7 @@ function collectClassMatches(cls: LexiconClass, query: ParsedQuery): SearchMatch
         query,
         target,
         WEIGHTS.RELATIONSHIP_TARGET,
-        { type: 'relationship', field: 'target', value: relName, matchedTarget: target },
+        { type: 'relationship', field: 'target', value: relName },
         isRelDeprecated,
         { allowFuzzy: true }
       );
@@ -529,7 +531,7 @@ export function searchDataGroups(dataGroups: DataGroup[], rawQuery: string): Dat
           query,
           rel.from,
           WEIGHTS.RELATIONSHIP_TARGET,
-          { type: 'relationship', field: 'from', value: relKey, matchedTarget: rel.from },
+          { type: 'relationship', field: 'from', value: relKey },
           isDeprecated,
           { allowFuzzy: true }
         );
@@ -538,7 +540,7 @@ export function searchDataGroups(dataGroups: DataGroup[], rawQuery: string): Dat
           query,
           rel.to,
           WEIGHTS.RELATIONSHIP_TARGET,
-          { type: 'relationship', field: 'to', value: relKey, matchedTarget: rel.to },
+          { type: 'relationship', field: 'to', value: relKey },
           isDeprecated,
           { allowFuzzy: true }
         );
@@ -554,24 +556,56 @@ export function searchCommonPatterns(patterns: CommonPattern[], rawQuery: string
   const query = parseQuery(rawQuery);
   if (!query) return [];
 
-  return patterns
-    .map(pattern => {
-      const fields: Array<[string | undefined, number, boolean]> = [
-        [pattern.type, WEIGHTS.CLASS_NAME, true],
-        [pattern.properties.format || pattern.format, WEIGHTS.PROPERTY_NAME, true],
-        [pattern.properties.description, WEIGHTS.PROPERTY_DESCRIPTION, false],
-        [pattern.properties.type, WEIGHTS.PROPERTY_TYPE, false],
-        [pattern.properties.pattern, WEIGHTS.PROPERTY_PATTERN, false],
+  return rankByMatches(
+    patterns,
+    pattern => {
+      const matches: SearchMatch[] = [];
+      const fields: Array<[string | undefined, string, number, boolean]> = [
+        [pattern.type, 'type', WEIGHTS.CLASS_NAME, true],
+        [pattern.properties.format || pattern.format, 'format', WEIGHTS.PROPERTY_NAME, true],
+        [pattern.properties.description, 'description', WEIGHTS.PROPERTY_DESCRIPTION, false],
+        [pattern.properties.type, 'dataType', WEIGHTS.PROPERTY_TYPE, false],
+        [pattern.properties.pattern, 'pattern', WEIGHTS.PROPERTY_PATTERN, false],
       ];
-      const score = Math.max(
-        0,
-        ...fields.map(([text, weight, allowFuzzy]) =>
-          text ? scoreField(weight, matchText(query, text, { allowFuzzy }).quality) : 0
-        )
-      );
-      return { pattern, score };
-    })
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || a.pattern.type.localeCompare(b.pattern.type))
-    .map(({ pattern }) => pattern);
+      fields.forEach(([text, field, weight, allowFuzzy]) => {
+        pushMatch(
+          matches,
+          query,
+          text,
+          weight,
+          { type: 'class', field, value: pattern.type },
+          false,
+          { allowFuzzy }
+        );
+      });
+      return matches;
+    },
+    pattern => pattern.type
+  );
+}
+
+/**
+ * Best match score of a result list. Every search above returns its list best-first,
+ * so the head carries the list's top score; this is what orders sections across types.
+ */
+export function topScore(results: Array<{ _searchMatches?: SearchMatch[] }>): number {
+  return Math.max(0, ...(results[0]?._searchMatches ?? []).map(m => m.score));
+}
+
+/**
+ * Where a class's best match is, for the line under its name in the result list:
+ * "plus_four_postal_code (description)", "content_encoding: gzip". Nothing when the
+ * name itself is the best match.
+ */
+export function matchHint(matches: SearchMatch[] = []): string | undefined {
+  const best = matches.reduce<SearchMatch | undefined>(
+    (top, match) => (top && top.score >= match.score ? top : match),
+    undefined
+  );
+  if (!best) return undefined;
+  if (best.type === 'class') return best.field === 'description' ? 'Description' : undefined;
+  if (best.field === 'name' || best.field === 'target') return best.value;
+  if (best.field === 'enum') return `${best.value}: ${best.matchedEnumValue}`;
+  if (best.field === 'nested') return `${best.value}.${best.nestedPath}`;
+  return `${best.value} (${best.field})`;
 }
