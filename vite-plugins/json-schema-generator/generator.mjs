@@ -346,11 +346,7 @@ export function generateJSONSchemaForClass(lexiconClass) {
       ...commonProperties
     } = properties;
 
-    const unnormalizedRequiredFields = [
-      'source_http_request',
-      'request_identifier',
-      'unnormalized_address',
-    ];
+    const unnormalizedRequiredFields = ['unnormalized_address'];
 
     const structuredRequiredFields = allRequiredFields.filter(
       field => field !== 'unnormalized_address'
@@ -389,29 +385,6 @@ export function generateJSONSchemaForClass(lexiconClass) {
       ],
     };
 
-    if (properties.source_http_request) {
-      const validationRules = generateHTTPRequestValidationRules();
-      return {
-        ...schema,
-        allOf: [
-          {
-            if: {
-              properties: {
-                source_http_request: {
-                  type: 'object',
-                },
-              },
-            },
-            then: {
-              properties: {
-                source_http_request: validationRules,
-              },
-            },
-          },
-        ],
-      };
-    }
-
     return schema;
   }
 
@@ -429,26 +402,11 @@ export function generateJSONSchemaForClass(lexiconClass) {
     baseSchema.allOf = lexiconClass.allOf;
   }
 
-  if (properties.source_http_request) {
+  if (lexiconClass.type === 'source_http_request') {
     const validationRules = generateHTTPRequestValidationRules();
     return {
       ...baseSchema,
-      allOf: [
-        {
-          if: {
-            properties: {
-              source_http_request: {
-                type: 'object',
-              },
-            },
-          },
-          then: {
-            properties: {
-              source_http_request: validationRules,
-            },
-          },
-        },
-      ],
+      allOf: [...(baseSchema.allOf || []), ...validationRules.allOf],
     };
   }
 

@@ -36,7 +36,10 @@ describe('property management lexicon', () => {
     expect(types).toContain('homeowners_association_has_property_management');
     expect(
       group!.relationships.every(
-        relationship => relationship.to === 'company' || relationship.from === 'company'
+        relationship =>
+          relationship.to === 'company' ||
+          relationship.from === 'company' ||
+          relationship.to === 'source_http_request'
       )
     ).toBe(true);
   });
