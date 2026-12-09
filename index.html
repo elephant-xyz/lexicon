@@ -20,6 +20,13 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#423e3e" />
+    <!-- A light/dark choice made with the header switch, applied before first paint -->
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
 
     <!-- Adobe Typekit Fonts -->
     <link rel="stylesheet" href="https://use.typekit.net/vbh7qcn.css" />

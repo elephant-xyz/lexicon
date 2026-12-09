@@ -194,6 +194,17 @@ A warm near-monochrome (paper, mist, espresso) carrying a single saturated green
 - **Nav Glass** (`nav-glass`): the translucent dark fill of the fixed navigation bar, used with a 16px backdrop blur.
 - **Soft White** (`on-espresso-soft`): secondary text on espresso, such as the hero's supporting line. Navigation links sit slightly brighter at 78% white.
 
+### Dark scheme (in this repo)
+The home page has no dark scheme; this one is built from its own dark tones. It follows the system setting until the reader uses the switch at the right end of the header, which pins light or dark (kept in `localStorage`; choosing what the system already shows goes back to following it). Each token in `src/index.css` is one `light-dark(light, dark)` value.
+- **Dark Roast** (#232020): the page ground. It is the site's Nav Glass tone made opaque, so the espresso header (#423e3e, unchanged) still reads as a band above it.
+- **Surfaces**: card #2a2727, mist's counterpart #322e2e (chips, code blocks, hover rows).
+- **Ink**: #f5f2ee for text (14.49:1 on the ground), #b8b2ad for secondary text (7.71:1).
+- **Lines**: #4d4747 (`line`), #383434 (`line-soft`).
+- **Green**: the fill is unchanged, with espresso text on it. Mint inverts: a deep green fill (#1f4d38) with mint ink (#ccf7d7, 8.2:1) for tags, search matches and the current sidebar entry.
+- **JSON tokens**: string #7ddcae, number #f2a56f, literal #f291b2, all above 6:1 on #322e2e.
+- **The search in the header** becomes a dark well (card on espresso) with light ink.
+- **The switch**: a 44 by 24px pill track (the header's ink at 25%) with a 20px white thumb that carries a sun or a moon. The state is the thumb's position and icon, never a colour, so green stays reserved for actions.
+
 ### Named Rules
 **The One Green Rule.** Green is the only accent. It fills the primary action in a band, or it colours a short signal on espresso. It never colours body-size text on paper, mist or white, where it measures 1.61:1. At rest, the site sets green text on a light ground exactly once, for a two-word phrase in the 78px display headline.
 
