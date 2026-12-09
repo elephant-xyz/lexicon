@@ -2,6 +2,18 @@
   "buildCommand": "npm run build",
   "outputDirectory": "build",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/legacy",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/legacy/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/).*)",
