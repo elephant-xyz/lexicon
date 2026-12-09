@@ -17,7 +17,7 @@ tests/
 │   ├── DataGroupViewer.test.tsx
 │   └── CommonPatternsViewer.test.tsx
 ├── pages/                # The shell and the class detail
-│   ├── AllClassesViewer*.test.tsx     # Sidebar, search, URL state (?q=&tag=), layout, edge cases
+│   ├── AllClassesViewer*.test.tsx     # Sidebar, search, URL state (?q=), layout, edge cases
 │   ├── SingleClassViewer*.test.tsx    # Class detail, relationship lists, property anchors
 │   └── accessibility.test.tsx         # Whole <App /> on real data
 └── api/, model/, pipelines/, schema/, scripts/   # Schema generation and publishing

@@ -83,7 +83,7 @@ vi.mock('../../src/data/lexicon.json', () => ({
       },
       {
         name: 'blockchain',
-        classes: ['TestClass'],
+        classes: ['TestClass', 'DeprecatedClass'],
       },
     ],
     data_groups: [
@@ -119,33 +119,29 @@ describe('DataService', () => {
     });
   });
 
-  describe('getTags', () => {
-    it('should return all available tags', () => {
-      const tags = dataService.getTags();
-
-      expect(tags).toBeDefined();
-      expect(Array.isArray(tags)).toBe(true);
-      expect(tags.length).toBeGreaterThan(0);
-      expect(tags.some(tag => tag.name === 'realestate')).toBe(true);
+  describe('blockchain lexicon only', () => {
+    it('should keep exactly the non-deprecated classes of the blockchain tag', () => {
+      expect(dataService.getAllClasses().map(cls => cls.type)).toEqual(['TestClass']);
     });
-  });
 
-  describe('getClassesForTag', () => {
-    it('should return classes for a valid tag', () => {
-      const classes = dataService.getClassesForTag('realestate');
+    it('should not know a class outside the blockchain tag', () => {
+      expect(dataService.getClassByName('RealEstateClass')).toBeUndefined();
+      expect(dataService.getClassesForLanguage('realestate')).toEqual([]);
+    });
 
-      expect(Array.isArray(classes)).toBe(true);
-      // Should only include classes that belong to the tag
-      classes.forEach(cls => {
-        expect(cls.is_deprecated).toBe(false);
+    it('should not return a class outside the blockchain tag from search', () => {
+      const found = dataService.filterClassesForSearch(dataService.getAllClasses(), 'RealEstate');
+
+      expect(found.map(cls => cls.type)).not.toContain('RealEstateClass');
+      expect(dataService.suggestClassNames('RealEstateClass')).not.toContain('RealEstateClass');
+    });
+
+    it('should leave out a relationship that starts at a class outside the blockchain tag', () => {
+      // RealEstateClass has `owner` -> PersonClass
+      expect(dataService.getClassRelationships('PersonClass')).toEqual({
+        outbound: [],
+        inbound: [],
       });
-    });
-
-    it('should return empty array for invalid tag', () => {
-      const classes = dataService.getClassesForTag('nonexistent');
-
-      expect(Array.isArray(classes)).toBe(true);
-      expect(classes).toHaveLength(0);
     });
   });
 
@@ -219,21 +215,6 @@ describe('DataService', () => {
       const dataGroups = dataService.getAllDataGroups();
 
       expect(Array.isArray(dataGroups)).toBe(true);
-    });
-  });
-
-  describe('getDataGroupsForTag', () => {
-    it('should return data groups for blockchain tag', () => {
-      const dataGroups = dataService.getDataGroupsForTag('blockchain');
-
-      expect(Array.isArray(dataGroups)).toBe(true);
-    });
-
-    it('should return empty array for non-blockchain tags', () => {
-      const dataGroups = dataService.getDataGroupsForTag('realestate');
-
-      expect(Array.isArray(dataGroups)).toBe(true);
-      expect(dataGroups).toHaveLength(0);
     });
   });
 

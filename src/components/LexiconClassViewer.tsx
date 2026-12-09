@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  LexiconClass,
-  LexiconTag,
-  LexiconProperty,
-  LexiconRelationship,
-  SearchMatch,
-} from '../types/lexicon';
+import { LexiconClass, LexiconProperty, LexiconRelationship, SearchMatch } from '../types/lexicon';
 import { schemaService, extractHTTPRequestRules } from '../services/schemaService';
 import dataService from '../services/dataService';
 import { toggleInSet } from '../utils/toggleInSet';
@@ -153,7 +147,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   >(new Set());
   const [copiedValue, copyToClipboard] = useCopyToClipboard();
   const [schemaManifest, setSchemaManifest] = useState<Record<string, { ipfsCid: string }>>({});
-  const [isBlockchainClass, setIsBlockchainClass] = useState<Set<string>>(new Set());
   const validationRulesRef = useRef<HTMLElement>(null);
 
   // Reveal the deprecated items the search matched
@@ -190,18 +183,12 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
     setExpandedEnumLists(new Set());
   }, [searchTerm, classes]);
 
-  // Load schema manifest and blockchain classes
+  // Load schema manifest
   useEffect(() => {
     let active = true;
     schemaService.getManifest().then(manifest => {
       if (active) setSchemaManifest(manifest);
     });
-
-    const lexiconData = dataService.getAllData();
-    const blockchainTag = lexiconData.tags.find((tag: LexiconTag) => tag.name === 'blockchain');
-    if (blockchainTag) {
-      setIsBlockchainClass(new Set(blockchainTag.classes));
-    }
 
     return () => {
       active = false;
@@ -381,8 +368,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   const renderClass = (cls: LexiconClass) => {
     const clsKey = getClassKey(cls);
     const isExpanded = expandByDefault || expandedClasses.has(clsKey);
-    // A name can have a second definition (another container); property anchors belong to the first
-    const isFirstDefinition = classes.find(other => other.type === cls.type) === cls;
     const showAllFields = showAllFieldsClasses.has(clsKey);
     const matches = matchesOf(cls);
 
@@ -446,10 +431,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
           }
           bodyId={bodyId}
         >
-          {/* Tell apart definitions that share a name */}
-          {classes.some(other => other !== cls && other.type === cls.type) && (
-            <Badge variant="flag">{cls.container_name}</Badge>
-          )}
           {matchSummary && <Badge>{matchSummary}</Badge>}
           {cls.is_deprecated && <Badge variant="secondary">DEPRECATED</Badge>}
         </CardHeader>
@@ -489,13 +470,9 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
             {(() => {
               const hasSourceUrl = Boolean(cls.source_url);
-              const hasJsonSchema = Boolean(
-                isBlockchainClass.has(cls.type) && schemaManifest[cls.type]
-              );
+              const hasJsonSchema = Boolean(schemaManifest[cls.type]);
               const hasSingleExample = Boolean(
-                cls.example &&
-                  isBlockchainClass.has(cls.type) &&
-                  schemaManifest[`${cls.type}_example`]
+                cls.example && schemaManifest[`${cls.type}_example`]
               );
               const hasMultipleExamples = Boolean(cls.examples && cls.examples.length > 0);
               const hasBoilerplate =
@@ -737,10 +714,8 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 return (
                   <div
                     key={propName}
-                    // Deep-link target in the detail pane only: the lists can show a type twice
-                    id={
-                      expandByDefault && isFirstDefinition ? `${cls.type}-${propName}` : undefined
-                    }
+                    // Deep-link target, in the detail pane only
+                    id={expandByDefault ? `${cls.type}-${propName}` : undefined}
                     className={entryRow}
                   >
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -762,7 +737,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                             propName
                           )}
                         </span>
-                        {!cls.is_deprecated && isFirstDefinition && (
+                        {!cls.is_deprecated && (
                           <Link
                             className="-my-2 -mr-2 inline-flex size-9 items-center justify-center rounded-sm text-sm text-muted-foreground hover:text-foreground"
                             to={{ pathname: `/class/${cls.type}`, hash: `${cls.type}-${propName}` }}

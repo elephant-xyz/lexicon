@@ -6,12 +6,8 @@ import dataService from '../../src/services/dataService';
 
 vi.mock('../../src/services/dataService', () => ({
   default: {
-    // Read once, when the shell's module loads
-    getTags: vi.fn(() => [{ name: 'blockchain', classes: [] }]),
     getAllClasses: vi.fn(),
-    getClassesForTag: vi.fn(),
     getAllDataGroups: vi.fn(),
-    getDataGroupsForTag: vi.fn(),
     getAllCommonPatterns: vi.fn(),
     getCommonPatternsForSearch: vi.fn(),
     filterClassesForSearch: vi.fn(),
@@ -67,9 +63,7 @@ describe('AllClassesViewer - sidebar sections and ranking', () => {
     window.scrollTo = vi.fn();
 
     mockDataService.getAllClasses.mockReturnValue(classes);
-    mockDataService.getClassesForTag.mockReturnValue(classes);
     mockDataService.getAllDataGroups.mockReturnValue(groups);
-    mockDataService.getDataGroupsForTag.mockReturnValue(groups);
     mockDataService.getAllCommonPatterns.mockReturnValue(patterns);
     mockDataService.filterClassesForSearch.mockReturnValue([]);
     mockDataService.filterDataGroupsForSearch.mockReturnValue([]);

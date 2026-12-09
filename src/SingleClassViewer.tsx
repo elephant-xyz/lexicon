@@ -18,8 +18,7 @@ interface SingleClassViewerProps {
 /** One class in the detail pane: its definition, then every relationship out of it and into it. */
 const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, searchTerm = '' }) => {
   const { hash, search } = useLocation();
-  // Usually one; a few names are defined in more than one container
-  const definitions = useMemo(() => dataService.getClassesByName(className), [className]);
+  const cls = useMemo(() => dataService.getClassByName(className), [className]);
 
   // Land on what the URL hash names; a property row is marked briefly, a whole list is not
   useEffect(() => {
@@ -35,22 +34,23 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
     };
   }, [className, hash]);
 
-  const viewerClasses = useMemo(() => {
-    const matched = searchTerm ? dataService.filterClassesForSearch(definitions, searchTerm) : [];
-    return matched.length > 0 ? matched : definitions;
-  }, [definitions, searchTerm]);
-  const isMatch = viewerClasses !== definitions;
+  // The class with its search matches, or as it is when the search does not match it
+  const shown = useMemo(
+    () => (cls && searchTerm && dataService.filterClassesForSearch([cls], searchTerm)[0]) || cls,
+    [cls, searchTerm]
+  );
+  const isMatch = shown !== cls;
 
   const relationshipLists = useMemo(() => {
-    if (definitions.length === 0) return [];
+    if (!cls) return [];
     const { outbound, inbound } = dataService.getClassRelationships(className);
     return [
       { id: 'outbound-relationships', label: 'Outbound relationships', edges: outbound },
       { id: 'inbound-relationships', label: 'Inbound relationships', edges: inbound },
     ].filter(list => list.edges.length > 0);
-  }, [definitions, className]);
+  }, [cls, className]);
 
-  if (definitions.length === 0) {
+  if (!shown) {
     const suggestions = dataService.suggestClassNames(className);
     return (
       <div data-slot="error-message" className="max-w-[60ch]">
@@ -95,7 +95,7 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
       )}
 
       <LexiconClassViewer
-        classes={viewerClasses}
+        classes={[shown]}
         searchTerm={isMatch ? searchTerm : ''}
         expandByDefault
       />

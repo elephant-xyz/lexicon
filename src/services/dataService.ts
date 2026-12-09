@@ -1,7 +1,6 @@
 import {
   LexiconData,
   LexiconClass,
-  LexiconTag,
   DataGroup,
   CommonPattern,
   ClassRelationship,
@@ -13,29 +12,15 @@ class DataService {
   private lexicon: LexiconData;
 
   constructor() {
-    this.lexicon = lexiconData as unknown as LexiconData;
+    // The viewer covers the blockchain lexicon only: every other class in the file is left out
+    const data = lexiconData as unknown as LexiconData;
+    const blockchain = new Set(data.tags?.find(tag => tag.name === 'blockchain')?.classes);
+    this.lexicon = { ...data, classes: data.classes.filter(cls => blockchain.has(cls.type)) };
   }
 
   getAllClasses(): LexiconClass[] {
     return this.lexicon.classes
       .filter(cls => !cls.is_deprecated)
-      .sort((a, b) => a.type.localeCompare(b.type));
-  }
-
-  getTags(): LexiconTag[] {
-    return this.lexicon.tags || [];
-  }
-
-  getAllData(): LexiconData {
-    return this.lexicon;
-  }
-
-  getClassesForTag(tagName: string): LexiconClass[] {
-    const tag = this.lexicon.tags?.find(t => t.name === tagName);
-    if (!tag) return [];
-
-    return this.lexicon.classes
-      .filter(cls => !cls.is_deprecated && tag.classes.includes(cls.type))
       .sort((a, b) => a.type.localeCompare(b.type));
   }
 
@@ -87,12 +72,7 @@ class DataService {
   }
 
   getClassByName(className: string): LexiconClass | undefined {
-    return this.getClassesByName(className)[0];
-  }
-
-  /** Every current definition of a class name: a few names are defined in more than one container. */
-  getClassesByName(className: string): LexiconClass[] {
-    return this.lexicon.classes.filter(cls => cls.type === className && !cls.is_deprecated);
+    return this.lexicon.classes.find(cls => cls.type === className && !cls.is_deprecated);
   }
 
   /**
@@ -154,13 +134,6 @@ class DataService {
 
   getAllDataGroups(): DataGroup[] {
     return this.lexicon.data_groups || [];
-  }
-
-  getDataGroupsForTag(tagName: string): DataGroup[] {
-    // Show data groups for blockchain tag and when viewing all classes
-    const normalized = tagName.toLowerCase();
-    if (normalized !== 'blockchain' && normalized !== 'all') return [];
-    return this.getAllDataGroups();
   }
 
   getAllCommonPatterns(): CommonPattern[] {

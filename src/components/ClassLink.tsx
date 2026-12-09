@@ -12,7 +12,7 @@ interface ClassLinkProps {
 
 /**
  * "Go to a class": the one form for anything that names another class.
- * It keeps the search and category (`?q=&tag=`) the user is browsing with.
+ * It keeps the search (`?q=`) the user is browsing with.
  * A name that is not a current class renders as plain text.
  */
 const ClassLink: React.FC<ClassLinkProps> = ({ name, children = name }) => {

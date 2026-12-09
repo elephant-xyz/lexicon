@@ -7,7 +7,6 @@ import SingleClassViewer from '../../src/SingleClassViewer';
 vi.mock('../../src/services/dataService', () => ({
   default: {
     getClassByName: vi.fn(),
-    getClassesByName: vi.fn(),
     filterClassesForSearch: vi.fn(),
     getClassRelationships: vi.fn(),
     suggestClassNames: vi.fn(),
@@ -85,9 +84,6 @@ describe('SingleClassViewer', () => {
     HTMLElement.prototype.scrollIntoView = vi.fn(); // not implemented in jsdom
 
     mockDataService.getClassByName.mockImplementation((name: string) => knownClasses[name]);
-    mockDataService.getClassesByName.mockImplementation((name: string) =>
-      knownClasses[name] ? [knownClasses[name]] : []
-    );
     mockDataService.filterClassesForSearch.mockReturnValue([]);
     mockDataService.getClassRelationships.mockReturnValue({ outbound: [], inbound: [] });
     mockDataService.suggestClassNames.mockReturnValue([]);
@@ -104,7 +100,7 @@ describe('SingleClassViewer', () => {
     it('should look the class up by the className prop', () => {
       renderViewer({ className: 'Owner' });
 
-      expect(mockDataService.getClassesByName).toHaveBeenCalledWith('Owner');
+      expect(mockDataService.getClassByName).toHaveBeenCalledWith('Owner');
       expect(mockDataService.getClassRelationships).toHaveBeenCalledWith('Owner');
       expect(screen.getByTestId('lexicon-class-viewer')).toHaveTextContent('Owner');
     });
@@ -155,7 +151,7 @@ describe('SingleClassViewer', () => {
     });
 
     it('should list each outbound relationship: class, name, data groups and comment', () => {
-      renderViewer({}, '/class/TestClass?q=own&tag=all');
+      renderViewer({}, '/class/TestClass?q=own');
 
       expect(
         screen.getByRole('region', { name: 'Outbound relationships' }).querySelector('ul')
@@ -164,19 +160,19 @@ describe('SingleClassViewer', () => {
 
       expect(within(owner).getByRole('link', { name: 'Owner' })).toHaveAttribute(
         'href',
-        '/class/Owner?q=own&tag=all'
+        '/class/Owner?q=own'
       );
       expect(owner.querySelector('[data-slot="relationship-name"]')).toHaveTextContent(
         /^has_owner$/
       );
       expect(within(owner).getByRole('link', { name: 'County' })).toHaveAttribute(
         'href',
-        '/group/County?q=own&tag=all'
+        '/group/County?q=own'
       );
       // A label with a stray space is trimmed, in the text and in the route
       expect(within(owner).getByRole('link', { name: 'HOA' })).toHaveAttribute(
         'href',
-        '/group/HOA?q=own&tag=all'
+        '/group/HOA?q=own'
       );
       expect(within(owner).getByText('Who owns the thing.')).toBeInTheDocument();
 
@@ -184,7 +180,7 @@ describe('SingleClassViewer', () => {
       expect(within(parcel).getAllByRole('link')).toHaveLength(1);
       expect(within(parcel).getByRole('link', { name: 'Parcel' })).toHaveAttribute(
         'href',
-        '/class/Parcel?q=own&tag=all'
+        '/class/Parcel?q=own'
       );
       expect(parcel.querySelector('[data-slot="relationship-name"]')).toHaveTextContent(
         /^has_parcel$/

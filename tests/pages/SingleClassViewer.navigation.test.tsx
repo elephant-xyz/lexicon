@@ -71,35 +71,30 @@ describe('Class page navigation', () => {
   });
 
   it('keeps the properties when the search matches only a relationship, and marks it in the list', () => {
-    renderApp('/class/mortgage_rate_tracking?q=has_person&tag=all');
+    renderApp('/class/business_location?q=has_geometry');
 
     expect(document.querySelectorAll('main [data-slot="property-name"]')).toHaveLength(
-      Object.keys(dataService.getClassByName('mortgage_rate_tracking')!.properties).length
+      Object.keys(dataService.getClassByName('business_location')!.properties).length
     );
-    expect(slot('outbound-relationships').querySelector('mark')).toHaveTextContent('has_person');
+    // Other rows share the word "has"; the matched name is marked whole
+    expect(
+      [...slot('outbound-relationships').querySelectorAll('mark')].map(mark => mark.textContent)
+    ).toContain('has_geometry');
   });
 
-  it('lists a name defined in two containers once, and shows every definition on its page', () => {
-    renderApp('/class/ticket?tag=all');
+  it('does not know a class outside the blockchain lexicon', () => {
+    renderApp('/class/ticket');
 
-    const links = within(screen.getByRole('navigation', { name: 'Lexicon' }))
-      .getAllByRole('link')
-      .filter(link => link.getAttribute('href') === '/class/ticket?tag=all');
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute('aria-current', 'page');
-
-    expect(main().getAllByRole('heading', { level: 2, name: 'ticket' })).toHaveLength(2);
-    // Told apart by the container each one is defined in
-    expect(main().getByText('ticket', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
-    expect(main().getByText('tickets', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
-    // Property anchors belong to the first definition, so no id is on the page twice
-    const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
-    expect(ids).toContain('ticket-actual_behavior');
-    expect(new Set(ids).size).toBe(ids.length);
+    expect(main().getByRole('heading', { level: 2, name: 'Class Not Found' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Lexicon' })).queryByRole('link', {
+        name: 'ticket',
+      })
+    ).not.toBeInTheDocument();
   });
 
   it('lists the relationships out of and into the class, each row linking the other class', () => {
-    renderClass('property', { search: '?tag=all' });
+    renderClass('property', { search: '?q=property' });
     const { outbound, inbound } = dataService.getClassRelationships('property');
 
     const outboundList = within(slot('outbound-relationships'));
@@ -117,7 +112,7 @@ describe('Class page navigation', () => {
       .closest('li')!;
     expect(within(file).getByRole('link', { name: 'file' })).toHaveAttribute(
       'href',
-      '/class/file?tag=all'
+      '/class/file?q=property'
     );
     const groups = edge(outbound, 'property_has_file', 'file')!.groups;
     expect(
@@ -125,7 +120,7 @@ describe('Class page navigation', () => {
         .getAllByRole('link')
         .slice(1)
         .map(link => link.getAttribute('href'))
-    ).toEqual(groups.map(group => `/group/${encodeURIComponent(group)}?tag=all`));
+    ).toEqual(groups.map(group => `/group/${encodeURIComponent(group)}?q=property`));
 
     // A relationship of the class itself: no data group, and its comment under the row
     const management = outboundList
@@ -138,7 +133,7 @@ describe('Class page navigation', () => {
 
     expect(
       within(slot('inbound-relationships')).getByRole('link', { name: 'property_seed' })
-    ).toHaveAttribute('href', '/class/property_seed?tag=all');
+    ).toHaveAttribute('href', '/class/property_seed?q=property');
   });
 
   it('follows a relationship row to the other class rather than copying its name', () => {
@@ -269,24 +264,14 @@ describe('dataService.getClassRelationships', () => {
 
 describe('Property format', () => {
   it('links to the Common Pattern it names, keeping the query', () => {
-    renderClass('tax_exemption', { search: '?q=tax&tag=all' });
+    renderClass('tax_exemption', { search: '?q=tax' });
 
     const row = document.getElementById('tax_exemption-exemption_value')!;
     expect(within(row).getByRole('link', { name: 'currency' })).toHaveAttribute(
       'href',
-      '/pattern/currency?q=tax&tag=all'
+      '/pattern/currency?q=tax'
     );
     expect(within(row).queryByRole('button', { name: 'currency' })).not.toBeInTheDocument();
-  });
-
-  it('finds the pattern of a format spelled with a dash', () => {
-    renderClass('document');
-
-    expect(
-      within(document.getElementById('document-document_url')!).getByRole('link', {
-        name: 'ipfs-uri',
-      })
-    ).toHaveAttribute('href', '/pattern/ipfs_uri');
   });
 
   it('is plain text when no Common Pattern has its name', () => {

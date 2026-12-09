@@ -15,7 +15,7 @@ const Probe = () => {
     <>
       <output data-testid="url">{location.pathname + location.search}</output>
       <button onClick={() => navigate(-1)}>probe back</button>
-      <Link to="/?q=deed&tag=all">probe link</Link>
+      <Link to="/?q=deed">probe link</Link>
     </>
   );
 };
@@ -33,49 +33,39 @@ const renderAt = (...entries: string[]) =>
   );
 
 const searchInput = () => document.getElementById('search-input') as HTMLElement;
-const tagSelect = () => document.getElementById('tag-select') as HTMLElement;
 const url = () => screen.getByTestId('url').textContent;
 
 describe('AllClassesViewer URL state', () => {
-  it('restores the query and category from the URL', () => {
-    renderAt('/?q=address&tag=all');
+  it('restores the query from the URL', () => {
+    renderAt('/?q=address');
 
     expect(searchInput()).toHaveValue('address');
-    expect(tagSelect()).toHaveValue('all');
   });
 
-  it('starts from the defaults and keeps them out of the URL', () => {
+  it('starts from an empty query and keeps it out of the URL', () => {
     renderAt('/');
 
     expect(searchInput()).toHaveValue('');
-    expect(tagSelect()).toHaveValue('blockchain');
     expect(url()).toBe('/');
   });
 
-  it('writes the query and category to the URL and drops them again at their defaults', async () => {
+  it('writes the query to the URL and drops it again when it is empty', async () => {
     renderAt('/');
 
     fireEvent.change(searchInput(), { target: { value: 'tax' } });
     await waitFor(() => expect(url()).toBe('/?q=tax'));
 
-    fireEvent.change(tagSelect(), { target: { value: 'all' } });
-    await waitFor(() => expect(url()).toBe('/?q=tax&tag=all'));
-
     fireEvent.change(searchInput(), { target: { value: '' } });
-    fireEvent.change(tagSelect(), { target: { value: 'blockchain' } });
     await waitFor(() => expect(url()).toBe('/'));
   });
 
-  it('replaces the history entry while typing or choosing a category on the list, so Back leaves the page', async () => {
+  it('replaces the history entry while typing on the list, so Back leaves the page', async () => {
     renderAt('/before', '/');
 
     for (const value of ['t', 'ta', 'tax']) {
       fireEvent.change(searchInput(), { target: { value } });
     }
     await waitFor(() => expect(url()).toBe('/?q=tax'));
-
-    fireEvent.change(tagSelect(), { target: { value: 'all' } });
-    await waitFor(() => expect(url()).toBe('/?q=tax&tag=all'));
 
     fireEvent.click(screen.getByText('probe back'));
     await waitFor(() => expect(screen.getByText('previous page')).toBeInTheDocument());
@@ -96,28 +86,16 @@ describe('AllClassesViewer URL state', () => {
     expect(searchInput()).toHaveValue('');
   });
 
-  it('leads back to the list when the category changes on an entry page, as a new history entry', async () => {
-    renderAt('/group/County?q=tax');
-
-    fireEvent.change(tagSelect(), { target: { value: 'all' } });
-    await waitFor(() => expect(url()).toBe('/?q=tax&tag=all'));
-
-    fireEvent.click(screen.getByText('probe back'));
-    await waitFor(() => expect(url()).toBe('/group/County?q=tax'));
-    expect(tagSelect()).toHaveValue('blockchain');
-  });
-
-  it('keeps the query and category when a sidebar link opens an entry', async () => {
-    renderAt('/?q=address&tag=all');
+  it('keeps the query when a sidebar link opens an entry', async () => {
+    renderAt('/?q=address');
 
     // By text content: the match is wrapped in a <mark>, which jsdom reads as a separate word
     fireEvent.click(
       screen.getAllByRole('link').find(link => link.textContent === 'unnormalized_address')!
     );
 
-    await waitFor(() => expect(url()).toBe('/class/unnormalized_address?q=address&tag=all'));
+    await waitFor(() => expect(url()).toBe('/class/unnormalized_address?q=address'));
     expect(searchInput()).toHaveValue('address');
-    expect(tagSelect()).toHaveValue('all');
   });
 
   it('says under a search result where it matched, unless its name did', () => {
@@ -151,13 +129,15 @@ describe('AllClassesViewer URL state', () => {
     fireEvent.click(screen.getByText('probe link'));
 
     await waitFor(() => expect(searchInput()).toHaveValue('deed'));
-    expect(tagSelect()).toHaveValue('all');
-    expect(url()).toBe('/?q=deed&tag=all');
+    expect(url()).toBe('/?q=deed');
   });
 
-  it('ignores a category that does not exist', () => {
-    renderAt('/?tag=no-such-category');
+  it('still loads an old link that names a category', () => {
+    renderAt('/?q=address&tag=all');
 
-    expect(tagSelect()).toHaveValue('blockchain');
+    expect(searchInput()).toHaveValue('address');
+    expect(
+      screen.getAllByRole('link').some(link => link.textContent === 'unnormalized_address')
+    ).toBe(true);
   });
 });

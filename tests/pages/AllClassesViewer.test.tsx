@@ -3,22 +3,11 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import AllClassesViewer from '../../src/AllClassesViewer';
 
-// The shell reads the tags once, when its module loads, so they are fixed here (hoisted:
-// the vi.mock factory uses them)
-const mockTags = vi.hoisted(() => [
-  { name: 'blockchain', classes: ['BlockchainClass'] },
-  { name: 'realestate', classes: ['RealEstateClass'] },
-  { name: 'education', classes: ['EducationClass'] },
-]);
-
 // Mock the dataService
 vi.mock('../../src/services/dataService', () => ({
   default: {
-    getTags: vi.fn(() => mockTags),
     getAllClasses: vi.fn(),
-    getClassesForTag: vi.fn(),
     getAllDataGroups: vi.fn(),
-    getDataGroupsForTag: vi.fn(),
     getAllCommonPatterns: vi.fn(),
     getCommonPatternsForSearch: vi.fn(),
     filterClassesForSearch: vi.fn(),
@@ -106,9 +95,7 @@ describe('AllClassesViewer - Simplified', () => {
 
     // Default mock implementations
     mockDataService.getAllClasses.mockReturnValue(mockClasses);
-    mockDataService.getClassesForTag.mockReturnValue(mockClasses);
     mockDataService.getAllDataGroups.mockReturnValue(mockDataGroups);
-    mockDataService.getDataGroupsForTag.mockReturnValue(mockDataGroups);
     mockDataService.getAllCommonPatterns.mockReturnValue(mockPatterns);
     mockDataService.getCommonPatternsForSearch.mockReturnValue(mockPatterns);
     mockDataService.filterClassesForSearch.mockReturnValue(mockClasses);
@@ -139,47 +126,6 @@ describe('AllClassesViewer - Simplified', () => {
       vi.mocked(window.scrollTo).mockClear();
       renderAt('/class/BlockchainClass#BlockchainClass-id');
       expect(window.scrollTo).not.toHaveBeenCalled();
-    });
-
-    it('should start with blockchain tag selected by default', () => {
-      renderAt();
-
-      expect(mockDataService.getClassesForTag).toHaveBeenCalledWith('blockchain');
-      expect(mockDataService.getDataGroupsForTag).toHaveBeenCalledWith('blockchain');
-    });
-  });
-
-  describe('Tag Selection', () => {
-    it('should render tag selector dropdown', () => {
-      renderAt();
-
-      expect(screen.getByText('All Classes')).toBeInTheDocument();
-      expect(screen.getByText('Blockchain')).toBeInTheDocument();
-      expect(screen.getByText('Realestate')).toBeInTheDocument();
-      expect(screen.getByText('Education')).toBeInTheDocument();
-    });
-
-    it('should select all classes when "All" tag is selected', async () => {
-      renderAt();
-
-      const tagSelect = screen.getByLabelText('Category');
-      fireEvent.change(tagSelect, { target: { value: 'all' } });
-
-      await waitFor(() => {
-        expect(mockDataService.getAllClasses).toHaveBeenCalled();
-      });
-    });
-
-    it('should filter classes by tag when tag is selected', async () => {
-      renderAt();
-
-      const tagSelect = screen.getByLabelText('Category');
-      fireEvent.change(tagSelect, { target: { value: 'realestate' } });
-
-      await waitFor(() => {
-        expect(mockDataService.getClassesForTag).toHaveBeenCalledWith('realestate');
-        expect(mockDataService.getDataGroupsForTag).toHaveBeenCalledWith('realestate');
-      });
     });
   });
 
@@ -275,24 +221,24 @@ describe('AllClassesViewer - Simplified', () => {
       );
     });
 
-    it('should keep the query and category in every link', () => {
-      renderAt('/class/RealEstateClass?q=test&tag=all');
+    it('should keep the query in every link', () => {
+      renderAt('/class/RealEstateClass?q=test');
 
       expect(sidebar().getByRole('link', { name: 'BlockchainClass' })).toHaveAttribute(
         'href',
-        '/class/BlockchainClass?q=test&tag=all'
+        '/class/BlockchainClass?q=test'
       );
       expect(sidebar().getByRole('link', { name: 'Test Data Group' })).toHaveAttribute(
         'href',
-        '/group/Test%20Data%20Group?q=test&tag=all'
+        '/group/Test%20Data%20Group?q=test'
       );
       expect(sidebar().getByRole('link', { name: 'currency' })).toHaveAttribute(
         'href',
-        '/pattern/currency?q=test&tag=all'
+        '/pattern/currency?q=test'
       );
       expect(screen.getByRole('link', { name: 'Back to list' })).toHaveAttribute(
         'href',
-        '/?q=test&tag=all'
+        '/?q=test'
       );
     });
 
@@ -420,7 +366,7 @@ describe('AllClassesViewer - Simplified', () => {
 
   describe('Edge Cases', () => {
     it('should handle empty classes array', () => {
-      mockDataService.getClassesForTag.mockReturnValue([]);
+      mockDataService.getAllClasses.mockReturnValue([]);
       mockDataService.filterClassesForSearch.mockReturnValue([]);
 
       renderAt();
@@ -435,7 +381,7 @@ describe('AllClassesViewer - Simplified', () => {
     });
 
     it('should handle empty data groups array', () => {
-      mockDataService.getDataGroupsForTag.mockReturnValue([]);
+      mockDataService.getAllDataGroups.mockReturnValue([]);
       mockDataService.filterDataGroupsForSearch.mockReturnValue([]);
 
       renderAt();

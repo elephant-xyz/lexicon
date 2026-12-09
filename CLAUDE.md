@@ -35,7 +35,7 @@ Navigation: AllClassesViewer ↔ SingleClassViewer (via relationship links)
 - **Go to a class**: Anything that names another class is a real link (`ClassLink`) to `/class/:className`
 - **Copy a value**: Enum values, patterns, CIDs and examples are chips that copy on click (monospace only for literal code: patterns, CIDs)
 - **Go to a pattern**: A property format that names a Common Pattern is a link to `/pattern/:name`; any other format is plain text
-- **URL State**: The shell keeps the query and category in `?q=&tag=` on every route; property rows have `#<class>-<property>` anchors
+- **URL State**: The shell keeps the query in `?q=` on every route; property rows have `#<class>-<property>` anchors
 - **Layout**: Sidebar + detail, like API docs. The sidebar lists every class, data group and pattern (the search filters it); the detail pane shows the one selected entry. Nothing expands in place. Back and Forward are the browser's
 
 ### Routing Structure
@@ -52,12 +52,13 @@ Route order matters in React Router v7 - most specific routes are listed first i
 1. Users start at `/`: the sidebar lists everything, the detail pane shows the first entry (the top hit while searching)
 2. Pick an entry in the sidebar, or follow a class name (relationship target, data-group From/To) in the detail pane
 3. A class page ends with its "Outbound relationships" and "Inbound relationships": every other class it links to or is linked from, with the data groups that define the link
-4. Typing a query or changing the category leads back to `/` (the new list); on a phone `/` is the list and an entry page has a "Back to list" link
+4. Typing a query leads back to `/` (the new list); on a phone `/` is the list and an entry page has a "Back to list" link
 
 ### Data Source
 
 - **Source**: `src/data/lexicon.json` (784KB, contains real estate/education domain schemas)
 - **Access**: Via `dataService.ts` singleton with filtering methods
+- **Blockchain only**: The viewer covers the classes listed in the file's `blockchain` tag. `dataService` drops every other class when it loads, so they cannot be browsed, searched or linked to (a `ClassLink` to one is plain text). There is no category to choose
 - **Structure**: Array of `LexiconClass` objects with properties and relationships
 - **Important**: Deprecated properties are filtered out during rendering
 
@@ -99,13 +100,13 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - `src/services/dataService.ts`: Data access layer with filtering logic and individual class retrieval
 - `src/types/lexicon.ts`: TypeScript interfaces for lexicon data structure
 - `src/components/LexiconClassViewer.tsx`: Shared rendering component with class links, copy pills and property anchors
-- `src/AllClassesViewer.tsx`: The shell: header search, sidebar (category, classes, data groups, patterns), detail pane, URL state
+- `src/AllClassesViewer.tsx`: The shell: header search, sidebar (classes, data groups, patterns), detail pane, URL state
 - `src/SingleClassViewer.tsx`: The class detail (`className`, `searchTerm` props): the class, then its outbound and inbound relationship lists; handles property anchors
-- `src/components/ClassLink.tsx`: The link to a class page; keeps the current `?q=&tag=`
+- `src/components/ClassLink.tsx`: The link to a class page; keeps the current `?q=`
 - `src/App.tsx`: Router configuration: the shell's layout route, then the legacy routes
 - `src/data/lexicon.json`: Static lexicon data (large file - 16,922 lines)
 - `src/index.css`: Tailwind entry and the theme tokens (colors, radii, fonts) from `DESIGN.md`; the only stylesheet
-- `src/components/ui/`: shadcn primitives (`Button`, `Badge`, `Input`, `NativeSelect`), restyled to the theme. `Badge variant="flag"` is a plain word ("Array", "Required"), not a box
+- `src/components/ui/`: shadcn primitives (`Button`, `Badge`, `Input`), restyled to the theme. `Badge variant="flag"` is a plain word ("Array", "Required"), not a box
 - `src/components/ItemList.tsx` (`Item`, `ItemBody`), `CardHeader.tsx`: an entry's frame. Without `onToggle` (the detail pane) `CardHeader` is the pane's `h2` title; with it (the legacy list routes) it is a collapsible row with an `h3`. `meta` is for screen readers only: no counts on screen
 - `src/components/SiteHeader.tsx`: the one sticky espresso bar (`z-20`): the h1 "Elephant Lexicon", the search (its `children`), a link to elephant.xyz. There is no footer
 - `src/components/CopyButton.tsx`, `SearchField.tsx`: copy chip and search input. `/` (outside a field) and Cmd/Ctrl+K focus the search
@@ -133,13 +134,13 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - **Go to a pattern**: a format that names a Common Pattern (`ipfs-uri` → `ipfs_uri`) is a `<Link>` to `/pattern/<type>`; any other format is plain text
 
 **URL State**: What the user is looking at is in the URL, so it survives refresh, sharing and Back:
-- **Query and category**: `?q=<query>&tag=<category>` on every shell route; defaults (empty query, `blockchain`) are omitted. The input keeps local state for typing. A change navigates to `/`: with `replace` when already there (typing adds no history entries), with a push when it leaves an entry page. An unknown `tag` falls back to the default. Every link inside the shell keeps the query, except a property's `#` permalink, which is the canonical `/class/<class>#<class>-<property>` (a filtered view might not contain the row)
-- **Property Anchors**: In the detail pane every property row has the id `<class>-<property>` (for a name with two definitions, only the first one's rows); `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL. Rows have `scroll-mt-20` so they land below the sticky header
+- **Query**: `?q=<query>` on every shell route, omitted when empty. The input keeps local state for typing. A change navigates to `/`: with `replace` when already there (typing adds no history entries), with a push when it leaves an entry page. Every link inside the shell keeps the query, except a property's `#` permalink, which is the canonical `/class/<class>#<class>-<property>` (a filtered view might not contain the row)
+- **Property Anchors**: In the detail pane every property row has the id `<class>-<property>`; `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL. Rows have `scroll-mt-20` so they land below the sticky header
 - **Focus**: Opening another entry moves the keyboard focus to `<main>` (not on first load, and never while typing a query). The "On this page" links are plain fragment links (`#outbound-relationships`), so the browser scrolls and continues the Tab order in the list
 - **Document Title**: `<entry> · Elephant Lexicon` on an entry route, restored on leaving
 
 **Individual Class Views**: Dedicated `SingleClassViewer` component for viewing single classes:
-- **Route Pattern**: `/class/:name`; the shell reads the entry with `useMatch('/:kind/:name')` and passes `className` and the active search term as props. A class the query does not match is shown in full. A name defined in more than one container (`ticket`, `product_api`, `product_configuration`) is one sidebar entry; its page shows every definition (`dataService.getClassesByName`), each flagged with its container
+- **Route Pattern**: `/class/:name`; the shell reads the entry with `useMatch('/:kind/:name')` and passes `className` and the active search term as props. A class the query does not match is shown in full
 - **Data Access**: Uses `dataService.getClassByName(className)` for individual class retrieval
 - **Relationships**: `dataService.getClassRelationships(className)` returns `{ outbound, inbound }`, merging class-level relationships with the ones data groups define (deprecated ones left out). Each row: the other class (`ClassLink`), the relationship name, links to the data groups, the comment. `LexiconClassViewer` leaves its own "Relationships:" section out when `expandByDefault`
 - **Always Expanded**: `expandByDefault` keeps a class open, removes the collapse control and moves body headings up one level (`h3` under the `h2` title). `DataGroupViewer` and `CommonPatternsViewer` are only used in the detail pane and are always open. Section headings (`sectionClass`, 18px) sit above row size; comments use `proseClass` (about 80 characters a line)
@@ -162,10 +163,10 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 ### Technical Implementation Notes
 
-**Shell URL Sync**: `AllClassesViewer` holds `searchTerm` and `selectedTag` in React state (a controlled input must update synchronously; router updates are transitions) and mirrors them to the URL:
-1. A state → URL effect navigates to `/?q=&tag=` whenever the state changes (`replace` on `/`, push from an entry page)
+**Shell URL Sync**: `AllClassesViewer` holds `searchTerm` in React state (a controlled input must update synchronously; router updates are transitions) and mirrors it to the URL:
+1. A state → URL effect navigates to `/?q=` whenever the state changes (`replace` on `/`, push from an entry page)
 2. A URL → state effect follows the URL when it changes underneath (Back/Forward, a link to `/?q=...`)
-3. A ref holding the last values both sides agreed on stops the two effects from echoing each other; the state → URL effect must stay declared first
+3. A ref holding the last value both sides agreed on stops the two effects from echoing each other; the state → URL effect must stay declared first
 
 **Component Architecture**: New components follow established patterns:
 - **Shared Logic**: `SingleClassViewer` and the legacy routes use the shared `LexiconClassViewer` component
