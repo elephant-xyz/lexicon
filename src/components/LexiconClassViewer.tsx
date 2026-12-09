@@ -56,7 +56,7 @@ const Field = ({ label, children }: { label: React.ReactNode; children: React.Re
   </div>
 );
 
-const ToggleIcon = ({ open }: { open: boolean }) => (
+export const ToggleIcon = ({ open }: { open: boolean }) => (
   <ChevronDownIcon
     aria-hidden="true"
     className={cn('transition-transform', open && 'rotate-180')}
@@ -100,7 +100,7 @@ const DeprecatedSection = ({
 );
 
 /** A schema or example on IPFS: the gateway link and the CID to copy. */
-const IpfsLinks = ({
+export const IpfsLinks = ({
   cid,
   name,
   kind,
@@ -401,6 +401,8 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   const renderClass = (cls: LexiconClass) => {
     const clsKey = getClassKey(cls);
     const isExpanded = expandByDefault || expandedClasses.has(clsKey);
+    // A name can have a second definition (another container); property anchors belong to the first
+    const isFirstDefinition = classes.find(other => other.type === cls.type) === cls;
     const showAllFields = showAllFieldsClasses.has(clsKey);
     const matches = matchesOf(cls);
 
@@ -756,8 +758,10 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 return (
                   <div
                     key={propName}
-                    // Deep-link target on the class page only: the lists can show a type twice
-                    id={expandByDefault ? `${cls.type}-${propName}` : undefined}
+                    // Deep-link target in the detail pane only: the lists can show a type twice
+                    id={
+                      expandByDefault && isFirstDefinition ? `${cls.type}-${propName}` : undefined
+                    }
                     className={entryRow}
                   >
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -779,7 +783,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                             propName
                           )}
                         </span>
-                        {!cls.is_deprecated && (
+                        {!cls.is_deprecated && isFirstDefinition && (
                           <Link
                             className="-my-2 -mr-2 inline-flex size-9 items-center justify-center rounded-sm text-sm text-muted-foreground hover:text-foreground"
                             to={{ pathname: `/class/${cls.type}`, hash: `${cls.type}-${propName}` }}

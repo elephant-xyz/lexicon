@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { DataGroupViewer } from '../../src/components/DataGroupViewer';
 import { DataGroup } from '../../src/types/lexicon';
+import { schemaService } from '../../src/services/schemaService';
 
 vi.mock('../../src/services/schemaService', () => ({
   schemaService: {
@@ -46,7 +47,7 @@ describe('DataGroupViewer', () => {
   it('filters relationships inline when searching and does not render raw Search Matches list', () => {
     const { container } = render(
       <MemoryRouter>
-        <DataGroupViewer dataGroups={[sampleGroup]} searchTerm="tax" />
+        <DataGroupViewer group={sampleGroup} searchTerm="tax" />
       </MemoryRouter>
     );
 
@@ -64,16 +65,26 @@ describe('DataGroupViewer', () => {
     expect(screen.getByText('property_has_address')).toBeInTheDocument();
   });
 
-  it('shows every group open, with no toggle', () => {
-    const { container } = render(
+  it('links the group and each relationship to its schema on IPFS', async () => {
+    vi.mocked(schemaService.getManifest).mockResolvedValueOnce({
+      County: { ipfsCid: 'bafygroup', type: 'dataGroup' },
+      property_to_address: { ipfsCid: 'bafyrel', type: 'relationship' },
+    });
+    render(
       <MemoryRouter>
-        <DataGroupViewer dataGroups={[sampleGroup, { ...sampleGroup, label: 'Seed' }]} />
+        <DataGroupViewer group={sampleGroup} />
       </MemoryRouter>
     );
 
-    expect(container.querySelectorAll('[data-slot="item-body"]')).toHaveLength(2);
-    expect(container.querySelectorAll('[data-slot="relationships-list"]')).toHaveLength(2);
-    expect(container.querySelector('[data-slot="item-toggle"]')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^(Expand|Collapse) (County|Seed)$/ })).toBeNull();
+    const schema = await screen.findByRole('link', {
+      name: 'Schema for property_to_address: download from IPFS',
+    });
+    expect(schema).toHaveAttribute('href', 'https://ipfs.filebase.io/ipfs/bafyrel');
+    // The row's own class is added to the link's classes, not put in their place
+    expect(schema).toHaveClass('ml-auto', 'underline');
+    expect(screen.getByRole('link', { name: 'Download from IPFS: County schema' })).toHaveAttribute(
+      'href',
+      'https://ipfs.filebase.io/ipfs/bafygroup'
+    );
   });
 });

@@ -148,13 +148,13 @@ Route order matters in React Router v7 - most specific routes are listed first i
 **Floating Button**: Sticky scroll-to-top button for long content pages:
 - **Trigger**: Appears when scrolled down more than 300px (past header section)
 - **Position**: Fixed bottom-right corner with responsive positioning
-- **Behavior**: Smooth scrolling back to top on click using `window.scrollTo({ top: 0, behavior: 'smooth' })`
+- **Behavior**: Smooth scrolling back to top on click using `window.scrollTo` with `scrollBehavior()` (instant under reduced motion)
 - **Visibility**: Automatically hides when at top of page
 
 **Implementation Details**:
 - **Scroll Detection**: `useEffect` with scroll event listener and cleanup
 - **State Management**: `visible` React state controls button visibility
-- **Styling**: `ScrollToTopButton` (`src/components/ScrollToTopButton.tsx`), an outline icon `Button`, shared by the landing and class pages
+- **Styling**: `ScrollToTopButton` (`src/components/ScrollToTopButton.tsx`), an outline icon `Button`, rendered once, in the shell
 - **Responsive**: Adapts size and position for mobile devices
 - **Accessibility**: Proper ARIA labels and keyboard navigation support
 

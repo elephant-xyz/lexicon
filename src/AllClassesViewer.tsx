@@ -19,7 +19,7 @@ import SiteHeader from './components/SiteHeader';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import SearchField from './components/SearchField';
 import { Button } from '@/components/ui/button';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { NativeSelect } from '@/components/ui/native-select';
 import { cn, groupPath, titleClass } from '@/lib/utils';
 
 const DEFAULT_TAG = 'blockchain';
@@ -34,6 +34,9 @@ const tagLabel = (tag: string) =>
   tag === 'all' ? 'All Classes' : tag.charAt(0).toUpperCase() + tag.slice(1);
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// A name defined in more than one container is one entry; its page shows every definition
+const uniqueTypes = (classes: { type: string }[]) => [...new Set(classes.map(cls => cls.type))];
 
 /**
  * The app shell: the search in the header, every class, data group and pattern in the
@@ -140,18 +143,20 @@ const AllClassesViewer = () => {
     [isSearchActive, trimmedSearch]
   );
 
+  const classNames = useMemo(() => uniqueTypes(filteredClasses), [filteredClasses]);
+
   // Matches the selected category hides: the same search run over everything,
   // minus what is already shown. Patterns are not category-scoped.
   const hiddenMatchCount = useMemo(() => {
     if (!isSearchActive || selectedTag === 'all') return 0;
     const everywhere =
-      dataService.filterClassesForSearch(dataService.getAllClasses(), trimmedSearch).length +
+      uniqueTypes(dataService.filterClassesForSearch(dataService.getAllClasses(), trimmedSearch))
+        .length +
       dataService.filterDataGroupsForSearch(dataService.getDataGroupsForTag('all'), trimmedSearch)
         .length;
-    return Math.max(0, everywhere - filteredClasses.length - filteredDataGroups.length);
-  }, [filteredClasses, filteredDataGroups, isSearchActive, selectedTag, trimmedSearch]);
-  const shownCount =
-    filteredClasses.length + filteredDataGroups.length + filteredCommonPatterns.length;
+    return Math.max(0, everywhere - classNames.length - filteredDataGroups.length);
+  }, [classNames, filteredDataGroups, isSearchActive, selectedTag, trimmedSearch]);
+  const shownCount = classNames.length + filteredDataGroups.length + filteredCommonPatterns.length;
 
   // The sidebar's groups. While searching, the group holding the best-scoring match leads
   // (classes win ties: the sort is stable), so the top hit is the first link.
@@ -160,11 +165,7 @@ const AllClassesViewer = () => {
       kind: 'class',
       label: 'Classes',
       items: filteredClasses,
-      // A name defined in more than one container is one entry; its page shows every definition
-      entries: [...new Set(filteredClasses.map(cls => cls.type))].map(type => ({
-        name: type,
-        to: `/class/${type}`,
-      })),
+      entries: classNames.map(type => ({ name: type, to: `/class/${type}` })),
     },
     {
       kind: 'group',
@@ -197,13 +198,13 @@ const AllClassesViewer = () => {
     const named = (group: { label: string }) => group.label.trim() === name;
     const match = filteredDataGroups.find(named);
     const group = match ?? dataService.getAllDataGroups().find(named);
-    return group && { groups: [group], searchTerm: match ? activeSearchTerm : '' };
+    return group && { group, searchTerm: match ? activeSearchTerm : '' };
   }, [kind, name, filteredDataGroups, activeSearchTerm]);
   const shownPattern = useMemo(() => {
     if (kind !== 'pattern') return undefined;
     const match = filteredCommonPatterns.find(pattern => pattern.type === name);
     const pattern = match ?? dataService.getAllCommonPatterns().find(p => p.type === name);
-    return pattern && { patterns: [pattern], searchTerm: match ? activeSearchTerm : '' };
+    return pattern && { pattern, searchTerm: match ? activeSearchTerm : '' };
   }, [kind, name, filteredCommonPatterns, activeSearchTerm]);
 
   // Keep the current entry's link in view when a link in the detail pane changes it.
@@ -217,7 +218,7 @@ const AllClassesViewer = () => {
   // Screen readers hear the result count once typing settles, not on every keystroke
   const resultCount = [
     filteredDataGroups.length > 0 && count(filteredDataGroups.length, 'data group'),
-    count(filteredClasses.length, 'class', 'classes'),
+    count(classNames.length, 'class', 'classes'),
     filteredCommonPatterns.length > 0 && count(filteredCommonPatterns.length, 'pattern'),
   ]
     .filter(Boolean)
@@ -275,11 +276,11 @@ const AllClassesViewer = () => {
             onChange={e => setSelectedTag(e.target.value)}
             className="w-full"
           >
-            <NativeSelectOption value="all">All Classes</NativeSelectOption>
+            <option value="all">All Classes</option>
             {tags.map(tag => (
-              <NativeSelectOption key={tag.name} value={tag.name}>
+              <option key={tag.name} value={tag.name}>
                 {tagLabel(tag.name)}
-              </NativeSelectOption>
+              </option>
             ))}
           </NativeSelect>
 
@@ -355,10 +356,10 @@ const AllClassesViewer = () => {
             {kind === 'class' && name ? (
               <SingleClassViewer className={name} searchTerm={activeSearchTerm} />
             ) : shownGroup ? (
-              <DataGroupViewer dataGroups={shownGroup.groups} searchTerm={shownGroup.searchTerm} />
+              <DataGroupViewer group={shownGroup.group} searchTerm={shownGroup.searchTerm} />
             ) : shownPattern ? (
               <CommonPatternsViewer
-                patterns={shownPattern.patterns}
+                pattern={shownPattern.pattern}
                 searchTerm={shownPattern.searchTerm}
               />
             ) : selected ? (

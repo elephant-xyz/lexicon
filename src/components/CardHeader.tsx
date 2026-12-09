@@ -15,11 +15,12 @@ interface CardHeaderProps {
   meta: string;
   /** One-line summary, shown only while collapsed (the body shows it in full). */
   description?: string;
-  isExpanded: boolean;
+  /** Whether a collapsible row is open. */
+  isExpanded?: boolean;
   /** Omit for an entry that is always open (the detail pane): no toggle, and the name is the pane's title. */
   onToggle?: () => void;
   /** id of the element the toggle shows and hides. */
-  bodyId: string;
+  bodyId?: string;
   /** Badges and match indicators. */
   children?: React.ReactNode;
 }

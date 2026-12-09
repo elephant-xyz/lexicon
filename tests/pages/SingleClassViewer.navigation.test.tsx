@@ -83,6 +83,10 @@ describe('Class page navigation', () => {
     // Told apart by the container each one is defined in
     expect(main().getByText('ticket', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
     expect(main().getByText('tickets', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
+    // Property anchors belong to the first definition, so no id is on the page twice
+    const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
+    expect(ids).toContain('ticket-actual_behavior');
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('lists the relationships out of and into the class, each row linking the other class', () => {
@@ -307,7 +311,7 @@ describe('Data group relationships', () => {
   it('links class names to their pages, and leaves unknown names as text', () => {
     render(
       <MemoryRouter initialEntries={['/group/County?q=county']}>
-        <DataGroupViewer dataGroups={[group]} expandByDefault />
+        <DataGroupViewer group={group} />
       </MemoryRouter>
     );
 

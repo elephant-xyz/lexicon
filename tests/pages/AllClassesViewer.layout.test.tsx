@@ -26,12 +26,10 @@ vi.mock('../../src/SingleClassViewer', () => ({
   default: ({ className }: any) => <div data-testid="shown">class {className}</div>,
 }));
 vi.mock('../../src/components/DataGroupViewer', () => ({
-  DataGroupViewer: ({ dataGroups }: any) => (
-    <div data-testid="shown">group {dataGroups[0].label}</div>
-  ),
+  DataGroupViewer: ({ group }: any) => <div data-testid="shown">group {group.label}</div>,
 }));
 vi.mock('../../src/components/CommonPatternsViewer', () => ({
-  default: ({ patterns }: any) => <div data-testid="shown">pattern {patterns[0].type}</div>,
+  default: ({ pattern }: any) => <div data-testid="shown">pattern {pattern.type}</div>,
 }));
 
 const scored = (score: number) => ({

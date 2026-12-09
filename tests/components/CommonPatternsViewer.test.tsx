@@ -13,11 +13,6 @@ const currency: CommonPattern = {
   },
 };
 
-const date: CommonPattern = {
-  type: 'date',
-  properties: { type: 'string', format: 'date', description: 'An ISO 8601 date' },
-};
-
 describe('CommonPatternsViewer', () => {
   beforeEach(() => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -26,18 +21,18 @@ describe('CommonPatternsViewer', () => {
     });
   });
 
-  it('shows every pattern open, with no toggle', () => {
-    const { container } = render(<CommonPatternsViewer patterns={[currency, date]} />);
+  it('shows the pattern open, with no toggle', () => {
+    const { container } = render(<CommonPatternsViewer pattern={currency} />);
 
     expect(screen.getByRole('heading', { level: 2, name: 'currency' })).toBeInTheDocument();
-    expect(container.querySelectorAll('[data-slot="item-body"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-slot="item-body"]')).toHaveLength(1);
     expect(container.querySelector('[data-slot="item-toggle"]')).toBeNull();
     expect(screen.getByText('An amount with two decimal places')).toBeInTheDocument();
     expect(screen.getByText('Pattern:')).toBeInTheDocument();
   });
 
   it('copies the regex when its chip is clicked', async () => {
-    render(<CommonPatternsViewer patterns={[currency]} />);
+    render(<CommonPatternsViewer pattern={currency} />);
 
     const chip = screen.getByRole('button', { name: currency.properties.pattern });
     fireEvent.click(chip);

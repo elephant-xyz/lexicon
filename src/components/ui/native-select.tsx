@@ -18,8 +18,4 @@ function NativeSelect({ className, ...props }: React.ComponentProps<'select'>) {
   );
 }
 
-function NativeSelectOption(props: React.ComponentProps<'option'>) {
-  return <option data-slot="native-select-option" {...props} />;
-}
-
-export { NativeSelect, NativeSelectOption };
+export { NativeSelect };

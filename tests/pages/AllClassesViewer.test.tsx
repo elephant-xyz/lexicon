@@ -41,18 +41,18 @@ vi.mock('../../src/SingleClassViewer', () => ({
 }));
 
 vi.mock('../../src/components/DataGroupViewer', () => ({
-  DataGroupViewer: ({ dataGroups, searchTerm }: any) => (
+  DataGroupViewer: ({ group, searchTerm }: any) => (
     <div data-testid="data-group-viewer">
-      <div>DataGroups: {dataGroups.map((group: any) => group.label).join(', ')}</div>
+      <div>DataGroups: {group.label}</div>
       <div>Search: {searchTerm || 'none'}</div>
     </div>
   ),
 }));
 
 vi.mock('../../src/components/CommonPatternsViewer', () => ({
-  default: ({ patterns, searchTerm }: any) => (
+  default: ({ pattern, searchTerm }: any) => (
     <div data-testid="common-patterns-viewer">
-      <div>Patterns: {patterns.map((pattern: any) => pattern.type).join(', ')}</div>
+      <div>Patterns: {pattern.type}</div>
       <div>Search: {searchTerm || 'none'}</div>
     </div>
   ),

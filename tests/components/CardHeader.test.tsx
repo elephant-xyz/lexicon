@@ -91,8 +91,8 @@ describe('card header', () => {
     renderAt(
       '/',
       <>
-        <DataGroupViewer dataGroups={[group('County')]} />
-        <CommonPatternsViewer patterns={[pattern('currency')]} />
+        <DataGroupViewer group={group('County')} />
+        <CommonPatternsViewer pattern={pattern('currency')} />
       </>
     );
 

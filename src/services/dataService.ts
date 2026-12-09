@@ -121,7 +121,6 @@ class DataService {
     };
 
     for (const cls of this.getAllClasses()) {
-      if (cls.is_deprecated) continue;
       for (const [name, rel] of Object.entries(cls.relationships || {})) {
         if (cls.deprecated_relationships?.[name]) continue;
         for (const target of rel.targets || []) {
