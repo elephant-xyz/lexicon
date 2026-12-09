@@ -42,6 +42,7 @@ export default [
         clearInterval: 'readonly',
         JSX: 'readonly',
         HTMLElement: 'readonly',
+        KeyboardEvent: 'readonly',
         fetch: 'readonly',
         AggregateError: 'readonly',
       },

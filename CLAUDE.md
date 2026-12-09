@@ -108,7 +108,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - `src/components/ui/`: shadcn primitives (`Button`, `Badge`, `Input`, `NativeSelect`), restyled to the theme. `Badge variant="flag"` is a plain word ("Array", "Required"), not a box
 - `src/components/ItemList.tsx` (`Item`, `ItemBody`), `CardHeader.tsx`: an entry's frame. Without `onToggle` (the detail pane) `CardHeader` is the pane's `h2` title; with it (the legacy list routes) it is a collapsible row with an `h3`. `meta` is for screen readers only: no counts on screen
 - `src/components/SiteHeader.tsx`: the one sticky espresso bar (`z-20`): the h1 "Elephant Lexicon", the search (its `children`), a link to elephant.xyz. There is no footer
-- `src/components/CopyButton.tsx`, `SearchField.tsx`: copy chip and search input
+- `src/components/CopyButton.tsx`, `SearchField.tsx`: copy chip and search input. `/` (outside a field) and Cmd/Ctrl+K focus the search
 - `DESIGN.md`: the visual system (compiled from elephant.xyz); follow it for any UI change
 - `vite.config.ts`: Vite configuration with React plugin and path aliases
 
