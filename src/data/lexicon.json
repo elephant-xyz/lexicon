@@ -24432,12 +24432,34 @@
       "container_name": "work",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "One source-to-target transformation fact: the source unit at `from` populated property `to` of the entity linked by <class>_has_work, or was left unmapped (`to` is null, linked by work_has_source_http_request).",
+      "description": "Records one stage of source-to-lexicon transformation work for a source_document: \"extracted\" (all raw source unit paths in the document), \"retained\" (useful source unit paths kept after boilerplate stripping), or \"mapped\" (one source unit `from` mapped to target property `to` on the entity linked by <class>_has_work).",
       "properties": {
-        "from": {
+        "stage": {
           "type": "string",
+          "enum": [
+            "extracted",
+            "retained",
+            "mapped"
+          ],
+          "comment": "Pipeline stage of this work record: \"extracted\" (all raw source units in source_document), \"retained\" (post-strip kept source units), or \"mapped\" (one source-to-target property mapping)."
+        },
+        "source_units": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "optional": true,
+          "comment": "Ordered list of source unit paths (XPath for HTML, JSONPath for JSON) in the linked source_document. Required when stage is \"extracted\" or \"retained\"; must be omitted when stage is \"mapped\"."
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1,
-          "comment": "Path of the source unit in the raw capture (XPath for HTML, JSONPath for JSON)."
+          "optional": true,
+          "comment": "Path of the source unit in the raw capture (XPath for HTML, JSONPath for JSON). Required when stage is \"mapped\"; must be omitted or null when stage is \"extracted\" or \"retained\"."
         },
         "to": {
           "type": [
@@ -24445,26 +24467,104 @@
             "null"
           ],
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-          "comment": "Property name on the linked entity's class, or null when the source unit was not mapped."
-        },
-        "from_value": {
-          "type": [
-            "string",
-            "null"
-          ],
           "optional": true,
-          "comment": "Raw text of the source unit. Set on unmapped units; omitted by default on mapped units so identical mappings deduplicate."
+          "comment": "Property name on the linked entity's class. Required when stage is \"mapped\"; must be omitted or null when stage is \"extracted\" or \"retained\"."
         }
       },
       "required": [
-        "from",
-        "to"
+        "stage"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "enum": [
+                  "extracted",
+                  "retained"
+                ]
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_units"
+            ],
+            "properties": {
+              "source_units": {
+                "type": "array"
+              },
+              "from": {
+                "type": "null"
+              },
+              "to": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "mapped"
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "source_units": {
+                "type": "null"
+              }
+            }
+          }
+        }
       ],
       "relationships": {},
       "example": {
+        "stage": "mapped",
         "from": "/html/body/main/table/tr[1]/td[2]",
         "to": "street_name"
-      }
+      },
+      "examples": [
+        {
+          "stage": "extracted",
+          "source_units": [
+            "/html/body/header/nav/a[1]",
+            "/html/body/main/table/tr[1]/td[2]",
+            "/html/body/main/table/tr[2]/td[2]",
+            "/html/body/footer/p[1]"
+          ]
+        },
+        {
+          "stage": "retained",
+          "source_units": [
+            "/html/body/main/table/tr[1]/td[2]",
+            "/html/body/main/table/tr[2]/td[2]"
+          ]
+        },
+        {
+          "stage": "mapped",
+          "from": "/html/body/main/table/tr[1]/td[2]",
+          "to": "street_name"
+        }
+      ]
     },
     {
       "type": "source_document",
