@@ -1,58 +1,46 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import dataService from './services/dataService';
+import { parseQuery } from './services/searchService';
 import LexiconClassViewer from './components/LexiconClassViewer';
 import NavigationHeader from './components/NavigationHeader';
-import { LexiconClass } from './types/lexicon';
 import './styles.css';
 
 const SingleClassViewer = () => {
   const { className } = useParams<{ className: string }>();
   const [showScrollToTop, setShowScrollToTop] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filteredClass, setFilteredClass] = useState<LexiconClass | null>(null);
 
-  // Scroll detection for scroll-to-top button - SIMPLIFIED AND BULLETPROOF
+  // Scroll detection for scroll-to-top button
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-      const shouldShow = scrollY > 300;
-      setShowScrollToTop(shouldShow);
+      setShowScrollToTop(scrollY > 300);
     };
 
-    // Add scroll listener
     window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Check initial scroll position
     handleScroll();
 
-    // Cleanup
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [showScrollToTop]);
+  }, []);
 
   const lexiconClass = className ? dataService.getClassByName(className) : undefined;
+  const trimmedSearch = searchTerm.trim();
+  const isSearchActive = parseQuery(trimmedSearch) !== null;
 
   // Scroll to top when component mounts or className changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [className]);
 
-  // Filter the class based on search term
-  useEffect(() => {
-    if (!lexiconClass) {
-      setFilteredClass(null);
-      return;
-    }
+  const filteredClass = useMemo(() => {
+    if (!lexiconClass) return null;
+    if (!isSearchActive) return lexiconClass;
+    const filtered = dataService.filterClassesForSearch([lexiconClass], trimmedSearch);
+    return filtered.length > 0 ? filtered[0] : null;
+  }, [lexiconClass, isSearchActive, trimmedSearch]);
 
-    if (!searchTerm || searchTerm.length < 2) {
-      setFilteredClass(lexiconClass);
-      return;
-    }
-
-    // Apply search filtering to the single class
-    const filtered = dataService.filterClassesForSearch([lexiconClass], searchTerm);
-    setFilteredClass(filtered.length > 0 ? filtered[0] : null);
-  }, [lexiconClass, searchTerm]);
+  const viewerClasses = useMemo(() => (filteredClass ? [filteredClass] : []), [filteredClass]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -311,13 +299,16 @@ const SingleClassViewer = () => {
                 placeholder="Search within this class..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
+                onKeyDown={e => e.key === 'Escape' && setSearchTerm('')}
                 className="search-input"
               />
               {searchTerm && (
                 <button
+                  type="button"
                   onClick={() => setSearchTerm('')}
                   className="clear-search-button"
                   title="Clear search"
+                  aria-label="Clear search"
                 >
                   ×
                 </button>
@@ -331,24 +322,26 @@ const SingleClassViewer = () => {
 
       <div className="results-info">
         <span className="results-count">1 class</span>
-        <span>Individual View{searchTerm && ` • Searching for &ldquo;${searchTerm}&rdquo;`}</span>
+        <span>Individual View{isSearchActive && ` • Searching for “${trimmedSearch}”`}</span>
       </div>
 
       {filteredClass ? (
         <LexiconClassViewer
-          classes={[filteredClass]}
-          searchTerm={searchTerm}
+          classes={viewerClasses}
+          searchTerm={isSearchActive ? trimmedSearch : ''}
           expandByDefault={true}
         />
-      ) : searchTerm && searchTerm.length >= 2 ? (
+      ) : (
         <div className="no-results">
-          <p>No matches found for &ldquo;{searchTerm}&rdquo; in this class.</p>
-          <button onClick={() => setSearchTerm('')} className="clear-search-button-inline">
+          <p>No matches found for &ldquo;{trimmedSearch}&rdquo; in this class.</p>
+          <button
+            type="button"
+            onClick={() => setSearchTerm('')}
+            className="clear-search-button-inline"
+          >
             Clear search
           </button>
         </div>
-      ) : (
-        <LexiconClassViewer classes={[lexiconClass]} expandByDefault={true} />
       )}
 
       {/* Scroll to Top Button with Upward Animation - MATCHING EXTERNAL LINK ARROWS */}

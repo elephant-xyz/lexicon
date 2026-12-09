@@ -240,7 +240,7 @@ describe('LexiconClassViewer', () => {
           {
             type: 'class' as const,
             field: 'type' as const,
-            value: '<mark>Test</mark>Class',
+            value: 'TestClass',
             score: 1.0,
           },
         ],
@@ -283,17 +283,226 @@ describe('LexiconClassViewer', () => {
             score: 1.0,
           },
         ],
-        _hasPropertyMatches: true,
-        _hasRelationshipMatches: false,
       };
 
-      renderWithRouter(
+      const { container } = renderWithRouter(
         <LexiconClassViewer classes={[searchClass]} searchTerm="test" expandByDefault={true} />
       );
 
-      expect(screen.getByText('testProperty')).toBeInTheDocument();
-      expect(screen.queryByText('enumProperty')).not.toBeInTheDocument();
-      expect(screen.queryByText('numberProperty')).not.toBeInTheDocument();
+      const propNames = Array.from(container.querySelectorAll('.property-name')).map(
+        el => el.textContent
+      );
+      expect(propNames).toContain('testProperty');
+      expect(propNames).not.toContain('enumProperty');
+      expect(propNames).not.toContain('numberProperty');
+    });
+
+    it('should filter enum lists to matching values during search and toggle Show all / Show fewer', () => {
+      const bigEnumClass = {
+        ...mockLexiconClass,
+        type: 'address',
+        properties: {
+          county_name: {
+            type: 'string',
+            comment: 'County name',
+            enum: ['Alachua', 'Broward', 'Miami-Dade', 'Orange', 'Pinellas'],
+          },
+        },
+        _searchMatches: [
+          {
+            type: 'property' as const,
+            field: 'enum' as const,
+            value: 'county_name',
+            matchedEnumValue: 'Miami-Dade',
+            score: 0.4,
+          },
+        ],
+      };
+
+      renderWithRouter(<LexiconClassViewer classes={[bigEnumClass]} searchTerm="miami" />);
+
+      expect(screen.getByText(/Possible Values \(1 matching of 5\):/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Alachua' })).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show all 5 values' }));
+      expect(screen.getByRole('button', { name: 'Alachua' })).toBeInTheDocument();
+
+      // Even with <= 12 total values, Show fewer should collapse back to matches
+      fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
+      expect(screen.queryByRole('button', { name: 'Alachua' })).not.toBeInTheDocument();
+    });
+
+    it('should not leak unmatched properties that have deprecated enum arrays', () => {
+      const classWithDeprecatedEnums = {
+        ...mockLexiconClass,
+        type: 'layout',
+        deprecated_properties: {
+          space_type: ['OldRoom'],
+        },
+        properties: {
+          roof_note: { type: 'string', comment: 'Roof info' },
+          space_type: {
+            type: 'string',
+            comment: 'Space type',
+            enum: ['Bedroom', 'Kitchen', 'OldRoom'],
+          },
+        },
+        _searchMatches: [
+          {
+            type: 'property' as const,
+            field: 'name' as const,
+            value: 'roof_note',
+            score: 0.72,
+          },
+        ],
+      };
+
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[classWithDeprecatedEnums]} searchTerm="roof" />
+      );
+
+      const propNames = Array.from(container.querySelectorAll('.property-name')).map(
+        el => el.textContent
+      );
+      expect(propNames).toEqual(['roof_note']);
+    });
+
+    it('should filter and highlight matched relationships during search', () => {
+      const relSearchClass = {
+        ...mockLexiconClass,
+        _searchMatches: [
+          {
+            type: 'relationship' as const,
+            field: 'name' as const,
+            value: 'testRelationship',
+            score: 0.6,
+          },
+        ],
+      };
+
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[relSearchClass]} searchTerm="test" />
+      );
+
+      const relNames = Array.from(container.querySelectorAll('.relationship-name')).map(
+        el => el.textContent
+      );
+      expect(relNames).toEqual(['testRelationship']);
+      expect(container.querySelector('.relationship-name mark')?.textContent).toBe('test');
+    });
+
+    it('should auto-expand deprecated properties when a search matches a deprecated property', () => {
+      const classWithDeprecatedProp = {
+        ...mockLexiconClass,
+        deprecated_properties: {
+          legacy_field: true as const,
+        },
+        properties: {
+          ...mockLexiconClass.properties,
+          legacy_field: { type: 'string', comment: 'Old field' },
+        },
+        _searchMatches: [
+          {
+            type: 'property' as const,
+            field: 'name' as const,
+            value: 'legacy_field',
+            score: 0.5,
+          },
+        ],
+      };
+
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[classWithDeprecatedProp]} searchTerm="legacy" />
+      );
+
+      const propNames = Array.from(container.querySelectorAll('.property-name')).map(
+        el => el.textContent
+      );
+      expect(propNames).toContain('legacy_field');
+    });
+
+    it('should allow toggling "Show full class" while searching', () => {
+      const searchClass = {
+        ...mockLexiconClass,
+        _searchMatches: [
+          {
+            type: 'property' as const,
+            field: 'name' as const,
+            value: 'testProperty',
+            score: 0.72,
+          },
+        ],
+      };
+
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[searchClass]} searchTerm="test" />
+      );
+
+      expect(container.querySelectorAll('.property-name')).toHaveLength(1);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show full class' }));
+      expect(container.querySelectorAll('.property-name')).toHaveLength(3);
+    });
+
+    it('should filter nested object properties to matched entries during search', () => {
+      const nestedClass = {
+        ...mockLexiconClass,
+        type: 'property_seed',
+        properties: {
+          entry_http_request: {
+            type: 'object',
+            comment: 'HTTP request',
+            properties: {
+              headers: {
+                type: 'object',
+                comment: 'HTTP headers',
+              },
+              url: { type: 'string', comment: 'Target URL' },
+            },
+          },
+        },
+        _searchMatches: [
+          {
+            type: 'property' as const,
+            field: 'nested' as const,
+            value: 'entry_http_request',
+            nestedPath: 'headers',
+            score: 0.64,
+          },
+        ],
+      };
+
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[nestedClass]} searchTerm="headers" />
+      );
+
+      expect(container.querySelector('.nested-properties-section mark')?.textContent).toBe(
+        'headers'
+      );
+      expect(screen.queryByText('url')).not.toBeInTheDocument();
+    });
+
+    it('should expand duplicate class types in different containers independently', () => {
+      const firstTicket = {
+        ...mockLexiconClass,
+        type: 'ticket',
+        container_name: 'container_a',
+        properties: { alphaProp: { type: 'string', comment: 'Alpha' } },
+      };
+      const secondTicket = {
+        ...mockLexiconClass,
+        type: 'ticket',
+        container_name: 'container_b',
+        properties: { betaProp: { type: 'string', comment: 'Beta' } },
+      };
+
+      renderWithRouter(<LexiconClassViewer classes={[firstTicket, secondTicket]} />);
+
+      const expandButtons = screen.getAllByRole('button', { name: /expand/i });
+      fireEvent.click(expandButtons[0]);
+
+      expect(screen.getByText('alphaProp')).toBeInTheDocument();
+      expect(screen.queryByText('betaProp')).not.toBeInTheDocument();
     });
   });
 

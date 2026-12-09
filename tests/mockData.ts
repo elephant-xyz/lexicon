@@ -85,11 +85,8 @@ export const mockSearchResultClass: LexiconClass = {
       field: 'name',
       value: 'matchedRelationship',
       score: 1.0,
-      highlightedRelationshipName: '<mark>matched</mark>Relationship',
     },
   ],
-  _hasPropertyMatches: true,
-  _hasRelationshipMatches: true,
 };
 
 export const mockLexiconClasses: LexiconClass[] = [

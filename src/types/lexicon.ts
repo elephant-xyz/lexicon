@@ -33,14 +33,10 @@ export interface SearchMatch {
   field: string;
   value: string;
   score: number;
-  highlightedDescription?: string;
-  highlightedEnum?: string;
-  highlightedType?: string;
-  highlightedPattern?: string;
-  highlightedFormat?: string;
-  highlightedRelationshipName?: string;
-  highlightedRelationshipTarget?: string;
-  highlightedRelationshipDescription?: string;
+  isFuzzy?: boolean;
+  nestedPath?: string;
+  matchedEnumValue?: string;
+  matchedTarget?: string;
 }
 
 export interface LexiconClass {
@@ -62,8 +58,6 @@ export interface LexiconClass {
   examples?: Array<Record<string, unknown>>;
   allOf?: Array<Record<string, unknown>>;
   _searchMatches?: SearchMatch[];
-  _hasPropertyMatches?: boolean;
-  _hasRelationshipMatches?: boolean;
 }
 
 export interface LexiconTag {

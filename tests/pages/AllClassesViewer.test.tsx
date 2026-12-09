@@ -218,14 +218,14 @@ describe('AllClassesViewer - Simplified', () => {
       renderWithRouter(<AllClassesViewer />);
 
       expect(
-        screen.getByPlaceholderText('Type at least 3 characters to search...')
+        screen.getByPlaceholderText('Search classes, properties, enums, or relationships...')
       ).toBeInTheDocument();
     });
 
     it('should filter results when searching', async () => {
       renderWithRouter(<AllClassesViewer />);
 
-      const searchInput = screen.getByPlaceholderText('Type at least 3 characters to search...');
+      const searchInput = screen.getByLabelText('Search');
       fireEvent.change(searchInput, { target: { value: 'blockchain' } });
 
       await waitFor(() => {
@@ -238,6 +238,37 @@ describe('AllClassesViewer - Simplified', () => {
           'blockchain'
         );
       });
+    });
+
+    it('should filter on 2-character queries and keep results visible at 1 character', async () => {
+      renderWithRouter(<AllClassesViewer />);
+
+      const searchInput = screen.getByLabelText('Search');
+      fireEvent.change(searchInput, { target: { value: 'i' } });
+
+      // 1 char should NOT wipe the results to empty
+      expect(screen.getByTestId('lexicon-class-viewer')).toHaveTextContent('Classes: 2');
+      expect(screen.getByText(/Type 1 more character to filter/i)).toBeInTheDocument();
+
+      fireEvent.change(searchInput, { target: { value: 'id' } });
+      await waitFor(() => {
+        expect(mockDataService.filterClassesForSearch).toHaveBeenCalledWith(mockClasses, 'id');
+      });
+    });
+
+    it('should clear search via clear button and Escape key', async () => {
+      renderWithRouter(<AllClassesViewer />);
+
+      const searchInput = screen.getByLabelText('Search');
+      fireEvent.change(searchInput, { target: { value: 'test' } });
+
+      const clearButton = screen.getByTitle('Clear search');
+      fireEvent.click(clearButton);
+      expect(searchInput).toHaveValue('');
+
+      fireEvent.change(searchInput, { target: { value: 'test' } });
+      fireEvent.keyDown(searchInput, { key: 'Escape' });
+      expect(searchInput).toHaveValue('');
     });
 
     it('should show search results count', async () => {
@@ -266,7 +297,7 @@ describe('AllClassesViewer - Simplified', () => {
     it('should pass search term to viewers', async () => {
       renderWithRouter(<AllClassesViewer />);
 
-      const searchInput = screen.getByPlaceholderText('Type at least 3 characters to search...');
+      const searchInput = screen.getByLabelText('Search');
       fireEvent.change(searchInput, { target: { value: 'test' } });
 
       await waitFor(() => {
