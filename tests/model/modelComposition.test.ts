@@ -201,7 +201,7 @@ describe('Model composition of the Elephant lexicon', () => {
     }
   });
 
-  it('keeps every installed definition and adds source_http_request and work plus their relationships', () => {
+  it('keeps every installed definition and adds source_http_request, work, and source_document plus their relationships', () => {
     expect(built.compatibility.baseline).toMatchObject({
       digest: ACTIVE_EXTENSION_DIGEST,
       vertices: 213,
@@ -210,11 +210,15 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.candidate).toEqual({
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
-      vertices: 215,
-      relationships: 570,
+      vertices: 216,
+      relationships: 572,
     });
-    expect(built.compatibility.delta.addedVertices).toEqual(['source_http_request', 'work']);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(278);
+    expect(built.compatibility.delta.addedVertices).toEqual([
+      'source_document',
+      'source_http_request',
+      'work',
+    ]);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(280);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -226,10 +230,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:5846c5934142be600ed7aef474766744671d6e54c31fc95875a027fdb5d005dc',
-      sourceByteLength: 1144554,
-      candidateDigest: 'sha256:e064a310602fd6578d2d90224f1738b9384e80187f84373a93089de0582ea9d6',
-      plannedReleaseId: 'rel-e064a310602fd657',
+      sourceDigest: 'sha256:a0dd26e238d74c3bb66e813b6a9e162cc26be17a434199925335f4e1df5072bc',
+      sourceByteLength: 1151051,
+      candidateDigest: 'sha256:016f1642001b3c3b4b16d120d510779a8da20d0d0697b1affe9715a9d32f5529',
+      plannedReleaseId: 'rel-016f1642001b3c3b',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

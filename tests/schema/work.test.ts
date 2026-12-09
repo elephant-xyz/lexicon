@@ -82,8 +82,16 @@ describe('work class and data-group wiring', () => {
 
       const entityClasses = new Set<string>();
       for (const rel of group.relationships) {
-        if (rel.from !== 'source_http_request' && rel.from !== 'work') entityClasses.add(rel.from);
-        if (rel.to !== 'source_http_request' && rel.to !== 'work') entityClasses.add(rel.to);
+        if (
+          rel.from !== 'source_http_request' &&
+          rel.from !== 'work' &&
+          rel.from !== 'source_document'
+        ) {
+          entityClasses.add(rel.from);
+        }
+        if (rel.to !== 'source_http_request' && rel.to !== 'work' && rel.to !== 'source_document') {
+          entityClasses.add(rel.to);
+        }
       }
 
       for (const cls of entityClasses) {

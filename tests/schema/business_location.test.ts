@@ -192,6 +192,18 @@ describe('business_location lexicon concept', () => {
         to: 'source_http_request',
         relationship_type: 'work_has_source_http_request',
       },
+      {
+        type: 'relationship',
+        from: 'source_http_request',
+        to: 'source_document',
+        relationship_type: 'source_http_request_has_source_document',
+      },
+      {
+        type: 'relationship',
+        from: 'work',
+        to: 'source_document',
+        relationship_type: 'work_has_source_document',
+      },
     ]);
     expect(dataGroup!.required).toEqual(['business_location_has_geometry']);
     expect(dataGroup!.required).not.toContain('business_location_has_address');
@@ -211,6 +223,8 @@ describe('business_location lexicon concept', () => {
       'company_has_work',
       'parcel_has_work',
       'work_has_source_http_request',
+      'source_http_request_has_source_document',
+      'work_has_source_document',
     ]);
   });
 
