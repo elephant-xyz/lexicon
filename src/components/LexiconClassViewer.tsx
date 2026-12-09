@@ -722,20 +722,17 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                       <span className="inline-flex items-baseline md:basis-full">
                         <span
                           data-slot="property-name"
+                          // wrap-anywhere, not break-words: only it lets a flex item narrower than its longest word
                           className={cn(
-                            'text-[15px] font-bold break-words',
+                            'text-[15px] font-bold wrap-anywhere',
                             isDeprecated && 'text-muted-foreground'
                           )}
                         >
-                          {propNameMatch ? (
-                            <HighlightedText
-                              text={propName}
-                              query={searchTerm}
-                              isFuzzy={Boolean(propNameMatch.isFuzzy)}
-                            />
-                          ) : (
-                            propName
-                          )}
+                          <HighlightedText
+                            text={propName}
+                            query={propNameMatch && searchTerm}
+                            isFuzzy={Boolean(propNameMatch?.isFuzzy)}
+                          />
                         </span>
                         {!cls.is_deprecated && (
                           <Link

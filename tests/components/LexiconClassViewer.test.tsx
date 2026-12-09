@@ -545,6 +545,21 @@ describe('LexiconClassViewer', () => {
   });
 
   describe('Edge Cases', () => {
+    it('lets a long property name wrap after an underscore without changing its text', () => {
+      const longClass = {
+        ...mockLexiconClass,
+        properties: { license_authority_level_type: { type: 'string', comment: 'c' } },
+      };
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[longClass]} expandByDefault />
+      );
+
+      const name = container.querySelector('[data-slot="property-name"]')!;
+      expect(name.textContent).toBe('license_authority_level_type');
+      expect(name.querySelectorAll('wbr')).toHaveLength(3);
+      expect(name).toHaveClass('wrap-anywhere');
+    });
+
     it('should handle empty classes array', () => {
       renderWithRouter(<LexiconClassViewer classes={[]} />);
 
