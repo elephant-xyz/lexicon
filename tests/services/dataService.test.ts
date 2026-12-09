@@ -299,15 +299,14 @@ describe('DataService', () => {
       expect(foundClass).toBeDefined();
     });
 
-    it('should set search match flags correctly', () => {
+    it('should record both property and relationship matches', () => {
       const result = dataService.filterClassesForSearch([mockSearchResultClass], 'matched');
 
       expect(result).toHaveLength(1);
       const cls = result[0];
-      expect(cls._hasPropertyMatches).toBe(true);
-      expect(cls._hasRelationshipMatches).toBe(true);
       expect(cls._searchMatches).toBeDefined();
-      expect(cls._searchMatches!.length).toBeGreaterThan(0);
+      expect(cls._searchMatches!.some(m => m.type === 'property')).toBe(true);
+      expect(cls._searchMatches!.some(m => m.type === 'relationship')).toBe(true);
     });
 
     it('should sort results by relevance score', () => {
@@ -364,13 +363,13 @@ describe('DataService', () => {
   });
 
   describe('fuzzy matching', () => {
-    it('should handle exact matches with highlighting', () => {
+    it('should handle exact matches with highest score', () => {
       const result = dataService.filterClassesForSearch([mockLexiconClass], 'TestClass');
 
       expect(result).toHaveLength(1);
       const match = result[0]._searchMatches?.find(m => m.type === 'class');
-      expect(match?.value).toContain('<mark>');
-      expect(match?.value).toContain('</mark>');
+      expect(match?.value).toBe('TestClass');
+      expect(match?.score).toBe(1.0);
     });
 
     it('should handle partial matches', () => {

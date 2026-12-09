@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import dataService from './services/dataService';
+import { MIN_SEARCH_LENGTH, parseQuery } from './services/searchService';
 import LexiconClassViewer from './components/LexiconClassViewer';
 import { DataGroupViewer } from './components/DataGroupViewer';
 import NavigationHeader from './components/NavigationHeader';
@@ -10,12 +11,10 @@ import './styles.css';
 
 const AllClassesViewer = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [classes, setClasses] = useState<LexiconClass[]>([]);
-  const [filteredClasses, setFilteredClasses] = useState<LexiconClass[]>([]);
   const [dataGroups, setDataGroups] = useState<DataGroup[]>([]);
-  const [filteredDataGroups, setFilteredDataGroups] = useState<DataGroup[]>([]);
   const [commonPatterns, setCommonPatterns] = useState<CommonPattern[]>([]);
-  const [filteredCommonPatterns, setFilteredCommonPatterns] = useState<CommonPattern[]>([]);
   const [selectedTag, setSelectedTag] = useState('blockchain');
   const [tags, setTags] = useState<LexiconTag[]>([]);
   const [showScrollToTop, setShowScrollToTop] = useState(false);
@@ -32,26 +31,20 @@ const AllClassesViewer = () => {
     // Load common patterns
     const patterns = dataService.getAllCommonPatterns();
     setCommonPatterns(patterns);
-    setFilteredCommonPatterns(patterns);
   }, []);
 
-  // Scroll detection for scroll-to-top button - SIMPLIFIED AND BULLETPROOF
+  // Scroll detection for scroll-to-top button
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-      const shouldShow = scrollY > 300;
-      setShowScrollToTop(shouldShow);
+      setShowScrollToTop(scrollY > 300);
     };
 
-    // Add scroll listener
     window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Check initial scroll position
     handleScroll();
 
-    // Cleanup
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [showScrollToTop]);
+  }, []);
 
   useEffect(() => {
     const tagClasses =
@@ -59,38 +52,40 @@ const AllClassesViewer = () => {
         ? dataService.getAllClasses()
         : dataService.getClassesForTag(selectedTag);
     setClasses(tagClasses);
-    setFilteredClasses(tagClasses);
 
-    const tagDataGroups = selectedTag === 'all' ? [] : dataService.getDataGroupsForTag(selectedTag);
+    const tagDataGroups = dataService.getDataGroupsForTag(selectedTag);
     setDataGroups(tagDataGroups);
-    setFilteredDataGroups(tagDataGroups);
   }, [selectedTag]);
 
-  useEffect(() => {
-    if (searchTerm.length === 0) {
-      setFilteredClasses(classes);
-      setFilteredDataGroups(dataGroups);
-      setFilteredCommonPatterns(commonPatterns);
-    } else if (searchTerm.length >= 3) {
-      const filteredClassResults = dataService.filterClassesForSearch(classes, searchTerm);
-      setFilteredClasses(filteredClassResults);
-      const filteredDataGroupResults = dataService.filterDataGroupsForSearch(
-        dataGroups,
-        searchTerm
-      );
-      setFilteredDataGroups(filteredDataGroupResults);
-      const filteredPatternResults = dataService.getCommonPatternsForSearch(searchTerm);
-      setFilteredCommonPatterns(filteredPatternResults);
-    } else {
-      setFilteredClasses([]);
-      setFilteredDataGroups([]);
-      setFilteredCommonPatterns([]);
-    }
-  }, [searchTerm, classes, dataGroups, commonPatterns]);
+  const trimmedSearch = deferredSearchTerm.trim();
+  const isSearchActive = parseQuery(trimmedSearch) !== null;
+  const activeSearchTerm = isSearchActive ? trimmedSearch : '';
+
+  const filteredClasses = useMemo(() => {
+    if (!isSearchActive) return classes;
+    return dataService.filterClassesForSearch(classes, trimmedSearch);
+  }, [classes, isSearchActive, trimmedSearch]);
+
+  const filteredDataGroups = useMemo(() => {
+    if (!isSearchActive) return dataGroups;
+    return dataService.filterDataGroupsForSearch(dataGroups, trimmedSearch);
+  }, [dataGroups, isSearchActive, trimmedSearch]);
+
+  const filteredCommonPatterns = useMemo(() => {
+    if (!isSearchActive) return commonPatterns;
+    return dataService.getCommonPatternsForSearch(trimmedSearch);
+  }, [commonPatterns, isSearchActive, trimmedSearch]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const trimmedInput = searchTerm.trim();
+  const isShortInput = trimmedInput.length > 0 && parseQuery(trimmedInput) === null;
+  const selectedTagLabel =
+    selectedTag === 'all'
+      ? 'All Categories'
+      : selectedTag.charAt(0).toUpperCase() + selectedTag.slice(1);
 
   return (
     <div className="search-container">
@@ -202,18 +197,33 @@ const AllClassesViewer = () => {
           </div>
           <div className="search-bar">
             <label htmlFor="search-input">Search</label>
-            <input
-              id="search-input"
-              type="text"
-              placeholder="Type at least 3 characters to search..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className={`search-input ${searchTerm.length > 0 && searchTerm.length < 3 ? 'search-input-warning' : ''}`}
-            />
-            {searchTerm.length > 0 && searchTerm.length < 3 && (
+            <div className="search-input-container">
+              <input
+                id="search-input"
+                type="text"
+                placeholder="Search classes, properties, enums, or relationships..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                onKeyDown={e => e.key === 'Escape' && setSearchTerm('')}
+                className="search-input"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="clear-search-button"
+                  title="Clear search"
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            {isShortInput && (
               <div className="search-hint">
-                Type {3 - searchTerm.length} more character{3 - searchTerm.length !== 1 ? 's' : ''}{' '}
-                to start searching
+                {trimmedInput.length < MIN_SEARCH_LENGTH
+                  ? 'Type 1 more character to filter'
+                  : 'Type at least 2 letters or digits to filter'}
               </div>
             )}
           </div>
@@ -230,29 +240,30 @@ const AllClassesViewer = () => {
           {filteredCommonPatterns.length > 0 &&
             `, ${filteredCommonPatterns.length} pattern${filteredCommonPatterns.length === 1 ? '' : 's'}`}
         </span>
-        <span>
-          {selectedTag === 'all'
-            ? 'All Categories'
-            : `Category: ${selectedTag.charAt(0).toUpperCase() + selectedTag.slice(1)}`}
-        </span>
+        <span>{selectedTag === 'all' ? 'All Categories' : `Category: ${selectedTagLabel}`}</span>
       </div>
 
       {filteredDataGroups.length === 0 &&
       filteredClasses.length === 0 &&
       filteredCommonPatterns.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-state-title">
-            {searchTerm.length > 0 && searchTerm.length < 3
-              ? 'Type more characters to search'
-              : 'No data groups or classes found'}
-          </div>
+          <div className="empty-state-title">No data groups or classes found</div>
           <div className="empty-state-description">
-            {searchTerm.length > 0 && searchTerm.length < 3
-              ? 'Search requires at least 3 characters for better results and typo tolerance.'
-              : searchTerm
-                ? `No data groups or classes match "${searchTerm}". Try adjusting your search or selecting a different category.`
-                : 'No data groups or classes available in the selected category.'}
+            {isSearchActive
+              ? `No data groups, classes, or patterns match “${trimmedSearch}” in ${selectedTagLabel}.`
+              : 'No data groups or classes available in the selected category.'}
           </div>
+          {isSearchActive && (
+            <div className="empty-state-actions">
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="clear-search-button-inline"
+              >
+                Clear search
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div>
@@ -263,10 +274,7 @@ const AllClassesViewer = () => {
                 <span className="separator-text">Data Groups</span>
                 <div className="separator-line"></div>
               </div>
-              <DataGroupViewer
-                dataGroups={filteredDataGroups}
-                searchTerm={searchTerm.length >= 3 ? searchTerm : ''}
-              />
+              <DataGroupViewer dataGroups={filteredDataGroups} searchTerm={activeSearchTerm} />
             </div>
           )}
           {filteredDataGroups.length > 0 && filteredClasses.length > 0 && (
@@ -278,24 +286,20 @@ const AllClassesViewer = () => {
           )}
           {filteredClasses.length > 0 && (
             <div className="classes-section">
-              <LexiconClassViewer
-                classes={filteredClasses}
-                searchTerm={searchTerm.length >= 3 ? searchTerm : ''}
-              />
+              <LexiconClassViewer classes={filteredClasses} searchTerm={activeSearchTerm} />
             </div>
           )}
           {filteredCommonPatterns.length > 0 && (
             <div className="patterns-section">
               <CommonPatternsViewer
                 patterns={filteredCommonPatterns}
-                searchTerm={searchTerm.length >= 3 ? searchTerm : ''}
+                searchTerm={activeSearchTerm}
               />
             </div>
           )}
         </div>
       )}
 
-      {/* Scroll to Top Button with Upward Animation - MATCHING EXTERNAL LINK ARROWS */}
       {showScrollToTop && (
         <button
           onClick={scrollToTop}
