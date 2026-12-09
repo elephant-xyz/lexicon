@@ -1,392 +1,156 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useEffect, useMemo } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import dataService from './services/dataService';
-import { parseQuery } from './services/searchService';
 import LexiconClassViewer from './components/LexiconClassViewer';
-import NavigationHeader from './components/NavigationHeader';
-import './styles.css';
+import ClassLink from './components/ClassLink';
+import { Button } from '@/components/ui/button';
+import { groupPath } from '@/lib/utils';
+import { scrollBehavior } from './utils/a11y';
 
-const SingleClassViewer = () => {
-  const { className } = useParams<{ className: string }>();
-  const [showScrollToTop, setShowScrollToTop] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+const linkText =
+  'rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground';
+// Class, relationship, data groups: one grid for the column heads and every row
+const columns = 'md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,4fr)_minmax(0,4fr)] md:gap-x-6';
 
-  // Scroll detection for scroll-to-top button
+interface SingleClassViewerProps {
+  className: string;
+  /** The active search; a class it does not match is shown in full. */
+  searchTerm?: string;
+}
+
+/** One class in the detail pane: its definition, then every relationship out of it and into it. */
+const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, searchTerm = '' }) => {
+  const { hash, search } = useLocation();
+  const lexiconClass = dataService.getClassByName(className);
+
+  // Land on the property named in the URL hash and mark it briefly
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-      setShowScrollToTop(scrollY > 300);
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (!target) return;
+
+    target.classList.add('anchor-target');
+    target.scrollIntoView();
+    const timer = setTimeout(() => target.classList.remove('anchor-target'), 2500);
+    return () => {
+      clearTimeout(timer);
+      target.classList.remove('anchor-target');
     };
+  }, [className, hash]);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+  const viewerClasses = useMemo(() => {
+    if (!lexiconClass) return [];
+    const matched = searchTerm
+      ? dataService.filterClassesForSearch([lexiconClass], searchTerm)[0]
+      : undefined;
+    return [matched ?? lexiconClass];
+  }, [lexiconClass, searchTerm]);
+  const isMatch = viewerClasses[0] !== lexiconClass;
 
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const lexiconClass = className ? dataService.getClassByName(className) : undefined;
-  const trimmedSearch = searchTerm.trim();
-  const isSearchActive = parseQuery(trimmedSearch) !== null;
-
-  // Scroll to top when component mounts or className changes
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [className]);
-
-  const filteredClass = useMemo(() => {
-    if (!lexiconClass) return null;
-    if (!isSearchActive) return lexiconClass;
-    const filtered = dataService.filterClassesForSearch([lexiconClass], trimmedSearch);
-    return filtered.length > 0 ? filtered[0] : null;
-  }, [lexiconClass, isSearchActive, trimmedSearch]);
-
-  const viewerClasses = useMemo(() => (filteredClass ? [filteredClass] : []), [filteredClass]);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const relationshipLists = useMemo(() => {
+    if (!lexiconClass) return [];
+    const { outbound, inbound } = dataService.getClassRelationships(lexiconClass.type);
+    return [
+      { id: 'outbound-relationships', label: 'Outbound relationships', edges: outbound },
+      { id: 'inbound-relationships', label: 'Inbound relationships', edges: inbound },
+    ].filter(list => list.edges.length > 0);
+  }, [lexiconClass]);
 
   if (!lexiconClass) {
+    const suggestions = dataService.suggestClassNames(className);
     return (
-      <div className="search-container">
-        <div className="header-section">
-          <div className="logo-container">
-            <img src="/logoElephant-white.svg" alt="Elephant Logo" className="elephant-logo" />
-          </div>
-          <h1 className="header-title">Elephant Lexicon</h1>
-          <p className="header-subtitle">
-            Explore and search through the comprehensive data schema definitions
+      <div data-slot="error-message" className="max-w-[60ch]">
+        <h2 className="text-[clamp(24px,2.2vw,31px)] leading-[1.08] font-bold">Class Not Found</h2>
+        <p className="mt-3 text-[17px] break-words text-muted-foreground">
+          The class &ldquo;{className}&rdquo; could not be found in the lexicon.
+        </p>
+        {suggestions.length > 0 && (
+          <p data-slot="class-suggestions" className="mt-4">
+            Did you mean{' '}
+            {suggestions.map((name, idx) => (
+              <React.Fragment key={name}>
+                {idx > 0 && (idx === suggestions.length - 1 ? ' or ' : ', ')}
+                <ClassLink name={name} />
+              </React.Fragment>
+            ))}
+            ?
           </p>
-          <div className="external-links">
-            <a
-              href="https://elephant.xyz"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="external-link"
-            >
-              <span>elephant.xyz</span>
-              <div className="icon-container">
-                <div className="icon-left">
-                  <svg
-                    width="25"
-                    height="12"
-                    viewBox="0 0 25 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </div>
-                <div className="icon-right">
-                  <svg
-                    width="25"
-                    height="12"
-                    viewBox="0 0 25 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </div>
-              </div>
-            </a>
-            <a
-              href="https://elephant.xyz/whitepaper"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="external-link"
-            >
-              <span>Whitepaper</span>
-              <div className="icon-container">
-                <div className="icon-left">
-                  <svg
-                    width="25"
-                    height="12"
-                    viewBox="0 0 25 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </div>
-                <div className="icon-right">
-                  <svg
-                    width="25"
-                    height="12"
-                    viewBox="0 0 25 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </div>
-              </div>
-            </a>
-          </div>
-        </div>
-
-        <div className="controls-section">
-          <div className="error-message">
-            <h2>Class Not Found</h2>
-            <p>The class &ldquo;{className}&rdquo; could not be found in the lexicon.</p>
-          </div>
-
-          <NavigationHeader showHome={true} />
-        </div>
-
-        {/* Scroll to Top Button with Upward Animation - MATCHING EXTERNAL LINK ARROWS */}
-        {showScrollToTop && (
-          <button
-            onClick={scrollToTop}
-            className="scroll-to-top-button"
-            title="Scroll to top"
-            aria-label="Scroll to top"
-          >
-            <div className="icon-container">
-              <div className="icon-up">
-                <svg
-                  width="25"
-                  height="12"
-                  viewBox="0 0 25 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{ transform: 'rotate(-90deg)' }}
-                >
-                  <path
-                    d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </div>
-              <div className="icon-down">
-                <svg
-                  width="25"
-                  height="12"
-                  viewBox="0 0 25 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{ transform: 'rotate(-90deg)' }}
-                >
-                  <path
-                    d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </div>
-            </div>
-          </button>
         )}
       </div>
     );
   }
 
   return (
-    <div className="search-container">
-      <div className="header-section">
-        <div className="logo-container">
-          <img src="/logoElephant-white.svg" alt="Elephant Logo" className="elephant-logo" />
-        </div>
-        <h1 className="header-title">Elephant Lexicon</h1>
-        <p className="header-subtitle">
-          Explore and search through the comprehensive data schema definitions
-        </p>
-        <div className="external-links">
-          <a
-            href="https://elephant.xyz"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="external-link"
-          >
-            <span>elephant.xyz</span>
-            <div className="icon-container">
-              <div className="icon-left">
-                <svg
-                  width="25"
-                  height="12"
-                  viewBox="0 0 25 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </div>
-              <div className="icon-right">
-                <svg
-                  width="25"
-                  height="12"
-                  viewBox="0 0 25 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </div>
-            </div>
-          </a>
-          <a
-            href="https://elephant.xyz/whitepaper"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="external-link"
-          >
-            <span>Whitepaper</span>
-            <div className="icon-container">
-              <div className="icon-left">
-                <svg
-                  width="25"
-                  height="12"
-                  viewBox="0 0 25 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </div>
-              <div className="icon-right">
-                <svg
-                  width="25"
-                  height="12"
-                  viewBox="0 0 25 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              </div>
-            </div>
-          </a>
-        </div>
-      </div>
-
-      <div className="controls-section">
-        <div className="controls-grid">
-          <div className="class-info">
-            <label htmlFor="current-class-name">Viewing Class</label>
-            <div id="current-class-name" className="class-name">
-              {lexiconClass.type}
-            </div>
-          </div>
-          <div className="search-bar">
-            <label htmlFor="single-search-input">Search</label>
-            <div className="search-input-container">
-              <input
-                id="single-search-input"
-                type="text"
-                placeholder="Search within this class..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                onKeyDown={e => e.key === 'Escape' && setSearchTerm('')}
-                className="search-input"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm('')}
-                  className="clear-search-button"
-                  title="Clear search"
-                  aria-label="Clear search"
-                >
-                  ×
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <NavigationHeader showHome={true} />
-      </div>
-
-      <div className="results-info">
-        <span className="results-count">1 class</span>
-        <span>Individual View{isSearchActive && ` • Searching for “${trimmedSearch}”`}</span>
-      </div>
-
-      {filteredClass ? (
-        <LexiconClassViewer
-          classes={viewerClasses}
-          searchTerm={isSearchActive ? trimmedSearch : ''}
-          expandByDefault={true}
-        />
-      ) : (
-        <div className="no-results">
-          <p>No matches found for &ldquo;{trimmedSearch}&rdquo; in this class.</p>
-          <button
-            type="button"
-            onClick={() => setSearchTerm('')}
-            className="clear-search-button-inline"
-          >
-            Clear search
-          </button>
-        </div>
+    <>
+      {relationshipLists.length > 0 && (
+        <nav aria-label="On this page" className="mb-3 flex flex-wrap gap-x-5">
+          {relationshipLists.map(({ id, label }) => (
+            <Button
+              key={id}
+              type="button"
+              variant="link"
+              size="sm"
+              className="px-0 text-muted-foreground"
+              onClick={() =>
+                document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() })
+              }
+            >
+              {label}
+            </Button>
+          ))}
+        </nav>
       )}
 
-      {/* Scroll to Top Button with Upward Animation - MATCHING EXTERNAL LINK ARROWS */}
-      {showScrollToTop && (
-        <button
-          onClick={scrollToTop}
-          className="scroll-to-top-button"
-          title="Scroll to top"
-          aria-label="Scroll to top"
-        >
-          <div className="icon-container">
-            <div className="icon-up">
-              <svg
-                width="25"
-                height="12"
-                viewBox="0 0 25 12"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ transform: 'rotate(-90deg)' }}
-              >
-                <path
-                  d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </div>
-            <div className="icon-down">
-              <svg
-                width="25"
-                height="12"
-                viewBox="0 0 25 12"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ transform: 'rotate(-90deg)' }}
-              >
-                <path
-                  d="M25 6L18.1367 11.8799L17.4863 11.1201L22.8789 6.5H0.231445V5.5H22.8789L17.4863 0.879883L18.1367 0.120117L25 6Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </div>
+      <LexiconClassViewer
+        classes={viewerClasses}
+        searchTerm={isMatch ? searchTerm : ''}
+        expandByDefault
+      />
+
+      {relationshipLists.map(({ id, label, edges }) => (
+        <section key={id} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 pb-8">
+          <h3 id={`${id}-title`} className="text-sm font-bold">
+            {label}
+          </h3>
+          <div
+            aria-hidden="true"
+            className={`${columns} mt-3 pb-2 text-[13px] font-semibold text-muted-foreground max-md:hidden`}
+          >
+            <span>Class</span>
+            <span>Relationship</span>
+            <span>Data groups</span>
           </div>
-        </button>
-      )}
-    </div>
+          <ul data-slot={id} className="divide-y divide-divider border-y border-divider">
+            {edges.map(edge => (
+              <li
+                key={`${edge.name} ${edge.other}`}
+                className={`${columns} space-y-2 py-3 text-sm break-words md:space-y-0 md:py-2.5`}
+              >
+                <div className="text-[15px] font-semibold">
+                  <ClassLink name={edge.other} />
+                </div>
+                <div data-slot="relationship-name">{edge.name}</div>
+                <div className="text-muted-foreground">
+                  {edge.groups.length > 0 && <span className="md:sr-only">In </span>}
+                  {edge.groups.map((group, idx) => (
+                    <React.Fragment key={group}>
+                      {idx > 0 && ', '}
+                      <Link className={linkText} to={{ pathname: groupPath(group), search }}>
+                        {group.trim()}
+                      </Link>
+                    </React.Fragment>
+                  ))}
+                </div>
+                {edge.comment && (
+                  <p className="col-span-full max-w-[75ch] text-muted-foreground md:mt-1">
+                    {edge.comment}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
   );
 };
 

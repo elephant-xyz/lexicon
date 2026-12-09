@@ -67,9 +67,9 @@ describe('LexiconClassViewer', () => {
     });
 
     it('should collapse class when collapse button is clicked', async () => {
-      renderWithRouter(<LexiconClassViewer classes={[mockLexiconClass]} expandByDefault={true} />);
+      renderWithRouter(<LexiconClassViewer classes={[mockLexiconClass]} />);
 
-      // Should be expanded by default
+      fireEvent.click(screen.getByRole('button', { name: /expand/i }));
       expect(screen.getByText('Properties:')).toBeInTheDocument();
 
       const collapseButton = screen.getByRole('button', { name: /collapse/i });
@@ -85,6 +85,31 @@ describe('LexiconClassViewer', () => {
 
       expect(screen.getByText('Properties:')).toBeInTheDocument();
       expect(screen.getByText('testProperty')).toBeInTheDocument();
+    });
+
+    it('should leave the relationships to the class page when expandByDefault is true', () => {
+      const { container } = renderWithRouter(
+        <LexiconClassViewer classes={[mockLexiconClass]} expandByDefault={true} />
+      );
+
+      expect(screen.getByText('Properties:')).toBeInTheDocument();
+      expect(screen.queryByText('Relationships:')).not.toBeInTheDocument();
+      expect(container.querySelector('[data-slot="relationships-list"]')).toBeNull();
+    });
+
+    it('should list the relationships of a class expanded in a list', () => {
+      const { container } = renderWithRouter(<LexiconClassViewer classes={[mockLexiconClass]} />);
+
+      expect(screen.queryByText('Relationships:')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /expand/i }));
+
+      expect(screen.getByText('Relationships:')).toBeInTheDocument();
+      const relNames = Array.from(
+        container.querySelectorAll(
+          '[data-slot="relationships-list"] [data-slot="relationship-name"]'
+        )
+      ).map(el => el.textContent);
+      expect(relNames).toEqual(['testRelationship', 'singleTargetRelationship']);
     });
 
     it('should expand deprecated classes section when clicked', async () => {
@@ -156,6 +181,30 @@ describe('LexiconClassViewer', () => {
       expect(screen.getByText('value3')).toBeInTheDocument();
     });
 
+    it('should link a format that names a Common Pattern and leave any other as text', () => {
+      const classWithFormats = {
+        ...mockLexiconClass,
+        type: 'ClassWithFormats',
+        properties: {
+          documentUri: { type: 'string', comment: 'Where it is pinned', format: 'ipfs-uri' },
+          recordedOn: { type: 'string', comment: 'When it was recorded', format: 'date' },
+          madeUp: { type: 'string', comment: 'No pattern for this', format: 'made-up-format' },
+        },
+      };
+
+      renderWithRouter(<LexiconClassViewer classes={[classWithFormats]} expandByDefault={true} />);
+
+      // Pattern types are snake_case; the format keeps its own spelling as the link text
+      expect(screen.getByRole('link', { name: 'ipfs-uri' })).toHaveAttribute(
+        'href',
+        '/pattern/ipfs_uri'
+      );
+      expect(screen.getByRole('link', { name: 'date' })).toHaveAttribute('href', '/pattern/date');
+      expect(screen.getByText('made-up-format')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'made-up-format' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /made-up-format/ })).not.toBeInTheDocument();
+    });
+
     it('should display deprecated properties in collapsible section', () => {
       // Create a class with both active and deprecated properties
       const classWithDeprecatedProps = {
@@ -197,7 +246,7 @@ describe('LexiconClassViewer', () => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('value1');
 
       await waitFor(() => {
-        expect(screen.getByText('✓ Copied!')).toBeInTheDocument();
+        expect(enumButton).toHaveAttribute('data-copied');
       });
     });
 
@@ -213,7 +262,7 @@ describe('LexiconClassViewer', () => {
 
       // Should still show copied feedback
       await waitFor(() => {
-        expect(screen.getByText('✓ Copied!')).toBeInTheDocument();
+        expect(enumButton).toHaveAttribute('data-copied');
       });
     });
   });
@@ -289,7 +338,7 @@ describe('LexiconClassViewer', () => {
         <LexiconClassViewer classes={[searchClass]} searchTerm="test" expandByDefault={true} />
       );
 
-      const propNames = Array.from(container.querySelectorAll('.property-name')).map(
+      const propNames = Array.from(container.querySelectorAll('[data-slot="property-name"]')).map(
         el => el.textContent
       );
       expect(propNames).toContain('testProperty');
@@ -361,7 +410,7 @@ describe('LexiconClassViewer', () => {
         <LexiconClassViewer classes={[classWithDeprecatedEnums]} searchTerm="roof" />
       );
 
-      const propNames = Array.from(container.querySelectorAll('.property-name')).map(
+      const propNames = Array.from(container.querySelectorAll('[data-slot="property-name"]')).map(
         el => el.textContent
       );
       expect(propNames).toEqual(['roof_note']);
@@ -384,11 +433,13 @@ describe('LexiconClassViewer', () => {
         <LexiconClassViewer classes={[relSearchClass]} searchTerm="test" />
       );
 
-      const relNames = Array.from(container.querySelectorAll('.relationship-name')).map(
-        el => el.textContent
-      );
+      const relNames = Array.from(
+        container.querySelectorAll('[data-slot="relationship-name"]')
+      ).map(el => el.textContent);
       expect(relNames).toEqual(['testRelationship']);
-      expect(container.querySelector('.relationship-name mark')?.textContent).toBe('test');
+      expect(container.querySelector('[data-slot="relationship-name"] mark')?.textContent).toBe(
+        'test'
+      );
     });
 
     it('should auto-expand deprecated properties when a search matches a deprecated property', () => {
@@ -415,7 +466,7 @@ describe('LexiconClassViewer', () => {
         <LexiconClassViewer classes={[classWithDeprecatedProp]} searchTerm="legacy" />
       );
 
-      const propNames = Array.from(container.querySelectorAll('.property-name')).map(
+      const propNames = Array.from(container.querySelectorAll('[data-slot="property-name"]')).map(
         el => el.textContent
       );
       expect(propNames).toContain('legacy_field');
@@ -438,10 +489,10 @@ describe('LexiconClassViewer', () => {
         <LexiconClassViewer classes={[searchClass]} searchTerm="test" />
       );
 
-      expect(container.querySelectorAll('.property-name')).toHaveLength(1);
+      expect(container.querySelectorAll('[data-slot="property-name"]')).toHaveLength(1);
 
       fireEvent.click(screen.getByRole('button', { name: 'Show full class' }));
-      expect(container.querySelectorAll('.property-name')).toHaveLength(3);
+      expect(container.querySelectorAll('[data-slot="property-name"]')).toHaveLength(3);
     });
 
     it('should filter nested object properties to matched entries during search', () => {
@@ -476,9 +527,9 @@ describe('LexiconClassViewer', () => {
         <LexiconClassViewer classes={[nestedClass]} searchTerm="headers" />
       );
 
-      expect(container.querySelector('.nested-properties-section mark')?.textContent).toBe(
-        'headers'
-      );
+      expect(
+        container.querySelector('[data-slot="nested-properties-section"] mark')?.textContent
+      ).toBe('headers');
       expect(screen.queryByText('url')).not.toBeInTheDocument();
     });
 

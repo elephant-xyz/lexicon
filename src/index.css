@@ -1,12 +1,101 @@
-body {
-  margin: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell',
-    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/*
+ * Theme: DESIGN.md (the elephant.xyz system) expressed as shadcn tokens.
+ * Paper ground, espresso ink, one green, flat surfaces, 1px warm lines.
+ */
+@theme inline {
+  /* The Typekit kit in index.html carries this family at 500, 600 and 700 only */
+  --font-sans: 'neue-haas-grotesk-display', 'Neue Haas Grotesk', Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* DESIGN.md shapes: tag, media, menu, card. Actions use rounded-full (the pill). */
+  --radius-sm: 7px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+:root {
+  --background: #fffdfa; /* paper */
+  --foreground: #423e3e; /* espresso */
+  --card: #ffffff;
+  --card-foreground: #423e3e;
+  --popover: #ffffff;
+  --popover-foreground: #423e3e;
+  --primary: #2be786; /* the one green: fills only, espresso text on it */
+  --primary-foreground: #423e3e;
+  --secondary: #f5f5f5; /* mist */
+  --secondary-foreground: #423e3e;
+  --muted: #f5f5f5;
+  --muted-foreground: #6a6666;
+  --accent: #ccf7d7; /* mint */
+  --accent-foreground: #423e3e;
+  --border: #d8d4d0; /* line */
+  --divider: #ece9e5; /* line-soft: rows inside a bordered container */
+  --input: #d8d4d0;
+  --ring: #423e3e;
+}
+
+/* An espresso ground (masthead, sticky lookup bar, footer block): the same tokens, inverted */
+.band-espresso {
+  --background: #423e3e;
+  --foreground: #ffffff;
+  --muted-foreground: rgba(255, 255, 255, 0.72);
+  --ring: #ffffff;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* A white control sitting on an espresso ground: espresso ink again, the ring stays white */
+.band-espresso .on-light {
+  --foreground: #423e3e;
+  --muted-foreground: #6a6666;
+  color: var(--foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  mark {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+  /* A property row reached through its #anchor, marked for a moment by SingleClassViewer */
+  .anchor-target {
+    background-color: var(--accent);
+  }
 }

@@ -52,13 +52,31 @@ describe('DataGroupViewer', () => {
 
     expect(screen.getByText('Found in 1 relationship')).toBeInTheDocument();
     const relLabels = Array.from(
-      container.querySelectorAll('.relationships-list .method-list-item-label-name')
+      container.querySelectorAll('[data-slot="relationships-list"] [data-slot="relationship-name"]')
     ).map(el => el.textContent);
     expect(relLabels).toEqual(['property_has_tax']);
-    expect(container.querySelector('.relationships-list mark')?.textContent).toBe('tax');
+    expect(container.querySelector('[data-slot="relationships-list"] mark')?.textContent).toBe(
+      'tax'
+    );
     expect(screen.queryByText('Search Matches:')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show all 2 relationships' }));
     expect(screen.getByText('property_has_address')).toBeInTheDocument();
+  });
+
+  it('opens every group and offers no toggle with expandByDefault', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DataGroupViewer
+          dataGroups={[sampleGroup, { ...sampleGroup, label: 'Seed' }]}
+          expandByDefault
+        />
+      </MemoryRouter>
+    );
+
+    expect(container.querySelectorAll('[data-slot="item-body"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-slot="relationships-list"]')).toHaveLength(2);
+    expect(container.querySelector('[data-slot="item-toggle"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(Expand|Collapse) (County|Seed)$/ })).toBeNull();
   });
 });

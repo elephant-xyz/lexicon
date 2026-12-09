@@ -15,7 +15,9 @@ const HighlightedText: React.FC<HighlightedTextProps> = ({ text, query, isFuzzy 
   if (ranges.length === 0) {
     return isFuzzy ? (
       <span>
-        <mark className="mark-fuzzy">{text}</mark>
+        <mark className="bg-transparent underline decoration-dotted underline-offset-4">
+          {text}
+        </mark>
       </span>
     ) : (
       <span>{text}</span>

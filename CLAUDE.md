@@ -31,17 +31,17 @@ Navigation: AllClassesViewer ↔ SingleClassViewer (via relationship links)
 3. Apply search filtering via `dataService.filterClassesForSearch`
 4. Render via shared `LexiconClassViewer` component
 
-**Navigation System**: Added comprehensive navigation between classes:
-- **Clickable Relationship Targets**: Relationship targets are now interactive buttons that navigate to individual class views
-- **Browser History Integration**: Full back/forward button support with session storage tracking
-- **Individual Class Views**: Dedicated routes for viewing single classes (`/class/:className`)
-- **Navigation Controls**: Back, Forward, and Home buttons with proper state management
+**Navigation System**: One form per click action, and state that lives in the URL:
+- **Go to a class**: Anything that names another class is a real link (`ClassLink`) to `/class/:className`
+- **Copy a value**: Enum values, patterns, CIDs and examples are chips that copy on click (monospace only for literal code: patterns, CIDs)
+- **Go to a pattern**: A property format that names a Common Pattern is a link to `/pattern/:name`; any other format is plain text
+- **URL State**: The shell keeps the query and category in `?q=&tag=` on every route; property rows have `#<class>-<property>` anchors
+- **Layout**: Sidebar + detail, like API docs. The sidebar lists every class, data group and pattern (the search filters it); the detail pane shows the one selected entry. Nothing expands in place. Back and Forward are the browser's
 
 ### Routing Structure
 
 The app uses hierarchical URL-based filtering and individual class navigation:
-- `/` → `AllClassesViewer` (main landing page with all classes)
-- `/class/:className` → `SingleClassViewer` (individual class view)
+- `/`, `/class/:name`, `/group/:name`, `/pattern/:name` → `AllClassesViewer`, one shell on a layout route (so the sidebar and search survive navigation). `/` shows the first entry of the list
 - `/:language_name` → `LanguageHTMLViewer`
 - `/:language_name/:product_api_identifier/:schema_type` → `HTMLViewer`  
 - `/:language_name/:product_api_identifier/:schema_type/:output_language` → `CustomerAPIHTMLViewer`
@@ -49,10 +49,10 @@ The app uses hierarchical URL-based filtering and individual class navigation:
 Route order matters in React Router v7 - most specific routes are listed first in App.tsx.
 
 **Navigation Flow**:
-1. Users start at `AllClassesViewer` with category filtering and search
-2. Click relationship targets to navigate to `SingleClassViewer` for specific classes
-3. Use Back/Forward buttons for browser-style navigation
-4. Home button returns to main view
+1. Users start at `/`: the sidebar lists everything, the detail pane shows the first entry (the top hit while searching)
+2. Pick an entry in the sidebar, or follow a class name (relationship target, data-group From/To) in the detail pane
+3. A class page ends with its "Outbound relationships" and "Inbound relationships": every other class it links to or is linked from, with the data groups that define the link
+4. Typing a query or changing the category leads back to `/` (the new list); on a phone `/` is the list and an entry page has a "Back to list" link
 
 ### Data Source
 
@@ -67,7 +67,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - Renders class metadata (type, container_name, deprecation status)
 - Displays non-deprecated properties with type information and enums
 - Shows relationships with target information
-- All styling via CSS classes (not inline styles)
+- All styling via Tailwind utilities and shadcn components (no inline styles)
 
 **Route Components**: Thin wrappers that handle URL parameters and data filtering, then delegate to `LexiconClassViewer`.
 
@@ -81,10 +81,10 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 ## Technology Stack
 
-- **React 18.2** with TypeScript 5.8.3 (ES2024 target)
+- **React 19** with TypeScript 5.8.3 (ES2024 target)
 - **React Router DOM 7.6.2** (uses `Routes`/`Route`, not `Switch`)
 - **Vite 7.0.0** for build/dev server
-- **CSS**: Traditional CSS files with CSS custom properties
+- **UI**: shadcn/ui (`radix-nova` style, components in `src/components/ui/`) on Tailwind CSS v4 (`@tailwindcss/vite`), icons from `lucide-react`. The theme in `src/index.css` implements `DESIGN.md`
 - **Testing**: Vitest + React Testing Library
 
 ## TypeScript Configuration
@@ -98,12 +98,18 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 - `src/services/dataService.ts`: Data access layer with filtering logic and individual class retrieval
 - `src/types/lexicon.ts`: TypeScript interfaces for lexicon data structure
-- `src/components/LexiconClassViewer.tsx`: Shared rendering component with clickable relationship targets
-- `src/AllClassesViewer.tsx`: Main landing page with category filtering and search
-- `src/SingleClassViewer.tsx`: Individual class view with navigation controls and scroll-to-top
-- `src/App.tsx`: Router configuration with individual class routes
+- `src/components/LexiconClassViewer.tsx`: Shared rendering component with class links, copy pills and property anchors
+- `src/AllClassesViewer.tsx`: The shell: header search, sidebar (category, classes, data groups, patterns), detail pane, URL state
+- `src/SingleClassViewer.tsx`: The class detail (`className`, `searchTerm` props): the class, then its outbound and inbound relationship lists; handles property anchors
+- `src/components/ClassLink.tsx`: The link to a class page; keeps the current `?q=&tag=`
+- `src/App.tsx`: Router configuration: the shell's layout route, then the legacy routes
 - `src/data/lexicon.json`: Static lexicon data (large file - 16,922 lines)
-- `src/styles.css`: Comprehensive CSS with navigation and scroll-to-top button styles
+- `src/index.css`: Tailwind entry and the theme tokens (colors, radii, fonts) from `DESIGN.md`; the only stylesheet
+- `src/components/ui/`: shadcn primitives (`Button`, `Badge`, `Input`, `NativeSelect`), restyled to the theme. `Badge variant="flag"` is a plain word ("Array", "Required"), not a box
+- `src/components/ItemList.tsx`, `CardHeader.tsx`: an entry's frame. Without `onToggle` (the detail pane) `CardHeader` is the pane's `h2` title; with it (the legacy list routes) it is a collapsible row with an `h3`. `meta` is for screen readers only: no counts on screen
+- `src/components/SiteHeader.tsx`: the one sticky espresso bar (`z-20`): the h1 "Elephant Lexicon", the search (its `children`), a link to elephant.xyz. There is no footer
+- `src/components/CopyButton.tsx`, `SearchField.tsx`: copy chip and search input
+- `DESIGN.md`: the visual system (compiled from elephant.xyz); follow it for any UI change
 - `vite.config.ts`: Vite configuration with React plugin and path aliases
 
 ## Development Notes
@@ -112,7 +118,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 **Search Implementation**: Real-time search updates as user types, searches across multiple fields (class type, container, property names, relationship names).
 
-**CSS Architecture**: Uses CSS custom properties and BEM-like naming. Main styles in `src/styles.css`, with component-specific styles following CSS class patterns like `method-list-item`.
+**Styling**: Tailwind utilities and shadcn components only; there are no hand-written class names. Colors come from the theme tokens (`bg-card`, `text-muted-foreground`, `border-divider`…), never hex values. Markup that tests need to find carries a `data-slot` attribute (`item`, `item-header`, `item-body`, `item-toggle`, `property-name`…). Add a shadcn component with `npx shadcn@latest add <name>`, then restyle it to the theme. Monospace (`font-mono`, `CopyButton mono`) is for literal code only: regex patterns, CIDs, JSON. Names, types and enum values are set in the text face.
 
 **Build Output**: Vite generates optimized bundles with asset hashing. Build warns about large chunks (>500KB) due to the lexicon data size.
 
@@ -120,23 +126,22 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 ### Navigation System (December 2024)
 
-**Clickable Relationship Targets**: Relationship targets in the `LexiconClassViewer` component are now interactive buttons that navigate users to individual class views. Implementation details:
-- **Component**: Relationship targets rendered as `<button>` elements with `relationship-target-link` CSS class
-- **Navigation**: Uses React Router's `useNavigate` hook to navigate to `/class/:className` routes
-- **Styling**: Consistent blue link styling with hover effects and focus states
-- **Accessibility**: Proper ARIA labels and title attributes for screen readers
+**Click Model**: Three actions, three forms, the same everywhere (class, data-group and pattern pages):
+- **Go to a class**: `ClassLink` (`src/components/ClassLink.tsx`) renders a React Router `<Link>` (underlined text), so it supports open-in-new-tab. Used for relationship targets, data-group From/To, related classes and not-found suggestions. A name that `dataService.getClassByName` does not resolve renders as plain text
+- **Copy a value**: `CopyButton` (`src/components/CopyButton.tsx`), a chip with a copy icon (`mono` for literal code) and `cursor: copy`. On copy the icon becomes a check, the chip gets `data-copied`, and the live region announces it. Chips never navigate
+- **Go to a pattern**: a format that names a Common Pattern (`ipfs-uri` → `ipfs_uri`) is a `<Link>` to `/pattern/<type>`; any other format is plain text
 
-**Browser History Integration**: Full browser-style navigation with session storage tracking:
-- **Back/Forward Detection**: Uses `window.history.length` and session storage to track navigation state
-- **Session Storage**: Maintains navigation history in `sessionStorage` under `navHistory` key
-- **State Management**: React state (`canGoBack`, `canGoForward`) reflects current navigation capabilities
-- **Forward Button Fix**: Implemented robust forward button detection using navigation history tracking
+**URL State**: What the user is looking at is in the URL, so it survives refresh, sharing and Back:
+- **Query and category**: `?q=<query>&tag=<category>` on every shell route; defaults (empty query, `blockchain`) are omitted. The input keeps local state for typing. A change navigates to `/`: with `replace` when already there (typing adds no history entries), with a push when it leaves an entry page. An unknown `tag` falls back to the default. Every link inside the shell keeps the query
+- **Property Anchors**: Every property row has the id `<class>-<property>`; `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL
+- **Document Title**: `<entry> · Elephant Lexicon` on an entry route, restored on leaving
 
 **Individual Class Views**: Dedicated `SingleClassViewer` component for viewing single classes:
-- **Route Pattern**: `/class/:className` with URL parameter extraction via `useParams`
+- **Route Pattern**: `/class/:name`; the shell reads the entry with `useMatch('/:kind/:name')` and passes `className` and the active search term as props. A class the query does not match is shown in full
 - **Data Access**: Uses `dataService.getClassByName(className)` for individual class retrieval
-- **Error Handling**: Graceful handling of non-existent classes with user-friendly error page
-- **Navigation Controls**: Back, Forward, and Home buttons with proper state management
+- **Relationships**: `dataService.getClassRelationships(className)` returns `{ outbound, inbound }`, merging class-level relationships with the ones data groups define (deprecated ones left out). Each row: the other class (`ClassLink`), the relationship name, links to the data groups, the comment. `LexiconClassViewer` leaves its own "Relationships:" section out when `expandByDefault`
+- **Always Expanded**: `expandByDefault` (also on `DataGroupViewer` and `CommonPatternsViewer`) keeps the entry open, removes the collapse control and moves body headings up one level (`h3` under the `h2` title)
+- **Error Handling**: "Class Not Found" suggests up to 3 near matches from `dataService.suggestClassNames(className)` (the search service's fuzzy matching)
 
 ### Scroll-to-Top Feature (December 2024)
 
@@ -149,28 +154,26 @@ Route order matters in React Router v7 - most specific routes are listed first i
 **Implementation Details**:
 - **Scroll Detection**: `useEffect` with scroll event listener and cleanup
 - **State Management**: `showScrollToTop` React state controls button visibility
-- **Styling**: Circular button with consistent design system colors and shadows
+- **Styling**: `ScrollToTopButton` (`src/components/ScrollToTopButton.tsx`), an outline icon `Button`, shared by the landing and class pages
 - **Responsive**: Adapts size and position for mobile devices
 - **Accessibility**: Proper ARIA labels and keyboard navigation support
 
 ### Technical Implementation Notes
 
-**Session Storage Navigation**: The forward button detection uses a custom session storage solution because React Router doesn't provide direct access to forward navigation state. The implementation:
-1. Stores navigation paths in `sessionStorage.navHistory` array
-2. Tracks current position in navigation history
-3. Updates `canGoForward` state based on position in history array
-4. Handles new page visits vs. back navigation differently
+**Shell URL Sync**: `AllClassesViewer` holds `searchTerm` and `selectedTag` in React state (a controlled input must update synchronously; router updates are transitions) and mirrors them to the URL:
+1. A state → URL effect navigates to `/?q=&tag=` whenever the state changes (`replace` on `/`, push from an entry page)
+2. A URL → state effect follows the URL when it changes underneath (Back/Forward, a link to `/?q=...`)
+3. A ref holding the last values both sides agreed on stops the two effects from echoing each other; the state → URL effect must stay declared first
 
 **Component Architecture**: New components follow established patterns:
-- **Shared Logic**: Both `AllClassesViewer` and `SingleClassViewer` use shared `LexiconClassViewer` component
-- **Navigation State**: Navigation controls implemented consistently across components
-- **CSS Organization**: All new styles added to main `styles.css` following existing naming conventions
+- **Shared Logic**: `SingleClassViewer` and the legacy routes use the shared `LexiconClassViewer` component
+- **Navigation State**: Lives in the URL, never in storage or router state
+- **Styling**: Tailwind utilities and shadcn components; no new stylesheets
 - **TypeScript**: Full type safety maintained with proper interfaces and type checking
 
 **Performance Considerations**:
 - **Scroll Listeners**: Properly cleaned up in `useEffect` to prevent memory leaks
-- **Session Storage**: Minimal data stored to avoid storage bloat
-- **Navigation State**: Efficient state updates without unnecessary re-renders
+- **Navigation State**: URL writes are skipped when state and URL already agree
 - **CSS Animations**: Uses CSS transitions for smooth user experience
 
 ## Testing Infrastructure (December 2024)
@@ -185,7 +188,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 ├── services/dataService.test.ts       # Data access layer tests (27 tests)
 ├── components/
 │   ├── LexiconClassViewer.test.tsx    # Main display component (24 tests)
-│   └── NavigationHeader.test.tsx      # Navigation component (7 tests)
+│   └── CommonPatternsViewer.test.tsx  # Pattern entries
 └── pages/
     ├── AllClassesViewer.test.tsx      # Main landing page (20 tests)
     └── SingleClassViewer.test.tsx     # Individual class view (19 tests)
@@ -295,8 +298,9 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - `src/services/dataService.ts`: Data access layer with filtering and search
 
 ### Styling
-- `src/styles.css`: Comprehensive CSS with custom properties and responsive design
-- CSS patterns: BEM-like naming, component-specific classes, utility classes
+- `src/index.css`: Tailwind entry and theme tokens
+- `components.json`: shadcn configuration
+- Tailwind utility classes; `cn()` from `src/lib/utils.ts` to merge them
 
 ## JSON Schema Generation
 

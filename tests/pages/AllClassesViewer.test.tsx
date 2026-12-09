@@ -1,14 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AllClassesViewer from '../../src/AllClassesViewer';
+
+// The shell reads the tags once, when its module loads, so they are fixed here (hoisted:
+// the vi.mock factory uses them)
+const mockTags = vi.hoisted(() => [
+  { name: 'blockchain', classes: ['BlockchainClass'] },
+  { name: 'realestate', classes: ['RealEstateClass'] },
+  { name: 'education', classes: ['EducationClass'] },
+]);
 
 // Mock the dataService
 vi.mock('../../src/services/dataService', () => ({
   default: {
-    getTags: vi.fn(),
+    getTags: vi.fn(() => mockTags),
     getAllClasses: vi.fn(),
     getClassesForTag: vi.fn(),
+    getAllDataGroups: vi.fn(),
     getDataGroupsForTag: vi.fn(),
     getAllCommonPatterns: vi.fn(),
     getCommonPatternsForSearch: vi.fn(),
@@ -21,15 +30,12 @@ vi.mock('../../src/services/dataService', () => ({
 import dataService from '../../src/services/dataService';
 const mockDataService = dataService as any;
 
-// Mock components
-vi.mock('../../src/components/LexiconClassViewer', () => ({
-  default: ({ classes, searchTerm }: any) => (
-    <div data-testid="lexicon-class-viewer">
-      <div>Classes: {classes.length}</div>
+// Mock the three detail components: each reports the entry and the search term it was given
+vi.mock('../../src/SingleClassViewer', () => ({
+  default: ({ className, searchTerm }: any) => (
+    <div data-testid="single-class-viewer">
+      <div>Class: {className}</div>
       <div>Search: {searchTerm || 'none'}</div>
-      {classes.map((cls: any, index: number) => (
-        <div key={index}>{cls.type}</div>
-      ))}
     </div>
   ),
 }));
@@ -37,11 +43,8 @@ vi.mock('../../src/components/LexiconClassViewer', () => ({
 vi.mock('../../src/components/DataGroupViewer', () => ({
   DataGroupViewer: ({ dataGroups, searchTerm }: any) => (
     <div data-testid="data-group-viewer">
-      <div>DataGroups: {dataGroups.length}</div>
+      <div>DataGroups: {dataGroups.map((group: any) => group.label).join(', ')}</div>
       <div>Search: {searchTerm || 'none'}</div>
-      {dataGroups.map((group: any, index: number) => (
-        <div key={index}>{group.label}</div>
-      ))}
     </div>
   ),
 }));
@@ -49,26 +52,11 @@ vi.mock('../../src/components/DataGroupViewer', () => ({
 vi.mock('../../src/components/CommonPatternsViewer', () => ({
   default: ({ patterns, searchTerm }: any) => (
     <div data-testid="common-patterns-viewer">
-      <div>Patterns: {patterns.length}</div>
+      <div>Patterns: {patterns.map((pattern: any) => pattern.type).join(', ')}</div>
       <div>Search: {searchTerm || 'none'}</div>
-      {patterns.map((pattern: any, index: number) => (
-        <div key={index}>{pattern.type}</div>
-      ))}
     </div>
   ),
 }));
-
-vi.mock('../../src/components/NavigationHeader', () => ({
-  default: ({ showHome }: any) => (
-    <div data-testid="navigation-header">Navigation (showHome: {showHome ? 'true' : 'false'})</div>
-  ),
-}));
-
-const mockTags = [
-  { name: 'blockchain', classes: ['BlockchainClass'] },
-  { name: 'realestate', classes: ['RealEstateClass'] },
-  { name: 'education', classes: ['EducationClass'] },
-];
 
 const mockClasses = [
   {
@@ -96,10 +84,18 @@ const mockDataGroups = [
   },
 ];
 
-// Helper function to render with router
-const renderWithRouter = (component: React.ReactElement) => {
-  return render(<MemoryRouter>{component}</MemoryRouter>);
-};
+const mockPatterns = [{ type: 'currency', properties: { type: 'string', description: 'Money' } }];
+
+// The shell reads the entry from the path itself, so it needs a router but no routes
+const renderAt = (path = '/') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AllClassesViewer />
+    </MemoryRouter>
+  );
+
+const sidebar = () => within(screen.getByRole('navigation', { name: 'Lexicon' }));
+const detail = () => screen.getByRole('main');
 
 describe('AllClassesViewer - Simplified', () => {
   beforeEach(() => {
@@ -108,64 +104,45 @@ describe('AllClassesViewer - Simplified', () => {
     // Mock window.scrollTo
     window.scrollTo = vi.fn();
 
-    // Mock addEventListener for scroll events
-    window.addEventListener = vi.fn();
-    window.removeEventListener = vi.fn();
-
     // Default mock implementations
-    mockDataService.getTags.mockReturnValue(mockTags);
     mockDataService.getAllClasses.mockReturnValue(mockClasses);
     mockDataService.getClassesForTag.mockReturnValue(mockClasses);
+    mockDataService.getAllDataGroups.mockReturnValue(mockDataGroups);
     mockDataService.getDataGroupsForTag.mockReturnValue(mockDataGroups);
-    mockDataService.getAllCommonPatterns.mockReturnValue([]);
-    mockDataService.getCommonPatternsForSearch.mockReturnValue([]);
+    mockDataService.getAllCommonPatterns.mockReturnValue(mockPatterns);
+    mockDataService.getCommonPatternsForSearch.mockReturnValue(mockPatterns);
     mockDataService.filterClassesForSearch.mockReturnValue(mockClasses);
     mockDataService.filterDataGroupsForSearch.mockReturnValue(mockDataGroups);
   });
 
   describe('Initial Rendering', () => {
-    it('should render header with title and subtitle', () => {
-      renderWithRouter(<AllClassesViewer />);
+    it('should render the header with the title linking home', () => {
+      renderAt();
 
-      expect(screen.getByText('Elephant Lexicon')).toBeInTheDocument();
-      expect(
-        screen.getByText('Explore and search through the comprehensive data schema definitions')
-      ).toBeInTheDocument();
+      const title = screen.getByRole('heading', { level: 1, name: 'Elephant Lexicon' });
+      expect(within(title).getByRole('link')).toHaveAttribute('href', '/');
     });
 
-    it('should render external links', () => {
-      renderWithRouter(<AllClassesViewer />);
-
-      expect(screen.getByText('elephant.xyz')).toBeInTheDocument();
-      expect(screen.getByText('Whitepaper')).toBeInTheDocument();
-    });
-
-    it('should have correct external link attributes', () => {
-      renderWithRouter(<AllClassesViewer />);
+    it('should render the external link with correct attributes', () => {
+      renderAt();
 
       const elephantLink = screen.getByText('elephant.xyz').closest('a');
-      const whitepaperLink = screen.getByText('Whitepaper').closest('a');
 
       expect(elephantLink).toHaveAttribute('href', 'https://elephant.xyz');
       expect(elephantLink).toHaveAttribute('target', '_blank');
-      expect(whitepaperLink).toHaveAttribute('href', 'https://elephant.xyz/whitepaper');
-      expect(whitepaperLink).toHaveAttribute('target', '_blank');
     });
 
-    it('should scroll to top on mount', () => {
-      renderWithRouter(<AllClassesViewer />);
+    it('should scroll to top on mount, unless the URL names a property', () => {
+      renderAt();
+      expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
 
-      expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-    });
-
-    it('should load tags on mount', () => {
-      renderWithRouter(<AllClassesViewer />);
-
-      expect(mockDataService.getTags).toHaveBeenCalled();
+      vi.mocked(window.scrollTo).mockClear();
+      renderAt('/class/BlockchainClass#BlockchainClass-id');
+      expect(window.scrollTo).not.toHaveBeenCalled();
     });
 
     it('should start with blockchain tag selected by default', () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       expect(mockDataService.getClassesForTag).toHaveBeenCalledWith('blockchain');
       expect(mockDataService.getDataGroupsForTag).toHaveBeenCalledWith('blockchain');
@@ -174,7 +151,7 @@ describe('AllClassesViewer - Simplified', () => {
 
   describe('Tag Selection', () => {
     it('should render tag selector dropdown', () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       expect(screen.getByText('All Classes')).toBeInTheDocument();
       expect(screen.getByText('Blockchain')).toBeInTheDocument();
@@ -183,7 +160,7 @@ describe('AllClassesViewer - Simplified', () => {
     });
 
     it('should select all classes when "All" tag is selected', async () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       const tagSelect = screen.getByLabelText('Category');
       fireEvent.change(tagSelect, { target: { value: 'all' } });
@@ -194,7 +171,7 @@ describe('AllClassesViewer - Simplified', () => {
     });
 
     it('should filter classes by tag when tag is selected', async () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       const tagSelect = screen.getByLabelText('Category');
       fireEvent.change(tagSelect, { target: { value: 'realestate' } });
@@ -206,7 +183,7 @@ describe('AllClassesViewer - Simplified', () => {
     });
 
     it('should have blockchain selected by default', () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       const tagSelect = screen.getByLabelText('Category') as HTMLSelectElement;
       expect(tagSelect.value).toBe('blockchain');
@@ -215,7 +192,7 @@ describe('AllClassesViewer - Simplified', () => {
 
   describe('Search Functionality', () => {
     it('should render search input', () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       expect(
         screen.getByPlaceholderText('Search classes, properties, enums, or relationships...')
@@ -223,7 +200,7 @@ describe('AllClassesViewer - Simplified', () => {
     });
 
     it('should filter results when searching', async () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       const searchInput = screen.getByLabelText('Search');
       fireEvent.change(searchInput, { target: { value: 'blockchain' } });
@@ -240,15 +217,18 @@ describe('AllClassesViewer - Simplified', () => {
       });
     });
 
-    it('should filter on 2-character queries and keep results visible at 1 character', async () => {
-      renderWithRouter(<AllClassesViewer />);
+    it('should filter on 2-character queries and keep the list at 1 character', async () => {
+      renderAt();
 
       const searchInput = screen.getByLabelText('Search');
       fireEvent.change(searchInput, { target: { value: 'i' } });
 
-      // 1 char should NOT wipe the results to empty
-      expect(screen.getByTestId('lexicon-class-viewer')).toHaveTextContent('Classes: 2');
-      expect(screen.getByText(/Type 1 more character to filter/i)).toBeInTheDocument();
+      // 1 char should NOT filter the list
+      expect(mockDataService.filterClassesForSearch).not.toHaveBeenCalled();
+      expect(sidebar().getByRole('link', { name: 'RealEstateClass' })).toBeInTheDocument();
+      expect(document.querySelector('[data-slot="results-info"]')).toHaveTextContent(
+        /Type 1 more character to filter/i
+      );
 
       fireEvent.change(searchInput, { target: { value: 'id' } });
       await waitFor(() => {
@@ -257,7 +237,7 @@ describe('AllClassesViewer - Simplified', () => {
     });
 
     it('should clear search via clear button and Escape key', async () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       const searchInput = screen.getByLabelText('Search');
       fireEvent.change(searchInput, { target: { value: 'test' } });
@@ -272,79 +252,205 @@ describe('AllClassesViewer - Simplified', () => {
     });
 
     it('should show search results count', async () => {
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
-      // Check initial results count (format: "1 data group, 2 classes")
-      expect(screen.getByText(/1 data group, 2 classes/)).toBeInTheDocument();
+      // Read by screen readers (format: "1 data group, 2 classes, 1 pattern")
+      expect(screen.getByText(/1 data group, 2 classes, 1 pattern/)).toBeInTheDocument();
     });
   });
 
-  describe('Content Display', () => {
-    it('should render LexiconClassViewer with filtered classes', () => {
-      renderWithRouter(<AllClassesViewer />);
+  describe('Sidebar', () => {
+    it('should list classes, data groups and patterns as links under their headings', () => {
+      renderAt();
 
-      const classViewer = screen.getByTestId('lexicon-class-viewer');
-      expect(classViewer).toHaveTextContent('Classes: 2');
+      expect(
+        sidebar()
+          .getAllByRole('heading', { level: 2 })
+          .map(heading => heading.textContent)
+      ).toEqual(['Classes', 'Data groups', 'Patterns']);
+      expect(sidebar().getByRole('link', { name: 'BlockchainClass' })).toHaveAttribute(
+        'href',
+        '/class/BlockchainClass'
+      );
+      expect(sidebar().getByRole('link', { name: 'Test Data Group' })).toHaveAttribute(
+        'href',
+        '/group/Test%20Data%20Group'
+      );
+      expect(sidebar().getByRole('link', { name: 'currency' })).toHaveAttribute(
+        'href',
+        '/pattern/currency'
+      );
     });
 
-    it('should render DataGroupViewer with filtered data groups', () => {
-      renderWithRouter(<AllClassesViewer />);
+    it('should keep the query and category in every link', () => {
+      renderAt('/class/RealEstateClass?q=test&tag=all');
 
-      const dataGroupViewer = screen.getByTestId('data-group-viewer');
-      expect(dataGroupViewer).toHaveTextContent('DataGroups: 1');
+      expect(sidebar().getByRole('link', { name: 'BlockchainClass' })).toHaveAttribute(
+        'href',
+        '/class/BlockchainClass?q=test&tag=all'
+      );
+      expect(sidebar().getByRole('link', { name: 'Test Data Group' })).toHaveAttribute(
+        'href',
+        '/group/Test%20Data%20Group?q=test&tag=all'
+      );
+      expect(sidebar().getByRole('link', { name: 'currency' })).toHaveAttribute(
+        'href',
+        '/pattern/currency?q=test&tag=all'
+      );
+      expect(screen.getByRole('link', { name: 'Back to list' })).toHaveAttribute(
+        'href',
+        '/?q=test&tag=all'
+      );
     });
 
-    it('should pass search term to viewers', async () => {
-      renderWithRouter(<AllClassesViewer />);
+    it('should mark only the shown entry as the current page', () => {
+      renderAt('/group/Test%20Data%20Group');
 
-      const searchInput = screen.getByLabelText('Search');
-      fireEvent.change(searchInput, { target: { value: 'test' } });
+      const current = sidebar()
+        .getAllByRole('link')
+        .filter(link => link.getAttribute('aria-current') === 'page');
+      expect(current).toHaveLength(1);
+      expect(current[0]).toHaveTextContent('Test Data Group');
+    });
+  });
 
-      await waitFor(() => {
-        const classViewer = screen.getByTestId('lexicon-class-viewer');
-        const dataGroupViewer = screen.getByTestId('data-group-viewer');
+  describe('Detail Pane', () => {
+    it('should show the first entry of the list at /', () => {
+      renderAt();
 
-        expect(classViewer).toHaveTextContent('Search: test');
-        expect(dataGroupViewer).toHaveTextContent('Search: test');
-      });
+      expect(within(detail()).getByTestId('single-class-viewer')).toHaveTextContent(
+        'Class: BlockchainClass'
+      );
+      expect(sidebar().getByRole('link', { name: 'BlockchainClass' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
+      expect(screen.queryByRole('link', { name: 'Back to list' })).not.toBeInTheDocument();
     });
 
-    it('should show navigation header', () => {
-      renderWithRouter(<AllClassesViewer />);
+    it('should show the class in the URL', () => {
+      renderAt('/class/RealEstateClass');
 
-      const navigationHeader = screen.getByTestId('navigation-header');
-      expect(navigationHeader).toHaveTextContent('showHome: false');
+      expect(within(detail()).getByTestId('single-class-viewer')).toHaveTextContent(
+        'Class: RealEstateClass'
+      );
+      expect(screen.queryByTestId('data-group-viewer')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('common-patterns-viewer')).not.toBeInTheDocument();
+    });
+
+    it('should show the data group in the URL', () => {
+      renderAt('/group/Test%20Data%20Group');
+
+      expect(within(detail()).getByTestId('data-group-viewer')).toHaveTextContent(
+        'DataGroups: Test Data Group'
+      );
+      expect(screen.queryByTestId('single-class-viewer')).not.toBeInTheDocument();
+    });
+
+    it('should show the pattern in the URL', () => {
+      renderAt('/pattern/currency');
+
+      expect(within(detail()).getByTestId('common-patterns-viewer')).toHaveTextContent(
+        'Patterns: currency'
+      );
+      expect(screen.queryByTestId('single-class-viewer')).not.toBeInTheDocument();
+    });
+
+    it.each(['/group/Nope', '/pattern/Nope'])('should show "Page not found" for %s', path => {
+      renderAt(path);
+
+      const error = document.querySelector('[data-slot="error-message"]');
+      expect(error).toHaveTextContent('Page not found');
+      expect(error).toHaveTextContent('Nothing in the lexicon is called “Nope”');
+      expect(sidebar().getByRole('link', { name: 'BlockchainClass' })).toBeInTheDocument();
+    });
+
+    it('should pass the search term to the entry it matches', async () => {
+      renderAt('/group/Test%20Data%20Group');
+
+      fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'test' } });
+
+      // A new query leads back to the list, whose first entry is the class
+      await waitFor(() =>
+        expect(screen.getByTestId('single-class-viewer')).toHaveTextContent('Search: test')
+      );
+      expect(screen.getByTestId('single-class-viewer')).toHaveTextContent('Class: BlockchainClass');
+    });
+
+    it('should show an entry the query does not match in full on its own route', () => {
+      mockDataService.filterClassesForSearch.mockReturnValue([]);
+      mockDataService.filterDataGroupsForSearch.mockReturnValue([]);
+      mockDataService.getCommonPatternsForSearch.mockReturnValue([]);
+
+      const group = renderAt('/group/Test%20Data%20Group?q=zzzz');
+      expect(screen.getByTestId('data-group-viewer')).toHaveTextContent(
+        'DataGroups: Test Data Group'
+      );
+      expect(screen.getByTestId('data-group-viewer')).toHaveTextContent('Search: none');
+      // The list is empty, but the entry stays: the sidebar says so instead of an empty state
+      expect(document.querySelector('[data-slot="results-info"]')).toHaveTextContent('No matches');
+      expect(document.querySelector('[data-slot="empty-state"]')).not.toBeInTheDocument();
+      group.unmount();
+
+      const pattern = renderAt('/pattern/currency?q=zzzz');
+      expect(screen.getByTestId('common-patterns-viewer')).toHaveTextContent('Patterns: currency');
+      expect(screen.getByTestId('common-patterns-viewer')).toHaveTextContent('Search: none');
+      pattern.unmount();
+
+      // SingleClassViewer decides for itself whether the class matches
+      renderAt('/class/RealEstateClass?q=zzzz');
+      expect(screen.getByTestId('single-class-viewer')).toHaveTextContent('Class: RealEstateClass');
+    });
+
+    it('should pass the search term to a data group and a pattern the query matches', () => {
+      const group = renderAt('/group/Test%20Data%20Group?q=test');
+      expect(screen.getByTestId('data-group-viewer')).toHaveTextContent('Search: test');
+      group.unmount();
+
+      renderAt('/pattern/currency?q=test');
+      expect(screen.getByTestId('common-patterns-viewer')).toHaveTextContent('Search: test');
+    });
+
+    it('should name the entry in the tab title on entry routes only', () => {
+      document.title = 'Elephant Lexicon';
+
+      const list = renderAt();
+      expect(document.title).toBe('Elephant Lexicon');
+      list.unmount();
+
+      const entry = renderAt('/class/RealEstateClass');
+      expect(document.title).toBe('RealEstateClass · Elephant Lexicon');
+      entry.unmount();
+      expect(document.title).toBe('Elephant Lexicon');
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle empty tags array', () => {
-      mockDataService.getTags.mockReturnValue([]);
-
-      renderWithRouter(<AllClassesViewer />);
-
-      // Should still show "All Classes" option
-      expect(screen.getByText('All Classes')).toBeInTheDocument();
-    });
-
     it('should handle empty classes array', () => {
       mockDataService.getClassesForTag.mockReturnValue([]);
       mockDataService.filterClassesForSearch.mockReturnValue([]);
 
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       // When there are no classes, it should show "0 classes" in the results count
       expect(screen.getByText(/0 classes/)).toBeInTheDocument();
+      // ... and the next section leads, so its first entry is the one shown
+      expect(sidebar().queryByRole('heading', { name: 'Classes' })).not.toBeInTheDocument();
+      expect(screen.getByTestId('data-group-viewer')).toHaveTextContent(
+        'DataGroups: Test Data Group'
+      );
     });
 
     it('should handle empty data groups array', () => {
       mockDataService.getDataGroupsForTag.mockReturnValue([]);
       mockDataService.filterDataGroupsForSearch.mockReturnValue([]);
 
-      renderWithRouter(<AllClassesViewer />);
+      renderAt();
 
       // When there are no data groups, it should still show classes
       expect(screen.getByText(/classes/)).toBeInTheDocument();
+      expect(sidebar().queryByRole('heading', { name: 'Data groups' })).not.toBeInTheDocument();
+      expect(sidebar().getByRole('link', { name: 'BlockchainClass' })).toBeInTheDocument();
     });
   });
 });

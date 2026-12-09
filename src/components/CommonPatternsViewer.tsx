@@ -1,140 +1,115 @@
 import React, { useEffect, useState } from 'react';
 import { CommonPattern } from '../types/lexicon';
 import { toggleInSet } from '../utils/toggleInSet';
+import { useCopyToClipboard } from '../utils/useCopyToClipboard';
 import HighlightedText from './HighlightedText';
+import CardHeader from './CardHeader';
+import CopyButton from './CopyButton';
+import { ItemList, Item, ItemBody } from './ItemList';
+
+const labelClass = 'text-sm font-semibold text-muted-foreground';
 
 interface CommonPatternsViewerProps {
   patterns: CommonPattern[];
   searchTerm?: string;
+  /** While searching, expand the first (best) result. False when another section holds the top hit. */
+  expandTopHit?: boolean;
+  /** The detail pane: every pattern open, with no collapse control. */
+  expandByDefault?: boolean;
 }
 
-const CommonPatternsViewer: React.FC<CommonPatternsViewerProps> = ({ patterns, searchTerm }) => {
-  const [copiedValue, setCopiedValue] = useState<string | null>(null);
+const CommonPatternsViewer: React.FC<CommonPatternsViewerProps> = ({
+  patterns,
+  searchTerm,
+  expandTopHit = true,
+  expandByDefault = false,
+}) => {
+  const [copiedValue, copyToClipboard] = useCopyToClipboard();
   const [expandedPatterns, setExpandedPatterns] = useState<Set<string>>(new Set());
 
-  // Auto-expand matching patterns while searching; collapse when search clears
+  // Auto-expand the top search hit; collapse when search clears
   useEffect(() => {
-    setExpandedPatterns(new Set(searchTerm ? patterns.map(p => p.type) : []));
-  }, [searchTerm, patterns]);
-
-  const copyToClipboard = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedValue(value);
-      setTimeout(() => setCopiedValue(null), 2000);
-    } catch {
-      const textArea = document.createElement('textarea');
-      textArea.value = value;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      setCopiedValue(value);
-      setTimeout(() => setCopiedValue(null), 2000);
-    }
-  };
-
-  const navigateToPattern = (patternType: string) => {
-    const patternElement = document.querySelector(`[data-pattern-type="${patternType}"]`);
-    if (patternElement) {
-      patternElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      patternElement.classList.add('pattern-highlighted');
-      setTimeout(() => {
-        patternElement.classList.remove('pattern-highlighted');
-      }, 2000);
-    }
-  };
+    setExpandedPatterns(
+      new Set(searchTerm && expandTopHit ? patterns.slice(0, 1).map(p => p.type) : [])
+    );
+  }, [searchTerm, patterns, expandTopHit]);
 
   if (patterns.length === 0) {
     return (
-      <div className="no-results">
+      <div data-slot="no-results" className="text-sm text-muted-foreground">
         <p>No common patterns found.</p>
       </div>
     );
   }
 
   return (
-    <div className="lexicon-viewer">
-      <div className="section-separator">
-        <div className="separator-line"></div>
-        <span className="separator-text">Common Patterns & Formats</span>
-        <div className="separator-line"></div>
-      </div>
+    <ItemList>
       {patterns.map(pattern => {
-        const isExpanded = expandedPatterns.has(pattern.type);
+        const isExpanded = expandByDefault || expandedPatterns.has(pattern.type);
         const fmt = pattern.properties.format || pattern.format;
+        const regex = pattern.properties.pattern;
+        const bodyId = `pattern-body-${pattern.type}`;
         return (
-          <div
-            key={pattern.type}
-            className="method-list-item data-group"
-            data-type={pattern.type}
-            data-pattern-type={fmt}
-          >
-            <div className="method-list-item-label">
-              <div className="method-list-item-header">
-                <div className="method-list-item-label-name">
-                  <HighlightedText text={pattern.type} query={searchTerm} />
-                </div>
-                <button
-                  type="button"
-                  className="expand-button"
-                  onClick={() => setExpandedPatterns(prev => toggleInSet(prev, pattern.type))}
-                  aria-label={isExpanded ? 'Collapse' : 'Expand'}
-                >
-                  {isExpanded ? '−' : '+'}
-                </button>
-              </div>
-            </div>
+          <Item key={pattern.type} data-type={pattern.type}>
+            <CardHeader
+              name={pattern.type}
+              title={<HighlightedText text={pattern.type} query={searchTerm} />}
+              meta={pattern.properties.type}
+              description={pattern.properties.description}
+              isExpanded={isExpanded}
+              onToggle={
+                expandByDefault
+                  ? undefined
+                  : () => setExpandedPatterns(prev => toggleInSet(prev, pattern.type))
+              }
+              bodyId={bodyId}
+            />
             {isExpanded && (
-              <div className="method-list-item-content">
-                <div className="pattern-description" style={{ marginBottom: 16 }}>
+              <ItemBody id={bodyId} className="space-y-4">
+                <p className="max-w-[68ch] text-[17px] leading-relaxed text-pretty">
                   <HighlightedText text={pattern.properties.description} query={searchTerm} />
-                </div>
-                {fmt && (
-                  <div className="pattern-format" style={{ marginBottom: 16 }}>
-                    <span className="format-label">Format:</span>
-                    <button
-                      type="button"
-                      className={`format-value ${copiedValue === fmt ? 'format-value-copied' : ''}`}
-                      onClick={() => {
-                        copyToClipboard(fmt);
-                        navigateToPattern(fmt);
-                      }}
-                      title="Click to copy format and navigate to pattern"
-                      style={{ marginLeft: 8 }}
-                    >
-                      {copiedValue === fmt ? (
-                        '✓ Copied!'
-                      ) : (
-                        <HighlightedText text={fmt} query={searchTerm} />
-                      )}
-                    </button>
-                  </div>
+                </p>
+                {(fmt || regex) && (
+                  <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2">
+                    {fmt && (
+                      <>
+                        <dt className={labelClass}>Format:</dt>
+                        <dd>
+                          <CopyButton
+                            value={fmt}
+                            copiedValue={copiedValue}
+                            onCopy={copyToClipboard}
+                            title="Click to copy format to clipboard"
+                          >
+                            <HighlightedText text={fmt} query={searchTerm} />
+                          </CopyButton>
+                        </dd>
+                      </>
+                    )}
+                    {regex && (
+                      <>
+                        <dt className={labelClass}>Pattern:</dt>
+                        <dd>
+                          <CopyButton
+                            mono
+                            value={regex}
+                            copiedValue={copiedValue}
+                            onCopy={copyToClipboard}
+                            title="Click to copy pattern to clipboard"
+                          >
+                            <HighlightedText text={regex} query={searchTerm} />
+                          </CopyButton>
+                        </dd>
+                      </>
+                    )}
+                  </dl>
                 )}
-                {pattern.properties.pattern && (
-                  <div className="pattern-regex">
-                    <span className="pattern-label">Pattern:</span>
-                    <button
-                      type="button"
-                      className={`pattern-value ${copiedValue === pattern.properties.pattern ? 'pattern-value-copied' : ''}`}
-                      onClick={() => copyToClipboard(pattern.properties.pattern!)}
-                      title="Click to copy pattern to clipboard"
-                      style={{ marginLeft: 8 }}
-                    >
-                      {copiedValue === pattern.properties.pattern ? (
-                        '✓ Copied!'
-                      ) : (
-                        <HighlightedText text={pattern.properties.pattern} query={searchTerm} />
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
+              </ItemBody>
             )}
-          </div>
+          </Item>
         );
       })}
-    </div>
+    </ItemList>
   );
 };
 

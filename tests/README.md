@@ -10,15 +10,24 @@ This project uses **Vitest** with **React Testing Library** for comprehensive te
 tests/
 ├── setup.ts              # Global test setup and mocks
 ├── mockData.ts           # Shared mock data for tests
-├── services/             # Service layer tests
-│   └── dataService.test.ts
-├── components/           # Component tests
+├── services/             # dataService, searchService, search ranking
+├── components/           # The detail components, rendered on their own
+│   ├── CardHeader.test.tsx            # Entry header: h3 + link + toggle in a list, h2 in the detail pane
 │   ├── LexiconClassViewer.test.tsx
-│   └── NavigationHeader.test.tsx
-└── pages/               # Page component tests
-    ├── AllClassesViewer.test.tsx
-    └── SingleClassViewer.test.tsx
+│   ├── DataGroupViewer.test.tsx
+│   └── CommonPatternsViewer.test.tsx
+├── pages/                # The shell and the class detail
+│   ├── AllClassesViewer*.test.tsx     # Sidebar, search, URL state (?q=&tag=), layout, edge cases
+│   ├── SingleClassViewer*.test.tsx    # Class detail, relationship lists, property anchors
+│   └── accessibility.test.tsx         # Whole <App /> on real data
+└── api/, model/, pipelines/, schema/, scripts/   # Schema generation and publishing
 ```
+
+## Page Structure Under Test
+
+`/`, `/class/:name`, `/group/:name` and `/pattern/:name` all render one shell (`AllClassesViewer`): the header with the search, the `Lexicon` sidebar that links to every class, data group and pattern, and `<main>` with the one entry on show (at `/`, the first one listed). Nothing expands in the sidebar; `LexiconClassViewer`, `DataGroupViewer` and `CommonPatternsViewer` only collapse when rendered without `expandByDefault`.
+
+`accessibility.test.tsx` checks each of those routes for the landmarks, a single h1, a heading outline that never skips a level, an accessible name on every control, `aria-current="page"` on the sidebar link of the entry on show, and the result count announced in `#live-region` once typing settles.
 
 ## Available Scripts
 
@@ -37,7 +46,6 @@ tests/
 - Covers fuzzy search, filtering, and data group handling
 
 ### Component Tests
-- 🔄 **In Progress** - Some tests implemented but need Router mocking fixes
 - Tests basic rendering, props, user interactions
 - Uses React Testing Library for realistic user behavior testing
 - Mocks external dependencies and browser APIs
@@ -70,14 +78,19 @@ Global mocks in `tests/setup.ts`:
 ```typescript
 // Render with Router context
 const renderWithRouter = (component: React.ReactElement) => {
-  return render(<BrowserRouter>{component}</BrowserRouter>);
+  return render(<MemoryRouter>{component}</MemoryRouter>);
 };
 
-// Test user interactions
-fireEvent.click(screen.getByRole('button', { name: /expand/i }));
-await waitFor(() => {
-  expect(screen.getByText('Properties:')).toBeInTheDocument();
-});
+// A component in a list starts collapsed
+fireEvent.click(screen.getByRole('button', { name: 'Expand property' }));
+expect(screen.getByText('Properties:')).toBeInTheDocument();
+
+// A whole page: render <App /> at a route
+render(
+  <MemoryRouter initialEntries={['/class/property']}>
+    <App />
+  </MemoryRouter>
+);
 ```
 
 ## GitHub Actions Integration
@@ -91,11 +104,9 @@ Coverage reports are uploaded as artifacts and can integrate with Codecov.
 
 ## Future Improvements
 
-1. **Fix Router Mocking** - Resolve React Router v7 compatibility issues
-2. **Integration Tests** - Add end-to-end testing with Playwright
-3. **Visual Testing** - Add component snapshot tests
-4. **Performance Testing** - Add tests for large dataset handling
-5. **Accessibility Testing** - Add automated a11y checks
+1. **Integration Tests** - Add end-to-end testing with Playwright
+2. **Visual Testing** - Add component snapshot tests
+3. **Performance Testing** - Add tests for large dataset handling
 
 ## Running Tests Locally
 
@@ -103,11 +114,11 @@ Coverage reports are uploaded as artifacts and can integrate with Codecov.
 # Install dependencies
 npm install
 
-# Run all working tests
-npm run test:run -- tests/services/
+# Run one file or folder
+npm run test:run -- tests/pages/accessibility.test.tsx
 
 # Run with coverage
-npm run test:coverage -- tests/services/
+npm run test:coverage
 
 # Start test UI
 npm run test:ui

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   LexiconClass,
   LexiconTag,
@@ -9,26 +10,142 @@ import {
 import { schemaService, extractHTTPRequestRules } from '../services/schemaService';
 import dataService from '../services/dataService';
 import { toggleInSet } from '../utils/toggleInSet';
+import { useCopyToClipboard } from '../utils/useCopyToClipboard';
+import { ChevronDownIcon, ExternalLinkIcon, ScaleIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import HighlightedText from './HighlightedText';
+import CardHeader from './CardHeader';
+import ClassLink from './ClassLink';
+import CopyButton from './CopyButton';
+import { ItemList, Item, ItemBody } from './ItemList';
 
 interface LexiconClassViewerProps {
   classes: LexiconClass[];
   searchTerm?: string;
+  /** Single-class page: every class stays expanded and has no collapse control. */
   expandByDefault?: boolean;
+  /** While searching, expand the first (best) result. False when another section holds the top hit. */
+  expandTopHit?: boolean;
 }
 
-const AUTO_EXPAND_LIMIT = 5;
 const SEARCH_ENUM_PREVIEW_LIMIT = 12;
 const BROWSE_ENUM_PREVIEW_LIMIT = 50;
 const BROWSE_ENUM_INITIAL_COUNT = 24;
 
 const getClassKey = (cls: LexiconClass): string => `${cls.container_name}/${cls.type}`;
 
+const fieldLabel = 'text-[13px] font-semibold text-muted-foreground';
+const rows = 'divide-y divide-divider border-t border-divider';
+// A property set like a dictionary entry: from md up the term hangs in its own column,
+// and everything that defines it runs beside it
+const entryRow =
+  'flow-root space-y-2 px-2 py-4 md:[&>*:first-child]:float-left md:[&>*:first-child]:w-68 md:[&>*:not(:first-child)]:ml-76';
+const nestedRows = 'divide-y divide-divider border-l border-divider pl-4';
+const prose = 'max-w-[75ch] text-sm text-muted-foreground';
+const linkText =
+  'rounded-sm text-[13px] underline decoration-border underline-offset-4 hover:decoration-foreground';
+const patternTypes = new Set(dataService.getAllCommonPatterns().map(pattern => pattern.type));
+const typeText = 'text-[13px] break-words text-muted-foreground';
+const metaRow = 'flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm';
+const ruleTerm = 'font-semibold text-foreground';
+
+/** A labelled line under a property name: "Pattern:", "Format:", "Possible Values:". */
+const Field = ({ label, children }: { label: React.ReactNode; children: React.ReactNode }) => (
+  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5">
+    <span className={fieldLabel}>{label}</span>
+    {children}
+  </div>
+);
+
+const ToggleIcon = ({ open }: { open: boolean }) => (
+  <ChevronDownIcon
+    aria-hidden="true"
+    className={cn('transition-transform', open && 'rotate-180')}
+  />
+);
+
+/** The collapsed "Deprecated Properties:" / "Deprecated Relationships:" tail of a list. */
+const DeprecatedSection = ({
+  label,
+  noun,
+  as: Heading,
+  open,
+  onToggle,
+  children,
+}: {
+  label: string;
+  /** The level of the list's own heading. */
+  as: 'h3' | 'h4';
+  noun: 'properties' | 'relationships';
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) => (
+  <div>
+    <div className="flex items-center gap-1 px-2 py-1">
+      <Heading className="text-sm font-bold">{label}</Heading>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        data-slot={`deprecated-${noun}-toggle`}
+        aria-expanded={open}
+        onClick={onToggle}
+        aria-label={`${open ? 'Collapse' : 'Expand'} deprecated ${noun}`}
+      >
+        <ToggleIcon open={open} />
+      </Button>
+    </div>
+    {open && <div className={rows}>{children}</div>}
+  </div>
+);
+
+/** A schema or example on IPFS: the gateway link and the CID to copy. */
+const IpfsLinks = ({
+  href,
+  cid,
+  name,
+  kind,
+  copiedValue,
+  onCopy,
+}: {
+  href: string;
+  cid: string;
+  name: string;
+  kind: 'schema' | 'example';
+  copiedValue: string | null;
+  onCopy: (value: string) => void;
+}) => (
+  <>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+      title={`Download ${kind} from IPFS`}
+      aria-label={`Download from IPFS: ${name} ${kind}`}
+    >
+      Download from IPFS
+      <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+    </a>
+    <CopyButton mono value={cid} copiedValue={copiedValue} onCopy={onCopy}>
+      CID: {cid}
+    </CopyButton>
+  </>
+);
+
 const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   classes,
   searchTerm,
   expandByDefault = false,
+  expandTopHit = true,
 }) => {
+  const { search } = useLocation();
+  // Body headings sit one level under the entry's name: an h2 in the detail pane, an h3 in a list
+  const Section = expandByDefault ? 'h3' : 'h4';
+  const SubSection = expandByDefault ? 'h4' : 'h5';
   const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set());
   const [showAllFieldsClasses, setShowAllFieldsClasses] = useState<Set<string>>(new Set());
   const [expandedEnumLists, setExpandedEnumLists] = useState<Set<string>>(new Set());
@@ -40,41 +157,25 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   const [expandedDeprecatedRelationships, setExpandedDeprecatedRelationships] = useState<
     Set<string>
   >(new Set());
-  const [copiedValue, setCopiedValue] = useState<string | null>(null);
+  const [copiedValue, copyToClipboard] = useCopyToClipboard();
   const [schemaManifest, setSchemaManifest] = useState<Record<string, { ipfsCid: string }>>({});
   const [isBlockchainClass, setIsBlockchainClass] = useState<Set<string>>(new Set());
   const validationRulesRef = useRef<HTMLElement>(null);
 
-  // Auto-expand top classes with matches and reveal matched deprecated items
+  // Auto-expand the top search hit and reveal matched deprecated items
   useEffect(() => {
     const newExpanded = new Set<string>();
     const newExpandedDeprecatedProps = new Set<string>();
     const newExpandedDeprecatedValues = new Set<string>();
     const newExpandedDeprecatedRels = new Set<string>();
 
-    if (expandByDefault) {
-      classes.forEach(cls => {
-        newExpanded.add(getClassKey(cls));
-      });
-    }
-
     if (searchTerm) {
-      let expandedCount = 0;
+      const topHit = expandTopHit && classes.find(cls => !cls.is_deprecated);
+      if (topHit) newExpanded.add(getClassKey(topHit));
 
       classes.forEach(cls => {
         const clsKey = getClassKey(cls);
         const matches = cls._searchMatches || [];
-        const hasInnerMatches = matches.some(m => m.type !== 'class' || m.field === 'description');
-
-        if (
-          !expandByDefault &&
-          !cls.is_deprecated &&
-          hasInnerMatches &&
-          expandedCount < AUTO_EXPAND_LIMIT
-        ) {
-          newExpanded.add(clsKey);
-          expandedCount++;
-        }
 
         matches.forEach(m => {
           if (m.type === 'property') {
@@ -105,7 +206,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
     setExpandedDeprecatedRelationships(newExpandedDeprecatedRels);
     setShowAllFieldsClasses(new Set());
     setExpandedEnumLists(new Set());
-  }, [searchTerm, classes, expandByDefault]);
+  }, [searchTerm, classes, expandTopHit]);
 
   // Load schema manifest and blockchain classes
   useEffect(() => {
@@ -125,54 +226,32 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
     };
   }, []);
 
-  const copyToClipboard = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedValue(value);
-      setTimeout(() => setCopiedValue(null), 2000);
-    } catch {
-      const textArea = document.createElement('textarea');
-      textArea.value = value;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      setCopiedValue(value);
-      setTimeout(() => setCopiedValue(null), 2000);
-    }
+  // A format that has a Common Pattern of its own links to it; any other is plain text
+  const renderFormat = (format: string, highlighted?: React.ReactNode) => {
+    // Pattern types are snake_case; some formats are spelled with a dash ("ipfs-uri")
+    const patternType = format.replace(/-/g, '_');
+    return patternTypes.has(patternType) ? (
+      <Link className={linkText} to={{ pathname: `/pattern/${patternType}`, search }}>
+        {highlighted || format}
+      </Link>
+    ) : (
+      <span className="text-[13px]">{highlighted || format}</span>
+    );
   };
 
-  const scrollToCommonPattern = (format: string) => {
-    const patternsSection = document.querySelector('.patterns-section');
-
-    if (patternsSection) {
-      patternsSection.scrollIntoView({ behavior: 'smooth' });
-      setTimeout(() => {
-        const patternCards = document.querySelectorAll('.pattern-card');
-
-        patternCards.forEach(card => {
-          const patternName = card.querySelector('.pattern-name')?.textContent;
-
-          const formatToTypeMap: { [key: string]: string } = {
-            currency: 'currency',
-            currancy: 'currency',
-            date: 'date',
-            uri: 'uri',
-            'ipfs-uri': 'ipfs_uri',
-            ipfs_uri: 'ipfs_uri',
-            rate_percent: 'rate_percent',
-          };
-
-          const expectedType = formatToTypeMap[format];
-
-          if (patternName === expectedType) {
-            card.classList.add('pattern-highlighted');
-            setTimeout(() => card.classList.remove('pattern-highlighted'), 3000);
-          }
-        });
-      }, 500);
-    }
-  };
+  const renderEnumChip = (value: string, idx: number, highlight: boolean, className?: string) => (
+    <CopyButton
+      key={idx}
+      data-slot="enum-value"
+      icon={false}
+      className={className}
+      value={value}
+      copiedValue={copiedValue}
+      onCopy={copyToClipboard}
+    >
+      {highlight ? <HighlightedText text={value} query={searchTerm} /> : value}
+    </CopyButton>
+  );
 
   const matchesOf = (cls: LexiconClass): SearchMatch[] => (searchTerm && cls._searchMatches) || [];
 
@@ -263,7 +342,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
     condition: string;
     requirement: string | null;
     restriction: string | null;
-    icon: string;
   }> => {
     if (!Array.isArray(cls.allOf) || cls.allOf.length === 0) {
       return [];
@@ -274,7 +352,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       condition: string;
       requirement: string | null;
       restriction: string | null;
-      icon: string;
     }> = [];
 
     for (const entry of cls.allOf) {
@@ -323,7 +400,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
           nullOnlyFields.length > 0
             ? `Must be omitted or null: ${nullOnlyFields.join(', ')}`
             : null,
-        icon: '⚖️',
       });
     }
 
@@ -335,7 +411,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
   const renderClass = (cls: LexiconClass) => {
     const clsKey = getClassKey(cls);
-    const isExpanded = expandedClasses.has(clsKey);
+    const isExpanded = expandByDefault || expandedClasses.has(clsKey);
     const showAllFields = showAllFieldsClasses.has(clsKey);
     const matches = matchesOf(cls);
 
@@ -365,6 +441,13 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
     const totalPropCount = Object.keys(cls.properties || {}).length;
     const totalRelCount = Object.keys(cls.relationships || {}).length;
+    const activePropCount = Object.keys(cls.properties || {}).filter(
+      propName => cls.deprecated_properties?.[propName] !== true
+    ).length;
+    const activeRelCount = Object.keys(cls.relationships || {}).filter(
+      relName => cls.deprecated_relationships?.[relName] !== true
+    ).length;
+    const bodyId = `class-body-${clsKey}`;
     const filterFields = !showAllFields && matchedPropsSet.size + matchedRelsSet.size > 0;
     const isFilteringFields =
       filterFields &&
@@ -375,59 +458,59 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       !filterFields || matchedRelsSet.has(relName);
 
     return (
-      <div
-        key={clsKey}
-        className={`method-list-item ${cls.is_deprecated ? 'method-list-item-deprecated' : ''}`}
-        data-type={cls.type}
-      >
-        <div className="method-list-item-label">
-          <div className="method-list-item-header">
-            <div className="method-list-item-label-name">
-              <HighlightedText
-                text={cls.type}
-                query={classNameMatch ? searchTerm : undefined}
-                isFuzzy={Boolean(classNameMatch?.isFuzzy)}
-              />
-            </div>
-            <button
-              type="button"
-              className="expand-button"
-              onClick={() => setExpandedClasses(prev => toggleInSet(prev, clsKey))}
-              aria-label={isExpanded ? 'Collapse' : 'Expand'}
-            >
-              {isExpanded ? '−' : '+'}
-            </button>
-          </div>
-          {matchSummary && <div className="search-match-indicator">{matchSummary}</div>}
-          {cls.is_deprecated && <div className="deprecated-badge">DEPRECATED</div>}
-        </div>
+      <Item key={clsKey} data-type={cls.type}>
+        <CardHeader
+          name={cls.type}
+          title={
+            <HighlightedText
+              text={cls.type}
+              query={classNameMatch ? searchTerm : undefined}
+              isFuzzy={Boolean(classNameMatch?.isFuzzy)}
+            />
+          }
+          to={`/class/${cls.type}`}
+          meta={`${activePropCount} ${activePropCount === 1 ? 'property' : 'properties'}, ${activeRelCount} ${activeRelCount === 1 ? 'relationship' : 'relationships'}`}
+          description={cls.description}
+          isExpanded={isExpanded}
+          onToggle={
+            expandByDefault
+              ? undefined
+              : () => setExpandedClasses(prev => toggleInSet(prev, clsKey))
+          }
+          bodyId={bodyId}
+        >
+          {matchSummary && <Badge>{matchSummary}</Badge>}
+          {cls.is_deprecated && <Badge variant="secondary">DEPRECATED</Badge>}
+        </CardHeader>
         {isExpanded && (
-          <div className="method-list-item-content">
+          <ItemBody id={bodyId} className="space-y-5">
             {searchTerm && (isFilteringFields || showAllFields) && (
-              <div className="search-card-toolbar">
-                <span className="search-card-toolbar-label">
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <span className="text-sm text-muted-foreground">
                   {showAllFields ? 'Showing full class' : 'Showing matching fields only'}
                 </span>
-                <button
+                <Button
                   type="button"
-                  className="search-show-all-toggle"
+                  variant="link"
+                  size="sm"
+                  data-slot="search-show-all-toggle"
+                  className="px-0"
+                  aria-expanded={showAllFields}
                   onClick={() => setShowAllFieldsClasses(prev => toggleInSet(prev, clsKey))}
                 >
                   {showAllFields ? 'Show matches only' : 'Show full class'}
-                </button>
+                </Button>
               </div>
             )}
 
             {cls.description && (
-              <div className="class-description-section">
-                <div className="class-description">
-                  {classDescMatch ? (
-                    <HighlightedText text={cls.description} query={searchTerm} />
-                  ) : (
-                    cls.description
-                  )}
-                </div>
-              </div>
+              <p className="max-w-[68ch] text-[17px] leading-relaxed text-pretty">
+                {classDescMatch ? (
+                  <HighlightedText text={cls.description} query={searchTerm} />
+                ) : (
+                  cls.description
+                )}
+              </p>
             )}
 
             {(() => {
@@ -447,164 +530,114 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
               if (!hasBoilerplate) return null;
 
               const boilerplateContent = (
-                <>
+                <div className="space-y-3">
                   {cls.source_url && (
-                    <div className="class-source-section">
-                      <div className="class-source">
-                        <span className="source-label">Source URL:</span>
-                        <div className="source-details">
-                          <span className="source-type">Type: {cls.source_url.type}</span>
-                          <span className="source-format">Format: {cls.source_url.format}</span>
-                        </div>
-                        {cls.source_url.comment && (
-                          <div className="source-description">{cls.source_url.comment}</div>
-                        )}
+                    <div className="space-y-1 text-sm">
+                      <div className={metaRow}>
+                        <span className="font-semibold">Source URL:</span>
+                        <span className="text-muted-foreground">Type: {cls.source_url.type}</span>
+                        <span className="text-muted-foreground">
+                          Format: {cls.source_url.format}
+                        </span>
                       </div>
+                      {cls.source_url.comment && <p className={prose}>{cls.source_url.comment}</p>}
                     </div>
                   )}
 
                   {hasJsonSchema && (
-                    <div className="json-schema-section">
-                      <div className="json-schema-link">
-                        <span className="json-schema-label">JSON Schema:</span>
-                        <a
-                          href={schemaService.getIPFSUrl(schemaManifest[cls.type].ipfsCid)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ipfs-download-link"
-                          title="Download schema from IPFS"
-                        >
-                          📥 Download from IPFS
-                        </a>
-                        <button
-                          type="button"
-                          className={`cid-copy-button ${copiedValue === schemaManifest[cls.type].ipfsCid ? 'cid-copy-button-copied' : ''}`}
-                          onClick={() => copyToClipboard(schemaManifest[cls.type].ipfsCid)}
-                          title="Click to copy CID to clipboard"
-                        >
-                          {copiedValue === schemaManifest[cls.type].ipfsCid
-                            ? '✓ Copied!'
-                            : `CID: ${schemaManifest[cls.type].ipfsCid}`}
-                        </button>
-                      </div>
+                    <div className={metaRow}>
+                      <span className="font-semibold">JSON Schema:</span>
+                      <IpfsLinks
+                        href={schemaService.getIPFSUrl(schemaManifest[cls.type].ipfsCid)}
+                        cid={schemaManifest[cls.type].ipfsCid}
+                        name={cls.type}
+                        kind="schema"
+                        copiedValue={copiedValue}
+                        onCopy={copyToClipboard}
+                      />
                     </div>
                   )}
 
                   {hasSingleExample && (
-                    <div className="json-example-section">
-                      <div className="json-example-link">
-                        <span className="json-example-label">JSON Example:</span>
-                        <a
-                          href={schemaService.getIPFSUrl(
-                            schemaManifest[`${cls.type}_example`].ipfsCid
-                          )}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ipfs-download-link"
-                          title="Download example from IPFS"
-                        >
-                          📥 Download from IPFS
-                        </a>
-                        <button
-                          type="button"
-                          className={`cid-copy-button ${copiedValue === schemaManifest[`${cls.type}_example`].ipfsCid ? 'cid-copy-button-copied' : ''}`}
-                          onClick={() =>
-                            copyToClipboard(schemaManifest[`${cls.type}_example`].ipfsCid)
-                          }
-                          title="Click to copy CID to clipboard"
-                        >
-                          {copiedValue === schemaManifest[`${cls.type}_example`].ipfsCid
-                            ? '✓ Copied!'
-                            : `CID: ${schemaManifest[`${cls.type}_example`].ipfsCid}`}
-                        </button>
-                      </div>
+                    <div className={metaRow}>
+                      <span className="font-semibold">JSON Example:</span>
+                      <IpfsLinks
+                        href={schemaService.getIPFSUrl(
+                          schemaManifest[`${cls.type}_example`].ipfsCid
+                        )}
+                        cid={schemaManifest[`${cls.type}_example`].ipfsCid}
+                        name={cls.type}
+                        kind="example"
+                        copiedValue={copiedValue}
+                        onCopy={copyToClipboard}
+                      />
                     </div>
                   )}
 
                   {hasMultipleExamples && cls.examples && (
-                    <div className="json-examples-section">
-                      <h4>JSON Examples:</h4>
-                      <div className="examples-list">
-                        {cls.examples.map((example, idx) => {
-                          if (cls.type === 'relationship' && 'type' in example) {
-                            const exampleType = (example as Record<string, unknown>).type as string;
-                            const exampleKey = `${cls.type}_${exampleType}_example`;
-                            const exampleCid = schemaManifest[exampleKey]?.ipfsCid;
+                    <div className="space-y-3">
+                      <Section className="text-sm font-bold">JSON Examples:</Section>
+                      {cls.examples.map((example, idx) => {
+                        if (cls.type === 'relationship' && 'type' in example) {
+                          const exampleType = (example as Record<string, unknown>).type as string;
+                          const exampleKey = `${cls.type}_${exampleType}_example`;
+                          const exampleCid = schemaManifest[exampleKey]?.ipfsCid;
 
-                            if (exampleCid) {
-                              const ipfsUrl = `https://ipfs.filebase.io/ipfs/${exampleCid}`;
-                              return (
-                                <div key={idx} className="example-item">
-                                  <div className="example-header">
-                                    <span className="example-label">{exampleType}:</span>
-                                  </div>
-                                  <div className="example-content">
-                                    <div className="example-ipfs-links">
-                                      <a
-                                        href={ipfsUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="ipfs-download-link"
-                                        title="Download example from IPFS"
-                                      >
-                                        📥 Download from IPFS
-                                      </a>
-                                      <button
-                                        type="button"
-                                        className={`cid-copy-button ${copiedValue === exampleCid ? 'cid-copy-button-copied' : ''}`}
-                                        onClick={() => copyToClipboard(exampleCid)}
-                                        title="Click to copy CID to clipboard"
-                                      >
-                                        {copiedValue === exampleCid
-                                          ? '✓ Copied!'
-                                          : `CID: ${exampleCid}`}
-                                      </button>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            }
+                          if (exampleCid) {
+                            const ipfsUrl = `https://ipfs.filebase.io/ipfs/${exampleCid}`;
+                            return (
+                              <div key={idx} className={metaRow}>
+                                <span className="font-semibold">{exampleType}:</span>
+                                <IpfsLinks
+                                  href={ipfsUrl}
+                                  cid={exampleCid}
+                                  name={exampleType}
+                                  kind="example"
+                                  copiedValue={copiedValue}
+                                  onCopy={copyToClipboard}
+                                />
+                              </div>
+                            );
                           }
+                        }
 
-                          const serialized = JSON.stringify(example, null, 2);
-                          return (
-                            <div key={idx} className="example-item">
-                              <div className="example-header">
-                                <span className="example-label">Example {idx + 1}:</span>
-                                {(() => {
-                                  const desc = (example as Record<string, unknown>).description;
-                                  return typeof desc === 'string' ? (
-                                    <span className="example-description">{desc}</span>
-                                  ) : null;
-                                })()}
-                              </div>
-                              <div className="example-content">
-                                <button
-                                  type="button"
-                                  className={`example-copy-button ${copiedValue === serialized ? 'example-copy-button-copied' : ''}`}
-                                  onClick={() => copyToClipboard(serialized)}
-                                  title="Click to copy example to clipboard"
-                                >
-                                  {copiedValue === serialized ? '✓ Copied!' : 'Copy Example'}
-                                </button>
-                                <div className="example-json">
-                                  <pre>{serialized}</pre>
-                                </div>
-                              </div>
+                        const serialized = JSON.stringify(example, null, 2);
+                        const desc = (example as Record<string, unknown>).description;
+                        return (
+                          <div key={idx} className="space-y-2">
+                            <div className={metaRow}>
+                              <span className="font-semibold">Example {idx + 1}:</span>
+                              {typeof desc === 'string' && (
+                                <span className="text-muted-foreground">{desc}</span>
+                              )}
+                              <CopyButton
+                                value={serialized}
+                                copiedValue={copiedValue}
+                                onCopy={copyToClipboard}
+                                className="ml-auto font-sans font-semibold whitespace-nowrap"
+                                aria-label={`Copy Example ${idx + 1}`}
+                              >
+                                Copy Example
+                              </CopyButton>
                             </div>
-                          );
-                        })}
-                      </div>
+                            <pre className="overflow-x-auto rounded-md bg-secondary p-4 font-mono text-[13px]">
+                              {serialized}
+                            </pre>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
-                </>
+                </div>
               );
 
               if (searchTerm && !showAllFields) {
                 return (
-                  <details className="search-boilerplate-details">
-                    <summary>Schema &amp; Examples</summary>
-                    <div className="search-boilerplate-content">{boilerplateContent}</div>
+                  <details>
+                    <summary className="cursor-pointer py-2 text-sm font-semibold">
+                      Schema &amp; Examples
+                    </summary>
+                    <div className="mt-2">{boilerplateContent}</div>
                   </details>
                 );
               }
@@ -619,33 +652,36 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
               return (
                 <section
-                  className="validation-rules-section"
+                  className="space-y-2"
                   ref={validationRulesRef}
                   aria-label="Validation Rules"
                 >
-                  <h4>Validation Rules:</h4>
-                  <div className="validation-rules-list">
+                  <Section className="text-sm font-bold">Validation Rules:</Section>
+                  <div className={`-mx-2 ${rows}`}>
                     {conditionalRules.map((rule, ruleIdx) => (
-                      <div key={ruleIdx} className="validation-rule-card">
-                        <div className="validation-rule-header">
-                          <span className="validation-rule-icon">{rule.icon}</span>
-                          <span className="validation-rule-method">{rule.title}</span>
+                      <div
+                        key={ruleIdx}
+                        className="space-y-1 px-2 py-3 text-sm text-muted-foreground"
+                      >
+                        <div className="flex items-center gap-2">
+                          <ScaleIcon aria-hidden="true" className="size-4 shrink-0" />
+                          <span className="text-[13px] font-semibold break-words text-foreground">
+                            {rule.title}
+                          </span>
                         </div>
-                        <div className="validation-rule-content">
-                          <div className="validation-rule-condition">
-                            <strong>Condition:</strong> {rule.condition}
+                        <div>
+                          <strong className={ruleTerm}>Condition:</strong> {rule.condition}
+                        </div>
+                        {rule.requirement && (
+                          <div>
+                            <strong className={ruleTerm}>Required:</strong> {rule.requirement}
                           </div>
-                          {rule.requirement && (
-                            <div className="validation-rule-requirement">
-                              <strong>Required:</strong> {rule.requirement}
-                            </div>
-                          )}
-                          {rule.restriction && (
-                            <div className="validation-rule-restriction">
-                              <strong>Disallowed:</strong> {rule.restriction}
-                            </div>
-                          )}
-                        </div>
+                        )}
+                        {rule.restriction && (
+                          <div>
+                            <strong className={ruleTerm}>Disallowed:</strong> {rule.restriction}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -681,7 +717,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 propData: LexiconProperty,
                 isDeprecated: boolean = false
               ) => {
-                const isMatchedProperty = matchedPropsSet.has(propName);
                 const propNameMatch = findMatch(cls, 'property', 'name', propName);
                 const typeMatch = findMatch(cls, 'property', 'type', propName);
                 const patternMatch = findMatch(cls, 'property', 'pattern', propName);
@@ -732,428 +767,354 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 const isDeprecatedValuesExpanded = expandedDeprecatedValues.has(propertyKey);
 
                 return (
-                  <React.Fragment key={propName}>
-                    <div
-                      className={`method-list-item method-list-item-isChild ${isMatchedProperty ? 'property-matched' : ''} ${isDeprecated ? 'property-deprecated' : ''}`}
-                    >
-                      <div className="method-list-item-label">
-                        <div className="method-list-item-label-name">
-                          <span className="property-name">
-                            {propNameMatch ? (
-                              <HighlightedText
-                                text={propName}
-                                query={searchTerm}
-                                isFuzzy={Boolean(propNameMatch.isFuzzy)}
-                              />
-                            ) : (
-                              propName
-                            )}
-                          </span>
-                          {cls.required?.includes(propName) && (
-                            <span className="required-badge" title="This field is required">
-                              Required
-                            </span>
+                  <div
+                    key={propName}
+                    // Deep-link target on the class page only: the lists can show a type twice
+                    id={expandByDefault ? `${cls.type}-${propName}` : undefined}
+                    className={entryRow}
+                  >
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="inline-flex items-baseline md:basis-full">
+                        <span
+                          data-slot="property-name"
+                          className={cn(
+                            'text-[15px] font-bold break-words',
+                            isDeprecated && 'text-muted-foreground'
                           )}
-                        </div>
-                        <div className="method-list-item-label-type">
-                          <span className="property-type-label">Data Type</span>
-                          <span className="property-type-value">
-                            {typeMatch ? (
-                              <HighlightedText
-                                text={formatPropertyType(propData.type)}
-                                query={searchTerm}
-                              />
-                            ) : (
-                              formatPropertyType(propData.type)
-                            )}
-                          </span>
-                        </div>
-                        {activeEnums.length > 0 && (
-                          <div className="method-list-item-label-enum">
-                            <span className="enum-label">
-                              Possible Values
-                              {!isEnumListExpanded && showingMatchedOnly
-                                ? ` (${visibleActiveEnums.length} matching of ${activeEnums.length})`
-                                : activeEnums.length > BROWSE_ENUM_PREVIEW_LIMIT
-                                  ? ` (${activeEnums.length})`
-                                  : ''}
-                              :
-                            </span>
-                            <div className="enum-values">
-                              {visibleActiveEnums.map((value, idx) => (
-                                <button
-                                  type="button"
-                                  key={idx}
-                                  className={`enum-value ${copiedValue === value ? 'enum-value-copied' : ''}`}
-                                  onClick={() => copyToClipboard(value)}
-                                  title="Click to copy to clipboard"
-                                >
-                                  {copiedValue === value ? (
-                                    '✓ Copied!'
-                                  ) : matchedEnumSet.has(value) ? (
-                                    <HighlightedText text={value} query={searchTerm} />
-                                  ) : (
-                                    value
-                                  )}
-                                </button>
-                              ))}
-                              {canCollapseEnums && (
-                                <button
-                                  type="button"
-                                  className="search-show-all-toggle"
-                                  onClick={() =>
-                                    setExpandedEnumLists(prev => toggleInSet(prev, propertyKey))
-                                  }
-                                >
-                                  {isEnumListExpanded
-                                    ? 'Show fewer'
-                                    : `Show all ${activeEnums.length} values`}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {deprecatedEnums.length > 0 && (
-                          <div className="deprecated-values-section">
-                            <button
-                              type="button"
-                              className="deprecated-values-toggle"
-                              onClick={() =>
-                                setExpandedDeprecatedValues(prev => toggleInSet(prev, propertyKey))
-                              }
-                              aria-label={
-                                isDeprecatedValuesExpanded
-                                  ? 'Collapse deprecated values'
-                                  : 'Expand deprecated values'
-                              }
-                            >
-                              <span className="deprecated-values-label">Deprecated Values:</span>
-                              <span className="deprecated-values-arrow">
-                                {isDeprecatedValuesExpanded ? '−' : '+'}
-                              </span>
-                            </button>
-
-                            {isDeprecatedValuesExpanded && (
-                              <div className="deprecated-values-content">
-                                <div className="enum-values">
-                                  {deprecatedEnums.map((value, idx) => (
-                                    <button
-                                      type="button"
-                                      key={idx}
-                                      className={`enum-value enum-value-deprecated ${copiedValue === value ? 'enum-value-copied' : ''}`}
-                                      onClick={() => copyToClipboard(value)}
-                                      title="Click to copy to clipboard"
-                                    >
-                                      {copiedValue === value ? (
-                                        '✓ Copied!'
-                                      ) : matchedEnumSet.has(value) ? (
-                                        <HighlightedText text={value} query={searchTerm} />
-                                      ) : (
-                                        value
-                                      )}
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {propData.pattern && (
-                          <div className="method-list-item-label-pattern">
-                            <span className="pattern-label">Pattern:</span>
-                            <button
-                              type="button"
-                              className={`pattern-value ${copiedValue === propData.pattern ? 'pattern-value-copied' : ''}`}
-                              onClick={() => copyToClipboard(propData.pattern!)}
-                              title="Click to copy pattern to clipboard"
-                            >
-                              {copiedValue === propData.pattern ? (
-                                '✓ Copied!'
-                              ) : patternMatch ? (
-                                <HighlightedText text={propData.pattern} query={searchTerm} />
-                              ) : (
-                                propData.pattern
-                              )}
-                            </button>
-                          </div>
-                        )}
-                        {propData.format && (
-                          <div className="method-list-item-label-format">
-                            <span className="format-label">Format:</span>
-                            <button
-                              type="button"
-                              className={`format-value format-link ${copiedValue === propData.format ? 'format-value-copied' : ''}`}
-                              onClick={() => scrollToCommonPattern(propData.format!)}
-                              title="Click to view format details in Common Patterns section"
-                            >
-                              {formatMatch ? (
-                                <HighlightedText text={propData.format} query={searchTerm} />
-                              ) : (
-                                propData.format
-                              )}
-                            </button>
-                          </div>
-                        )}
-                        <div className="method-list-item-label-description">
-                          {descMatch && propData.comment ? (
-                            <HighlightedText text={propData.comment} query={searchTerm} />
+                        >
+                          {propNameMatch ? (
+                            <HighlightedText
+                              text={propName}
+                              query={searchTerm}
+                              isFuzzy={Boolean(propNameMatch.isFuzzy)}
+                            />
                           ) : (
-                            propData.comment || ''
+                            propName
                           )}
-                        </div>
-
-                        {propData.type === 'object' && propData.properties && (
-                          <div className="nested-properties-section">
-                            <h5>Properties:</h5>
-                            {Object.entries(propData.properties)
-                              .filter(
-                                ([nestedPropName]) =>
-                                  showAllFields ||
-                                  matchedNestedKeys.size === 0 ||
-                                  matchedNestedKeys.has(nestedPropName)
-                              )
-                              .map(([nestedPropName, nestedPropData]) => {
-                                const { patterns, conditionalPatterns } =
-                                  getPropertyPatterns(nestedPropName);
-                                const isNestedMatched = matchedNestedKeys.has(nestedPropName);
-                                return (
-                                  <div
-                                    key={nestedPropName}
-                                    className={`method-list-item method-list-item-isChild ${isNestedMatched ? 'property-matched' : ''}`}
-                                  >
-                                    <div className="method-list-item-label">
-                                      <span className="method-list-item-label-name">
-                                        {isNestedMatched ? (
-                                          <HighlightedText
-                                            text={nestedPropName}
-                                            query={searchTerm}
-                                            isFuzzy={propertyMatches(cls, propName, 'nested').some(
-                                              m => m.nestedPath === nestedPropName && m.isFuzzy
-                                            )}
-                                          />
-                                        ) : (
-                                          nestedPropName
-                                        )}
-                                      </span>
-                                    </div>
-                                    <div className="method-list-item-label-type">
-                                      <span className="property-type-label">Data Type</span>
-                                      <span className="property-type-value">
-                                        {nestedPropData.oneOf && nestedPropData.oneOf.length > 0
-                                          ? nestedPropData.oneOf
-                                              .map(
-                                                (option: LexiconProperty, _index: number) =>
-                                                  `${option.type}${nestedPropData.oneOf && nestedPropData.oneOf.length - 1 > _index ? ' | ' : ''}`
-                                              )
-                                              .join('')
-                                          : formatPropertyType(nestedPropData.type)}
-                                      </span>
-                                    </div>
-
-                                    {nestedPropData.enum && (
-                                      <div className="method-list-item-label-enum">
-                                        <span className="enum-label">Possible Values:</span>
-                                        <div className="enum-values">
-                                          {nestedPropData.enum
-                                            .filter((value): value is string => value !== null)
-                                            .map((value, idx) => (
-                                              <button
-                                                type="button"
-                                                key={idx}
-                                                className={`enum-value ${copiedValue === value ? 'enum-value-copied' : ''}`}
-                                                onClick={() => copyToClipboard(value)}
-                                                title="Click to copy to clipboard"
-                                              >
-                                                {copiedValue === value ? (
-                                                  '✓ Copied!'
-                                                ) : isNestedMatched ? (
-                                                  <HighlightedText
-                                                    text={value}
-                                                    query={searchTerm}
-                                                  />
-                                                ) : (
-                                                  value
-                                                )}
-                                              </button>
-                                            ))}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {nestedPropData.pattern && (
-                                      <div className="method-list-item-label-pattern">
-                                        <span className="pattern-label">Pattern:</span>
-                                        <button
-                                          type="button"
-                                          className={`pattern-value ${copiedValue === nestedPropData.pattern ? 'pattern-value-copied' : ''}`}
-                                          onClick={() => copyToClipboard(nestedPropData.pattern!)}
-                                          title="Click to copy pattern to clipboard"
-                                        >
-                                          {copiedValue === nestedPropData.pattern
-                                            ? '✓ Copied!'
-                                            : nestedPropData.pattern}
-                                        </button>
-                                      </div>
-                                    )}
-
-                                    {patterns.length > 0 && (
-                                      <div className="method-list-item-label-patterns">
-                                        <span className="pattern-label">Patterns:</span>
-                                        <div className="patterns-list-inline">
-                                          {patterns.map((pattern, patternIndex) => (
-                                            <button
-                                              type="button"
-                                              key={patternIndex}
-                                              className={`pattern-value ${copiedValue === pattern ? 'pattern-value-copied' : ''}`}
-                                              onClick={() => copyToClipboard(pattern)}
-                                              title="Click to copy pattern to clipboard"
-                                            >
-                                              {copiedValue === pattern ? '✓ Copied!' : pattern}
-                                            </button>
-                                          ))}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {conditionalPatterns.length > 0 && (
-                                      <div className="method-list-item-label-description">
-                                        <span className="pattern-label">Rules:</span>
-                                        <div className="rules-list-inline">
-                                          {conditionalPatterns.map(
-                                            (conditionalPattern, patternIndex) => (
-                                              <div key={patternIndex} className="rule-inline">
-                                                {conditionalPattern}
-                                              </div>
-                                            )
-                                          )}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {nestedPropData.format && (
-                                      <div className="method-list-item-label-format">
-                                        <span className="format-label">Format:</span>
-                                        <button
-                                          type="button"
-                                          className={`format-value format-link ${copiedValue === nestedPropData.format ? 'format-value-copied' : ''}`}
-                                          onClick={() =>
-                                            scrollToCommonPattern(nestedPropData.format!)
-                                          }
-                                          title="Click to view format details in Common Patterns section"
-                                        >
-                                          {nestedPropData.format}
-                                        </button>
-                                      </div>
-                                    )}
-
-                                    {nestedPropData.comment && (
-                                      <div className="method-list-item-label-description">
-                                        <span className="pattern-label">Description:</span>
-                                        <div className="description-text">
-                                          {isNestedMatched ? (
-                                            <HighlightedText
-                                              text={nestedPropData.comment}
-                                              query={searchTerm}
-                                            />
-                                          ) : (
-                                            nestedPropData.comment
-                                          )}
-                                        </div>
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                          </div>
+                        </span>
+                        {!cls.is_deprecated && (
+                          <Link
+                            className="-my-2 -mr-2 inline-flex size-9 items-center justify-center rounded-sm text-sm text-muted-foreground hover:text-foreground"
+                            to={{ pathname: `/class/${cls.type}`, hash: `${cls.type}-${propName}` }}
+                            aria-label={`Link to ${propName}`}
+                            title="Link to this property"
+                          >
+                            #
+                          </Link>
                         )}
+                      </span>
+                      <span className={typeText}>
+                        {typeMatch ? (
+                          <HighlightedText
+                            text={formatPropertyType(propData.type)}
+                            query={searchTerm}
+                          />
+                        ) : (
+                          formatPropertyType(propData.type)
+                        )}
+                      </span>
+                      {cls.required?.includes(propName) && (
+                        <Badge variant="flag" title="This field is required">
+                          Required
+                        </Badge>
+                      )}
+                    </div>
+                    {propData.comment && (
+                      <p className={prose}>
+                        {descMatch ? (
+                          <HighlightedText text={propData.comment} query={searchTerm} />
+                        ) : (
+                          propData.comment
+                        )}
+                      </p>
+                    )}
+                    {activeEnums.length > 0 && (
+                      <Field
+                        label={
+                          <>
+                            Possible Values
+                            {!isEnumListExpanded && showingMatchedOnly
+                              ? ` (${visibleActiveEnums.length} matching of ${activeEnums.length})`
+                              : activeEnums.length > BROWSE_ENUM_PREVIEW_LIMIT
+                                ? ` (${activeEnums.length})`
+                                : ''}
+                            :
+                          </>
+                        }
+                      >
+                        {visibleActiveEnums.map((value, idx) =>
+                          renderEnumChip(value, idx, matchedEnumSet.has(value))
+                        )}
+                        {canCollapseEnums && (
+                          <Button
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            data-slot="search-show-all-toggle"
+                            className="-my-1 px-1"
+                            aria-expanded={isEnumListExpanded}
+                            onClick={() =>
+                              setExpandedEnumLists(prev => toggleInSet(prev, propertyKey))
+                            }
+                          >
+                            {isEnumListExpanded
+                              ? 'Show fewer'
+                              : `Show all ${activeEnums.length} values`}
+                          </Button>
+                        )}
+                      </Field>
+                    )}
 
-                        {propData.type === 'object' && propData.patternProperties && (
-                          <div className="pattern-properties-section">
-                            <h5>Pattern Properties:</h5>
-                            {Object.entries(propData.patternProperties).map(
-                              ([pattern, patternProp]) => {
-                                const typedPatternProp = patternProp as LexiconProperty;
-                                return (
-                                  <div key={pattern} className="pattern-property-item">
-                                    <div className="pattern-property-info">
-                                      <span className="pattern-key">
-                                        Pattern: <code>{pattern}</code>
-                                      </span>
-                                      <span className="pattern-property-type">
-                                        {typedPatternProp.type}
-                                      </span>
-                                      {typedPatternProp.comment && (
-                                        <span className="pattern-property-comment">
-                                          {typedPatternProp.comment}
-                                        </span>
-                                      )}
-                                    </div>
+                    {deprecatedEnums.length > 0 && (
+                      <div className="space-y-1.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          data-slot="deprecated-values-toggle"
+                          className={cn('-ml-3.5', fieldLabel)}
+                          aria-expanded={isDeprecatedValuesExpanded}
+                          onClick={() =>
+                            setExpandedDeprecatedValues(prev => toggleInSet(prev, propertyKey))
+                          }
+                          aria-label={
+                            isDeprecatedValuesExpanded
+                              ? 'Collapse deprecated values'
+                              : 'Expand deprecated values'
+                          }
+                        >
+                          <span>Deprecated Values:</span>
+                          <ToggleIcon open={isDeprecatedValuesExpanded} />
+                        </Button>
 
-                                    {typedPatternProp.items && (
-                                      <div className="array-items-info">
-                                        <span className="array-items-label">Array Items:</span>
-                                        <span className="array-items-type">
-                                          {typedPatternProp.items.type}
-                                        </span>
-                                        {typedPatternProp.minItems && (
-                                          <span className="array-min-items">
-                                            Min Items: {typedPatternProp.minItems}
-                                          </span>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              }
+                        {isDeprecatedValuesExpanded && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {deprecatedEnums.map((value, idx) =>
+                              renderEnumChip(
+                                value,
+                                idx,
+                                matchedEnumSet.has(value),
+                                'text-muted-foreground'
+                              )
                             )}
                           </div>
                         )}
                       </div>
-                    </div>
-                  </React.Fragment>
+                    )}
+
+                    {propData.pattern && (
+                      <Field label="Pattern:">
+                        <CopyButton
+                          mono
+                          value={propData.pattern}
+                          copiedValue={copiedValue}
+                          onCopy={copyToClipboard}
+                        >
+                          {patternMatch ? (
+                            <HighlightedText text={propData.pattern} query={searchTerm} />
+                          ) : (
+                            propData.pattern
+                          )}
+                        </CopyButton>
+                      </Field>
+                    )}
+                    {propData.format && (
+                      <Field label="Format:">
+                        {renderFormat(
+                          propData.format,
+                          formatMatch && (
+                            <HighlightedText text={propData.format} query={searchTerm} />
+                          )
+                        )}
+                      </Field>
+                    )}
+
+                    {propData.type === 'object' && propData.properties && (
+                      <div data-slot="nested-properties-section" className="space-y-1">
+                        <SubSection className="text-sm font-bold">Properties:</SubSection>
+                        <div className={nestedRows}>
+                          {Object.entries(propData.properties)
+                            .filter(
+                              ([nestedPropName]) =>
+                                showAllFields ||
+                                matchedNestedKeys.size === 0 ||
+                                matchedNestedKeys.has(nestedPropName)
+                            )
+                            .map(([nestedPropName, nestedPropData]) => {
+                              const { patterns, conditionalPatterns } =
+                                getPropertyPatterns(nestedPropName);
+                              const isNestedMatched = matchedNestedKeys.has(nestedPropName);
+                              return (
+                                <div key={nestedPropName} className="space-y-2 py-2.5">
+                                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                    <span className="text-sm font-bold break-words">
+                                      {isNestedMatched ? (
+                                        <HighlightedText
+                                          text={nestedPropName}
+                                          query={searchTerm}
+                                          isFuzzy={propertyMatches(cls, propName, 'nested').some(
+                                            m => m.nestedPath === nestedPropName && m.isFuzzy
+                                          )}
+                                        />
+                                      ) : (
+                                        nestedPropName
+                                      )}
+                                    </span>
+                                    <span className={typeText}>
+                                      {nestedPropData.oneOf && nestedPropData.oneOf.length > 0
+                                        ? nestedPropData.oneOf
+                                            .map(
+                                              (option: LexiconProperty, _index: number) =>
+                                                `${option.type}${nestedPropData.oneOf && nestedPropData.oneOf.length - 1 > _index ? ' | ' : ''}`
+                                            )
+                                            .join('')
+                                        : formatPropertyType(nestedPropData.type)}
+                                    </span>
+                                  </div>
+
+                                  {nestedPropData.enum && (
+                                    <Field label="Possible Values:">
+                                      {nestedPropData.enum
+                                        .filter((value): value is string => value !== null)
+                                        .map((value, idx) =>
+                                          renderEnumChip(value, idx, isNestedMatched)
+                                        )}
+                                    </Field>
+                                  )}
+
+                                  {nestedPropData.pattern && (
+                                    <Field label="Pattern:">
+                                      <CopyButton
+                                        mono
+                                        value={nestedPropData.pattern}
+                                        copiedValue={copiedValue}
+                                        onCopy={copyToClipboard}
+                                      />
+                                    </Field>
+                                  )}
+
+                                  {patterns.length > 0 && (
+                                    <Field label="Patterns:">
+                                      {patterns.map((pattern, patternIndex) => (
+                                        <CopyButton
+                                          key={patternIndex}
+                                          value={pattern}
+                                          copiedValue={copiedValue}
+                                          onCopy={copyToClipboard}
+                                        />
+                                      ))}
+                                    </Field>
+                                  )}
+
+                                  {conditionalPatterns.length > 0 && (
+                                    <div className="space-y-1">
+                                      <span className={cn('block', fieldLabel)}>Rules:</span>
+                                      {conditionalPatterns.map(
+                                        (conditionalPattern, patternIndex) => (
+                                          <p key={patternIndex} className={prose}>
+                                            {conditionalPattern}
+                                          </p>
+                                        )
+                                      )}
+                                    </div>
+                                  )}
+
+                                  {nestedPropData.format && (
+                                    <Field label="Format:">
+                                      {renderFormat(nestedPropData.format)}
+                                    </Field>
+                                  )}
+
+                                  {nestedPropData.comment && (
+                                    <Field label="Description:">
+                                      <p className={prose}>
+                                        {isNestedMatched ? (
+                                          <HighlightedText
+                                            text={nestedPropData.comment}
+                                            query={searchTerm}
+                                          />
+                                        ) : (
+                                          nestedPropData.comment
+                                        )}
+                                      </p>
+                                    </Field>
+                                  )}
+                                </div>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    )}
+
+                    {propData.type === 'object' && propData.patternProperties && (
+                      <div className="space-y-1">
+                        <SubSection className="text-sm font-bold">Pattern Properties:</SubSection>
+                        <div className={nestedRows}>
+                          {Object.entries(propData.patternProperties).map(
+                            ([pattern, patternProp]) => {
+                              const typedPatternProp = patternProp as LexiconProperty;
+                              return (
+                                <div key={pattern} className="space-y-1.5 py-2.5">
+                                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                    <span className={fieldLabel}>
+                                      Pattern:{' '}
+                                      <code className="font-mono font-normal break-all text-foreground">
+                                        {pattern}
+                                      </code>
+                                    </span>
+                                    <span className={typeText}>{typedPatternProp.type}</span>
+                                    {typedPatternProp.comment && (
+                                      <span className="text-sm text-muted-foreground">
+                                        {typedPatternProp.comment}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {typedPatternProp.items && (
+                                    <Field label="Array Items:">
+                                      <span className="text-[13px]">
+                                        {typedPatternProp.items.type}
+                                      </span>
+                                      {typedPatternProp.minItems && (
+                                        <span className="text-[13px] text-muted-foreground">
+                                          Min Items: {typedPatternProp.minItems}
+                                        </span>
+                                      )}
+                                    </Field>
+                                  )}
+                                </div>
+                              );
+                            }
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               };
 
               return (
-                <div className="properties-section">
-                  <h4>Properties:</h4>
-                  <div className="properties-list">
+                <div className="space-y-2">
+                  <Section className="text-sm font-bold">Properties:</Section>
+                  <div className={`-mx-2 ${rows}`}>
                     {nonDeprecatedProps.map(([propName, propData]) =>
                       renderProperty(propName, propData, false)
                     )}
 
                     {deprecatedProps.length > 0 && (
-                      <div className="deprecated-properties-section">
-                        <div className="deprecated-properties-header">
-                          <h4 className="deprecated-properties-label">Deprecated Properties:</h4>
-                          <button
-                            type="button"
-                            className="deprecated-properties-toggle"
-                            onClick={() =>
-                              setExpandedDeprecatedProperties(prev => toggleInSet(prev, clsKey))
-                            }
-                            aria-label={
-                              expandedDeprecatedProperties.has(clsKey)
-                                ? 'Collapse deprecated properties'
-                                : 'Expand deprecated properties'
-                            }
-                          >
-                            <span className="deprecated-properties-arrow">
-                              {expandedDeprecatedProperties.has(clsKey) ? '−' : '+'}
-                            </span>
-                          </button>
-                        </div>
-
-                        {expandedDeprecatedProperties.has(clsKey) && (
-                          <div className="deprecated-properties-content">
-                            {deprecatedProps.map(([propName, propData]) =>
-                              renderProperty(propName, propData, true)
-                            )}
-                          </div>
+                      <DeprecatedSection
+                        as={Section}
+                        label="Deprecated Properties:"
+                        noun="properties"
+                        open={expandedDeprecatedProperties.has(clsKey)}
+                        onToggle={() =>
+                          setExpandedDeprecatedProperties(prev => toggleInSet(prev, clsKey))
+                        }
+                      >
+                        {deprecatedProps.map(([propName, propData]) =>
+                          renderProperty(propName, propData, true)
                         )}
-                      </div>
+                      </DeprecatedSection>
                     )}
                   </div>
                 </div>
@@ -1168,7 +1129,8 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 shouldShowRelationship(relName)
               );
 
-              if (visibleRels.length === 0) return null;
+              // The class page lists every relationship, inbound and outbound, itself
+              if (visibleRels.length === 0 || expandByDefault) return null;
 
               const nonDeprecatedRels = visibleRels.filter(
                 ([relName]) => !cls.deprecated_relationships?.[relName]
@@ -1182,52 +1144,39 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 relData: LexiconRelationship,
                 isDeprecated: boolean = false
               ) => {
-                const isMatchedRel = matchedRelsSet.has(relName);
                 const relNameMatch = findMatch(cls, 'relationship', 'name', relName);
                 const relDescMatch = findMatch(cls, 'relationship', 'description', relName);
                 const matchedTargets = getMatchedTargetMap(cls, relName);
 
                 return (
-                  <div
-                    key={relName}
-                    className={`method-list-item method-list-item-isChild ${isMatchedRel ? 'property-matched' : ''} ${isDeprecated ? 'relationship-deprecated' : ''}`}
-                  >
-                    <div className="method-list-item-label">
-                      <div className="method-list-item-label-name">
-                        <span className="relationship-name">
-                          {relNameMatch ? (
-                            <HighlightedText
-                              text={relName}
-                              query={searchTerm}
-                              isFuzzy={Boolean(relNameMatch.isFuzzy)}
-                            />
-                          ) : (
-                            relName
-                          )}
-                        </span>
-                      </div>
-                      <div className="method-list-item-label-description">
-                        {relDescMatch && relData.comment ? (
-                          <HighlightedText text={relData.comment} query={searchTerm} />
-                        ) : (
-                          relData.comment || ''
+                  <div key={relName} className="space-y-1.5 px-2 py-3">
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span
+                        data-slot="relationship-name"
+                        className={cn(
+                          'text-[15px] font-bold break-words',
+                          isDeprecated && 'text-muted-foreground'
                         )}
-                      </div>
+                      >
+                        {relNameMatch ? (
+                          <HighlightedText
+                            text={relName}
+                            query={searchTerm}
+                            isFuzzy={Boolean(relNameMatch.isFuzzy)}
+                          />
+                        ) : (
+                          relName
+                        )}
+                      </span>
                       {relData.targets && (
-                        <div className="relationship-targets">
-                          <span className="targets-label">Targets:</span>
-                          <div className="targets-list">
+                        <Field label="Targets:">
+                          <div
+                            data-slot="targets-list"
+                            className="flex flex-wrap gap-x-3 gap-y-1 text-sm"
+                          >
                             {relData.targets.map((target: string, idx: number) => (
-                              <button
-                                type="button"
-                                key={idx}
-                                className={`relationship-target-link ${copiedValue === target ? 'relationship-target-link-copied' : ''}`}
-                                onClick={() => copyToClipboard(target)}
-                                title="Click to copy to clipboard"
-                              >
-                                {copiedValue === target ? (
-                                  '✓ Copied!'
-                                ) : matchedTargets.has(target) ? (
+                              <ClassLink key={idx} name={target}>
+                                {matchedTargets.has(target) ? (
                                   <HighlightedText
                                     text={target}
                                     query={searchTerm}
@@ -1236,76 +1185,72 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                                 ) : (
                                   target
                                 )}
-                              </button>
+                              </ClassLink>
                             ))}
                           </div>
-                        </div>
+                        </Field>
                       )}
                     </div>
+                    {relData.comment && (
+                      <p className={prose}>
+                        {relDescMatch ? (
+                          <HighlightedText text={relData.comment} query={searchTerm} />
+                        ) : (
+                          relData.comment
+                        )}
+                      </p>
+                    )}
                   </div>
                 );
               };
 
               return (
-                <div className="relationships-section">
-                  <h4>Relationships:</h4>
-                  <div className="relationships-list">
+                <div className="space-y-2">
+                  <Section className="text-sm font-bold">Relationships:</Section>
+                  <div data-slot="relationships-list" className={`-mx-2 ${rows}`}>
                     {nonDeprecatedRels.map(([relName, relData]) =>
                       renderRelationship(relName, relData, false)
                     )}
 
                     {deprecatedRels.length > 0 && (
-                      <div className="deprecated-relationships-section">
-                        <div className="deprecated-relationships-header">
-                          <h4 className="deprecated-relationships-label">
-                            Deprecated Relationships:
-                          </h4>
-                          <button
-                            type="button"
-                            className="deprecated-relationships-toggle"
-                            onClick={() =>
-                              setExpandedDeprecatedRelationships(prev => toggleInSet(prev, clsKey))
-                            }
-                            aria-label={
-                              expandedDeprecatedRelationships.has(clsKey)
-                                ? 'Collapse deprecated relationships'
-                                : 'Expand deprecated relationships'
-                            }
-                          >
-                            <span className="deprecated-relationships-arrow">
-                              {expandedDeprecatedRelationships.has(clsKey) ? '−' : '+'}
-                            </span>
-                          </button>
-                        </div>
-
-                        {expandedDeprecatedRelationships.has(clsKey) && (
-                          <div className="deprecated-relationships-content">
-                            {deprecatedRels.map(([relName, relData]) =>
-                              renderRelationship(relName, relData, true)
-                            )}
-                          </div>
+                      <DeprecatedSection
+                        as={Section}
+                        label="Deprecated Relationships:"
+                        noun="relationships"
+                        open={expandedDeprecatedRelationships.has(clsKey)}
+                        onToggle={() =>
+                          setExpandedDeprecatedRelationships(prev => toggleInSet(prev, clsKey))
+                        }
+                      >
+                        {deprecatedRels.map(([relName, relData]) =>
+                          renderRelationship(relName, relData, true)
                         )}
-                      </div>
+                      </DeprecatedSection>
                     )}
                   </div>
                 </div>
               );
             })()}
-          </div>
+          </ItemBody>
         )}
-      </div>
+      </Item>
     );
   };
 
   return (
-    <div className="lexicon-viewer">
-      {nonDeprecatedClasses.map(cls => renderClass(cls))}
+    <div className="space-y-4">
+      {nonDeprecatedClasses.length > 0 && (
+        <ItemList>{nonDeprecatedClasses.map(cls => renderClass(cls))}</ItemList>
+      )}
 
       {deprecatedClasses.length > 0 && (
-        <div className="deprecated-classes-section">
-          <button
+        <div className="space-y-2">
+          <Button
             type="button"
-            className="deprecated-classes-toggle"
+            variant="ghost"
+            size="sm"
+            data-slot="deprecated-classes-toggle"
+            aria-expanded={expandedDeprecatedClasses}
             onClick={() => setExpandedDeprecatedClasses(prev => !prev)}
             aria-label={
               expandedDeprecatedClasses
@@ -1313,16 +1258,12 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 : 'Expand deprecated classes'
             }
           >
-            <span className="deprecated-classes-label">Deprecated Classes:</span>
-            <span className="deprecated-classes-arrow">
-              {expandedDeprecatedClasses ? '−' : '+'}
-            </span>
-          </button>
+            <span>Deprecated Classes:</span>
+            <ToggleIcon open={expandedDeprecatedClasses} />
+          </Button>
 
           {expandedDeprecatedClasses && (
-            <div className="deprecated-classes-content">
-              {deprecatedClasses.map(cls => renderClass(cls))}
-            </div>
+            <ItemList>{deprecatedClasses.map(cls => renderClass(cls))}</ItemList>
           )}
         </div>
       )}
