@@ -90,8 +90,12 @@ describe('source_http_request class and model cleanup', () => {
       if (group.label === 'Seed') continue;
       const entityClasses = new Set<string>();
       for (const rel of group.relationships) {
-        if (rel.from !== 'source_http_request') entityClasses.add(rel.from);
-        if (rel.to !== 'source_http_request') entityClasses.add(rel.to);
+        if (rel.from !== 'source_http_request' && rel.from !== 'source_document') {
+          entityClasses.add(rel.from);
+        }
+        if (rel.to !== 'source_http_request' && rel.to !== 'source_document') {
+          entityClasses.add(rel.to);
+        }
       }
       for (const cls of entityClasses) {
         const expectedType = `${cls}_has_source_http_request`;

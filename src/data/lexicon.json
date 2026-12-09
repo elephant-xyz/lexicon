@@ -1120,7 +1120,7 @@
             "null"
           ],
           "optional": true,
-          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90\u00b0 at the South Pole to +90\u00b0 at the North Pole."
+          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole."
         },
         "longitude": {
           "type": [
@@ -1128,7 +1128,7 @@
             "null"
           ],
           "optional": true,
-          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180\u00b0 to +180\u00b0."
+          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°."
         },
         "entry_http_request": {
           "type": "object",
@@ -2370,7 +2370,7 @@
             "Cibola",
             "Curry",
             "De Baca",
-            "Do\u00f1a Ana",
+            "Doña Ana",
             "Eddy",
             "Guadalupe",
             "Harding",
@@ -3091,7 +3091,7 @@
           ],
           "minimum": -90,
           "maximum": 90,
-          "comment": "Latitude coordinate of a single point location, ranging from -90\u00b0 (South Pole) to +90\u00b0 (North Pole).",
+          "comment": "Latitude coordinate of a single point location, ranging from -90° (South Pole) to +90° (North Pole).",
           "optional": true
         },
         "longitude": {
@@ -3101,7 +3101,7 @@
           ],
           "minimum": -180,
           "maximum": 180,
-          "comment": "Longitude coordinate of a single point location, ranging from -180\u00b0 to +180\u00b0.",
+          "comment": "Longitude coordinate of a single point location, ranging from -180° to +180°.",
           "optional": true
         },
         "polygon": {
@@ -4317,7 +4317,7 @@
             "Cibola",
             "Curry",
             "De Baca",
-            "Do\u00f1a Ana",
+            "Doña Ana",
             "Eddy",
             "Guadalupe",
             "Harding",
@@ -5024,7 +5024,7 @@
             "number",
             "null"
           ],
-          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90\u00b0 at the South Pole to +90\u00b0 at the North Pole.",
+          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole.",
           "optional": true
         },
         "longitude": {
@@ -5032,7 +5032,7 @@
             "number",
             "null"
           ],
-          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180\u00b0 to +180\u00b0.",
+          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°.",
           "optional": true
         },
         "municipality_name": {
@@ -8671,7 +8671,7 @@
           "targets": [
             "credit_file"
           ],
-          "comment": "Refers to the compilation of data that details a borrower\u2019s credit history and current credit status as collected by a credit reporting agency."
+          "comment": "Refers to the compilation of data that details a borrower’s credit history and current credit status as collected by a credit reporting agency."
         },
         "has_credit_liability": {
           "targets": [
@@ -8802,7 +8802,7 @@
           "targets": [
             "credit_file"
           ],
-          "comment": "Refers to the compilation of data that details a borrower\u2019s credit history and current credit status as collected by a credit reporting agency."
+          "comment": "Refers to the compilation of data that details a borrower’s credit history and current credit status as collected by a credit reporting agency."
         },
         "has_credit_public_record_attorney": {
           "targets": [
@@ -9238,7 +9238,7 @@
           "targets": [
             "credit_file"
           ],
-          "comment": "Refers to the compilation of data that details a borrower\u2019s credit history and current credit status as collected by a credit reporting agency."
+          "comment": "Refers to the compilation of data that details a borrower’s credit history and current credit status as collected by a credit reporting agency."
         },
         "has_credit_inquiry": {
           "targets": [
@@ -11342,7 +11342,7 @@
             "company",
             "person"
           ],
-          "comment": "The 'paid_to' attribute specifies the recipient\u2014whether a company or individual\u2014who receives the disbursement of funds as an expense. It clearly identifies where the money is directed, ensuring transparency in financial transactions."
+          "comment": "The 'paid_to' attribute specifies the recipient—whether a company or individual—who receives the disbursement of funds as an expense. It clearly identifies where the money is directed, ensuring transparency in financial transactions."
         }
       }
     },
@@ -14709,7 +14709,7 @@
           "targets": [
             "open_house"
           ],
-          "comment": "An event organized by the listing agent or broker where a property that\u2019s for sale is opened to the public for viewing."
+          "comment": "An event organized by the listing agent or broker where a property that’s for sale is opened to the public for viewing."
         },
         "has_property": {
           "targets": [
@@ -17699,7 +17699,7 @@
             "null"
           ],
           "optional": true,
-          "comment": "Also called \u201cLiving Area Under Air\u201d or \u201cHeated Living Area,\u201d this refers to the total finished square footage of a building that is served by a permanent heating and/or cooling system (HVAC).",
+          "comment": "Also called “Living Area Under Air” or “Heated Living Area,” this refers to the total finished square footage of a building that is served by a permanent heating and/or cooling system (HVAC).",
           "pattern": ".*\\d{2,}.*"
         },
         "total_area": {
@@ -17786,7 +17786,7 @@
             "null"
           ],
           "pattern": "^[0-9]{4}$",
-          "comment": "The year assigned by the property appraiser that reflects the building\u2019s overall condition, age, and the impact of major renovations or additions, rather than the actual calendar year of original construction.",
+          "comment": "The year assigned by the property appraiser that reflects the building’s overall condition, age, and the impact of major renovations or additions, rather than the actual calendar year of original construction.",
           "optional": true
         },
         "build_status": {
@@ -18120,7 +18120,7 @@
             "Primary Bedroom",
             "Secondary Bedroom",
             "Guest Bedroom",
-            "Children\u2019s Bedroom",
+            "Children’s Bedroom",
             "Nursery",
             "Full Bathroom",
             "Three-Quarter Bathroom",
@@ -18171,7 +18171,7 @@
             "Utility Closet",
             "Elevator Lobby",
             "Mail Room",
-            "Janitor\u2019s Closet",
+            "Janitor’s Closet",
             "Pool Area",
             "Indoor Pool",
             "Outdoor Pool",
@@ -18686,7 +18686,7 @@
             "Unknown",
             null
           ],
-          "comment": "The visible material or finish used for the pool\u2019s interior surface.",
+          "comment": "The visible material or finish used for the pool’s interior surface.",
           "type": [
             "string",
             "null"
@@ -20581,7 +20581,7 @@
             "Gift Deed",
             "Interspousal Transfer Deed",
             "Wild Deed",
-            "Special Master\u2019s Deed",
+            "Special Master’s Deed",
             "Court Order Deed",
             "Contract for Deed",
             "Quiet Title Deed",
@@ -22991,7 +22991,7 @@
           ],
           "pattern": "^[0-9]{4}$",
           "optional": true,
-          "comment": "The first year the parcel (land) was placed on the county\u2019s property tax assessment roll."
+          "comment": "The first year the parcel (land) was placed on the county’s property tax assessment roll."
         },
         "first_year_building_on_tax_roll": {
           "type": [
@@ -24465,6 +24465,145 @@
         "from": "/html/body/main/table/tr[1]/td[2]",
         "to": "street_name"
       }
+    },
+    {
+      "type": "source_document",
+      "container_name": "source_documents",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "Captured raw source payload (HTML, JSON, CSV/TSV, XML, or plain text) retrieved by a source_http_request. Individual per-parcel captures embed the payload inline inside the packed data group; shared county-level bulk dumps reference a single IPFS archive URI instead.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "comment": "Logical capture or source file name (e.g. \"property-detail\", \"01000100010.html\", \"real_acct.txt\")."
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "individual",
+            "archive"
+          ],
+          "comment": "\"individual\" for a per-parcel inline capture (requires content and content_encoding; archive_ipfs_url must be omitted or null); \"archive\" for a shared county-level bulk dump on IPFS (requires archive_ipfs_url; content and content_encoding must be omitted or null)."
+        },
+        "content_type": {
+          "type": "string",
+          "enum": [
+            "text/html",
+            "application/json",
+            "text/csv",
+            "text/tab-separated-values",
+            "text/xml",
+            "text/plain"
+          ],
+          "comment": "MIME type of the uncompressed source payload."
+        },
+        "content_encoding": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "identity",
+            "gzip",
+            "zstd",
+            null
+          ],
+          "optional": true,
+          "comment": "Encoding of content when scope is \"individual\" (\"identity\" for raw UTF-8, \"gzip\" or \"zstd\" for base64-encoded compressed UTF-8). Must be omitted or null when scope is \"archive\"."
+        },
+        "content": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "optional": true,
+          "comment": "Inline payload when scope is \"individual\" (raw UTF-8 for identity, standard base64 for gzip/zstd). Must be omitted or null when scope is \"archive\"."
+        },
+        "archive_ipfs_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "ipfs_uri",
+          "minLength": 1,
+          "optional": true,
+          "comment": "IPFS URI of a shared county-level bulk archive when scope is \"archive\" (1 pinned IPFS object per county). Must be omitted or null when scope is \"individual\"."
+        }
+      },
+      "required": [
+        "name",
+        "scope",
+        "content_type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "individual"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "content",
+              "content_encoding"
+            ],
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "content_encoding": {
+                "type": "string"
+              },
+              "archive_ipfs_url": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "archive"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "archive_ipfs_url"
+            ],
+            "properties": {
+              "archive_ipfs_url": {
+                "type": "string"
+              },
+              "content": {
+                "type": "null"
+              },
+              "content_encoding": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "relationships": {},
+      "example": {
+        "name": "property-detail",
+        "scope": "individual",
+        "content_type": "text/html",
+        "content_encoding": "gzip",
+        "content": "H4sIAAAAAAAA/7NRTMlPLqksSFXIKMnNsbOBkEn5KZV2NrmJmXl2NiWJSTmpdjYlRXY2JSl2hkbGCr6Onn4KwSE2+iUpdjb6IAl9qCJ9iBZ9iH59sGEAvmTELWIAAAA="
+      }
     }
   ],
   "tags": [
@@ -24510,7 +24649,8 @@
         "inspection",
         "geometry",
         "tax_jurisdiction",
-        "work"
+        "work",
+        "source_document"
       ]
     }
   ],
@@ -25061,6 +25201,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "one_to_many_relationships": [
@@ -25122,7 +25274,9 @@
         "deed_has_work",
         "parcel_has_work",
         "geometry_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ],
       "example": {
         "label": "County",
@@ -25222,6 +25376,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -25233,7 +25399,9 @@
         "file_has_source_http_request",
         "parcel_has_work",
         "file_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -25364,6 +25532,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -25390,7 +25570,9 @@
         "utility_has_work",
         "appliance_has_work",
         "file_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -25467,6 +25649,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -25482,7 +25676,9 @@
         "homeowners_association_has_work",
         "hoa_policy_has_work",
         "company_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -25541,6 +25737,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [],
@@ -25551,7 +25759,9 @@
         "property_has_work",
         "company_has_work",
         "homeowners_association_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -25664,6 +25874,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [],
@@ -25684,7 +25906,9 @@
         "company_has_work",
         "file_has_work",
         "deed_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -25725,6 +25949,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -25735,7 +25971,9 @@
         "property_ranking_overall_has_source_http_request",
         "property_has_work",
         "property_ranking_overall_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -25992,6 +26230,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [],
@@ -26032,7 +26282,9 @@
         "inspection_has_work",
         "file_has_work",
         "address_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26073,6 +26325,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26083,7 +26347,9 @@
         "environment_characteristics_has_source_http_request",
         "property_has_work",
         "environment_characteristics_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26124,6 +26390,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26134,7 +26412,9 @@
         "safety_security_has_source_http_request",
         "property_has_work",
         "safety_security_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26175,6 +26455,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26185,7 +26477,9 @@
         "transportation_access_has_source_http_request",
         "property_has_work",
         "transportation_access_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26226,6 +26520,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26237,7 +26543,9 @@
         "school_has_source_http_request",
         "property_has_work",
         "school_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26344,6 +26652,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26365,7 +26685,9 @@
         "file_has_work",
         "tax_authority_has_work",
         "tax_exemption_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26430,6 +26752,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26443,7 +26777,9 @@
         "property_has_work",
         "sales_history_has_work",
         "file_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26538,6 +26874,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26556,7 +26904,9 @@
         "address_has_work",
         "company_has_work",
         "parcel_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     },
     {
@@ -26663,6 +27013,18 @@
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
+        },
+        {
+          "type": "relationship",
+          "from": "work",
+          "to": "source_document",
+          "relationship_type": "work_has_source_document"
         }
       ],
       "required": [
@@ -26684,7 +27046,9 @@
         "file_has_work",
         "property_has_work",
         "sale_availability_assessment_has_work",
-        "work_has_source_http_request"
+        "work_has_source_http_request",
+        "source_http_request_has_source_document",
+        "work_has_source_document"
       ]
     }
   ],

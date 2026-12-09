@@ -207,6 +207,14 @@
     "ipfsCid": "",
     "type": "class"
   },
+  "source_document": {
+    "ipfsCid": "",
+    "type": "class"
+  },
+  "source_document_example": {
+    "ipfsCid": "",
+    "type": "class"
+  },
   "property_seed_to_unnormalized_address": {
     "ipfsCid": "",
     "type": "relationship"
@@ -488,6 +496,14 @@
     "type": "relationship"
   },
   "work_to_source_http_request": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "source_http_request_to_source_document": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "work_to_source_document": {
     "ipfsCid": "",
     "type": "relationship"
   },

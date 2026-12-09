@@ -199,6 +199,7 @@
       "site_event",
       "smart_contract",
       "source",
+      "source_document",
       "source_http_request",
       "source_property",
       "spoken_language",
@@ -728,6 +729,7 @@
       "site_event__has_device",
       "source__has_originator_company",
       "source__has_originator_person",
+      "source_http_request_has_source_document",
       "source_property__has_source_product",
       "source_property__has_source_product_api",
       "source_property__has_source_product_configuration",
@@ -799,6 +801,7 @@
       "voucher__has_address",
       "voucher__has_lead",
       "voucher__has_person",
+      "work_has_source_document",
       "work_has_source_http_request"
     ],
     "sources": [
@@ -807,7 +810,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:f2e2927bc1083b86df2ab4ee611d2d0fb907072f942e09a1e49ff3bd7d2a5d97"
+        "digest": "sha256:9bb3ef9db740a665554f96a956949611d57767ef146fcc97e2767459bb97e7dd"
       }
     ],
     "topVertex": {
@@ -14794,6 +14797,141 @@
           "strategy": "contentHash"
         },
         "indexes": {}
+      }
+    },
+    {
+      "definitionId": "source_document",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "source_document",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "source_document"
+        },
+        "properties": {
+          "archive_ipfs_url": {
+            "type": "string",
+            "minLength": 1,
+            "comment": "IPFS URI of a shared county-level bulk archive when scope is \"archive\" (1 pinned IPFS object per county). Must be omitted or null when scope is \"individual\".",
+            "format": "ipfs_uri",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "comment": "Inline payload when scope is \"individual\" (raw UTF-8 for identity, standard base64 for gzip/zstd). Must be omitted or null when scope is \"archive\".",
+            "nullable": true
+          },
+          "content_encoding": {
+            "type": "string",
+            "enum": [
+              "identity",
+              "gzip",
+              "zstd"
+            ],
+            "comment": "Encoding of content when scope is \"individual\" (\"identity\" for raw UTF-8, \"gzip\" or \"zstd\" for base64-encoded compressed UTF-8). Must be omitted or null when scope is \"archive\".",
+            "nullable": true
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "text/html",
+              "application/json",
+              "text/csv",
+              "text/tab-separated-values",
+              "text/xml",
+              "text/plain"
+            ],
+            "comment": "MIME type of the uncompressed source payload.",
+            "required": true
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "comment": "Logical capture or source file name (e.g. \"property-detail\", \"01000100010.html\", \"real_acct.txt\").",
+            "required": true
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "individual",
+              "archive"
+            ],
+            "comment": "\"individual\" for a per-parcel inline capture (requires content and content_encoding; archive_ipfs_url must be omitted or null); \"archive\" for a shared county-level bulk dump on IPFS (requires archive_ipfs_url; content and content_encoding must be omitted or null).",
+            "required": true
+          }
+        },
+        "required": [
+          "content_type",
+          "name",
+          "scope"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "Captured raw source payload (HTML, JSON, CSV/TSV, XML, or plain text) retrieved by a source_http_request. Individual per-parcel captures embed the payload inline inside the packed data group; shared county-level bulk dumps reference a single IPFS archive URI instead.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "scope": {
+                  "const": "individual"
+                }
+              },
+              "required": [
+                "scope"
+              ]
+            },
+            "then": {
+              "required": [
+                "content",
+                "content_encoding"
+              ],
+              "properties": {
+                "content": {
+                  "type": "string"
+                },
+                "content_encoding": {
+                  "type": "string"
+                },
+                "archive_ipfs_url": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "scope": {
+                  "const": "archive"
+                }
+              },
+              "required": [
+                "scope"
+              ]
+            },
+            "then": {
+              "required": [
+                "archive_ipfs_url"
+              ],
+              "properties": {
+                "archive_ipfs_url": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "null"
+                },
+                "content_encoding": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -30104,6 +30242,31 @@
       }
     },
     {
+      "definitionId": "source_http_request_has_source_document",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "source_http_request_has_source_document",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "source_http_request_has_source_document"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "source_http_request"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_document"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Business Location, County, Environment Characteristics, HOA , Mortgage, Photo, Photo Metadata, Property Improvement, Property Management, Property Ranking, Safety and Security, Sale Availability, Sales History, School, Tax, Transportation and Access)."
+      }
+    },
+    {
       "definitionId": "source_property__has_source_product",
       "body": {
         "schemaVersion": "1.1",
@@ -31879,6 +32042,31 @@
         },
         "cardinality": "unspecified",
         "description": "The person ID who performed add the voucher"
+      }
+    },
+    {
+      "definitionId": "work_has_source_document",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "work_has_source_document",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "work_has_source_document"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "work"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "source_document"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Business Location, County, Environment Characteristics, HOA , Mortgage, Photo, Photo Metadata, Property Improvement, Property Management, Property Ranking, Safety and Security, Sale Availability, Sales History, School, Tax, Transportation and Access)."
       }
     },
     {

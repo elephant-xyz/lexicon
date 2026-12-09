@@ -344,5 +344,50 @@ describe('LexiconClassViewer', () => {
 
       expect(screen.queryByText('Possible Values:')).not.toBeInTheDocument();
     });
+
+    it('should render conditional validation rules from class allOf if/then clauses', () => {
+      const classWithRules = {
+        ...mockLexiconClass,
+        type: 'source_document',
+        allOf: [
+          {
+            if: { properties: { scope: { const: 'individual' } }, required: ['scope'] },
+            then: {
+              required: ['content', 'content_encoding'],
+              properties: {
+                content: { type: 'string' },
+                content_encoding: { type: 'string' },
+                archive_ipfs_url: { type: 'null' },
+              },
+            },
+          },
+          {
+            if: { properties: { scope: { const: 'archive' } }, required: ['scope'] },
+            then: {
+              required: ['archive_ipfs_url'],
+              properties: {
+                archive_ipfs_url: { type: 'string' },
+                content: { type: 'null' },
+                content_encoding: { type: 'null' },
+              },
+            },
+          },
+        ],
+      };
+
+      renderWithRouter(<LexiconClassViewer classes={[classWithRules]} expandByDefault={true} />);
+
+      expect(screen.getByText('Validation Rules:')).toBeInTheDocument();
+      expect(screen.getByText('scope = "individual"')).toBeInTheDocument();
+      expect(screen.getByText('scope = "archive"')).toBeInTheDocument();
+      expect(
+        screen.getByText(/Must provide: content \(string\), content_encoding \(string\)/)
+      ).toBeInTheDocument();
+      expect(screen.getByText(/Must be omitted or null: archive_ipfs_url/)).toBeInTheDocument();
+      expect(screen.getByText(/Must provide: archive_ipfs_url \(string\)/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Must be omitted or null: content, content_encoding/)
+      ).toBeInTheDocument();
+    });
   });
 });

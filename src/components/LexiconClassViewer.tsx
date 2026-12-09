@@ -543,6 +543,80 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
     return rules;
   };
 
+  const getConditionalValidationRules = (
+    cls: LexiconClass
+  ): Array<{
+    title: string;
+    condition: string;
+    requirement: string | null;
+    restriction: string | null;
+    icon: string;
+  }> => {
+    if (!Array.isArray(cls.allOf) || cls.allOf.length === 0) {
+      return [];
+    }
+
+    const rules: Array<{
+      title: string;
+      condition: string;
+      requirement: string | null;
+      restriction: string | null;
+      icon: string;
+    }> = [];
+
+    for (const entry of cls.allOf) {
+      const ifClause = entry.if as Record<string, unknown> | undefined;
+      const thenClause = entry.then as Record<string, unknown> | undefined;
+      if (!ifClause || !thenClause) continue;
+
+      const ifProps = (ifClause.properties || {}) as Record<string, Record<string, unknown>>;
+      const conditions: string[] = [];
+      for (const [propName, constraint] of Object.entries(ifProps)) {
+        if ('const' in constraint) {
+          conditions.push(`${propName} = ${JSON.stringify(constraint.const)}`);
+        } else if (Array.isArray(constraint.enum)) {
+          conditions.push(`${propName} in [${constraint.enum.join(', ')}]`);
+        }
+      }
+      if (conditions.length === 0) continue;
+
+      const thenRequired = Array.isArray(thenClause.required)
+        ? (thenClause.required as string[])
+        : [];
+      const thenProps = (thenClause.properties || {}) as Record<string, Record<string, unknown>>;
+      const requiredFields: string[] = [];
+      const nullOnlyFields: string[] = [];
+
+      for (const [propName, constraint] of Object.entries(thenProps)) {
+        if (constraint.type === 'null') {
+          nullOnlyFields.push(propName);
+        } else if (thenRequired.includes(propName) && typeof constraint.type === 'string') {
+          requiredFields.push(`${propName} (${constraint.type})`);
+        }
+      }
+      for (const req of thenRequired) {
+        if (!thenProps[req]) {
+          requiredFields.push(req);
+        }
+      }
+
+      const conditionText = conditions.join(' and ');
+      rules.push({
+        title: conditionText,
+        condition: `When ${conditionText}`,
+        requirement:
+          requiredFields.length > 0 ? `Must provide: ${requiredFields.join(', ')}` : null,
+        restriction:
+          nullOnlyFields.length > 0
+            ? `Must be omitted or null: ${nullOnlyFields.join(', ')}`
+            : null,
+        icon: '⚖️',
+      });
+    }
+
+    return rules;
+  };
+
   // Function to scroll to and highlight the validation rules section
   const _scrollToValidationRules = () => {
     if (validationRulesRef.current) {
@@ -754,6 +828,47 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
               </div>
             </div>
           )}
+          {/* Conditional Validation Rules (from class allOf if/then) */}
+          {(() => {
+            const conditionalRules = getConditionalValidationRules(cls);
+            if (conditionalRules.length === 0) return null;
+
+            return (
+              <section
+                className="validation-rules-section"
+                ref={validationRulesRef}
+                aria-label="Validation Rules"
+              >
+                <h4>Validation Rules:</h4>
+                <div className="validation-rules-list">
+                  {conditionalRules.map((rule, ruleIdx) => (
+                    <div key={ruleIdx} className="validation-rule-card">
+                      <div className="validation-rule-header">
+                        <span className="validation-rule-icon">{rule.icon}</span>
+                        <span className="validation-rule-method">{rule.title}</span>
+                      </div>
+                      <div className="validation-rule-content">
+                        <div className="validation-rule-condition">
+                          <strong>Condition:</strong> {rule.condition}
+                        </div>
+                        {rule.requirement && (
+                          <div className="validation-rule-requirement">
+                            <strong>Required:</strong> {rule.requirement}
+                          </div>
+                        )}
+                        {rule.restriction && (
+                          <div className="validation-rule-restriction">
+                            <strong>Disallowed:</strong> {rule.restriction}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
+
           {(() => {
             const matchedProps = getMatchedProperties(cls);
             const hasVisibleProperties = Object.entries(cls.properties || {}).some(([propName]) =>
