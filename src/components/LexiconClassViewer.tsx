@@ -160,7 +160,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   useEffect(() => {
     const newExpandedDeprecatedProps = new Set<string>();
     const newExpandedDeprecatedValues = new Set<string>();
-    const newExpandedDeprecatedRels = new Set<string>();
 
     if (searchTerm) {
       classes.forEach(cls => {
@@ -180,11 +179,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
             ) {
               newExpandedDeprecatedValues.add(`${clsKey}-${m.value}`);
             }
-          } else if (
-            m.type === 'relationship' &&
-            cls.deprecated_relationships?.[m.value] === true
-          ) {
-            newExpandedDeprecatedRels.add(clsKey);
           }
         });
       });
@@ -192,7 +186,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
     setExpandedDeprecatedProperties(newExpandedDeprecatedProps);
     setExpandedDeprecatedValues(newExpandedDeprecatedValues);
-    setExpandedDeprecatedRelationships(newExpandedDeprecatedRels);
     setShowAllFieldsClasses(new Set());
     setExpandedEnumLists(new Set());
   }, [searchTerm, classes]);
@@ -274,19 +267,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       propertyMatches(cls, propName, 'nested')
         .map(m => m.nestedPath)
         .filter((v): v is string => Boolean(v))
-    );
-
-  const getMatchedTargetMap = (cls: LexiconClass, relName: string): Map<string, boolean> =>
-    new Map(
-      matchesOf(cls)
-        .filter(
-          (m): m is SearchMatch & { matchedTarget: string } =>
-            m.type === 'relationship' &&
-            m.field === 'target' &&
-            m.value === relName &&
-            Boolean(m.matchedTarget)
-        )
-        .map(m => [m.matchedTarget, Boolean(m.isFuzzy)])
     );
 
   const formatPropertyType = (type: string | string[]): string =>
@@ -431,7 +411,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
             : null;
 
     const totalPropCount = Object.keys(cls.properties || {}).length;
-    const totalRelCount = Object.keys(cls.relationships || {}).length;
     const activePropCount = Object.keys(cls.properties || {}).filter(
       propName => cls.deprecated_properties?.[propName] !== true
     ).length;
@@ -439,17 +418,11 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       relName => cls.deprecated_relationships?.[relName] !== true
     ).length;
     const bodyId = `class-body-${clsKey}`;
-    // The detail pane leaves relationships to the class page, so only a property match filters it
-    const relMatchCount = expandByDefault ? 0 : matchedRelsSet.size;
-    const filterFields = !showAllFields && matchedPropsSet.size + relMatchCount > 0;
-    const isFilteringFields =
-      filterFields &&
-      (matchedPropsSet.size < totalPropCount ||
-        (!expandByDefault && matchedRelsSet.size < totalRelCount));
+    // Relationships are never filtered: the class page lists them, the legacy routes don't search
+    const filterFields = !showAllFields && matchedPropsSet.size > 0;
+    const isFilteringFields = filterFields && matchedPropsSet.size < totalPropCount;
     const shouldShowProperty = (propName: string): boolean =>
       !filterFields || matchedPropsSet.has(propName);
-    const shouldShowRelationship = (relName: string): boolean =>
-      !filterFields || matchedRelsSet.has(relName);
 
     return (
       <Item key={clsKey} data-type={cls.type}>
@@ -1117,11 +1090,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
 
             {/* Relationships Section */}
             {(() => {
-              if (!cls.relationships || Object.keys(cls.relationships).length === 0) return null;
-
-              const visibleRels = Object.entries(cls.relationships).filter(([relName]) =>
-                shouldShowRelationship(relName)
-              );
+              const visibleRels = Object.entries(cls.relationships || {});
 
               // The class page lists every relationship, inbound and outbound, itself
               if (visibleRels.length === 0 || expandByDefault) return null;
@@ -1138,10 +1107,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                 relData: LexiconRelationship,
                 isDeprecated: boolean = false
               ) => {
-                const relNameMatch = findMatch(cls, 'relationship', 'name', relName);
-                const relDescMatch = findMatch(cls, 'relationship', 'description', relName);
-                const matchedTargets = getMatchedTargetMap(cls, relName);
-
                 return (
                   <div key={relName} className="space-y-1.5 px-2 py-3">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -1152,15 +1117,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                           isDeprecated && 'text-muted-foreground'
                         )}
                       >
-                        {relNameMatch ? (
-                          <HighlightedText
-                            text={relName}
-                            query={searchTerm}
-                            isFuzzy={Boolean(relNameMatch.isFuzzy)}
-                          />
-                        ) : (
-                          relName
-                        )}
+                        {relName}
                       </span>
                       {relData.targets && (
                         <Field label="Targets:">
@@ -1169,31 +1126,13 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                             className="flex flex-wrap gap-x-3 gap-y-1 text-sm"
                           >
                             {relData.targets.map((target: string, idx: number) => (
-                              <ClassLink key={idx} name={target}>
-                                {matchedTargets.has(target) ? (
-                                  <HighlightedText
-                                    text={target}
-                                    query={searchTerm}
-                                    isFuzzy={Boolean(matchedTargets.get(target))}
-                                  />
-                                ) : (
-                                  target
-                                )}
-                              </ClassLink>
+                              <ClassLink key={idx} name={target} />
                             ))}
                           </div>
                         </Field>
                       )}
                     </div>
-                    {relData.comment && (
-                      <p className={prose}>
-                        {relDescMatch ? (
-                          <HighlightedText text={relData.comment} query={searchTerm} />
-                        ) : (
-                          relData.comment
-                        )}
-                      </p>
-                    )}
+                    {relData.comment && <p className={prose}>{relData.comment}</p>}
                   </div>
                 );
               };

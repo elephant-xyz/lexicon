@@ -310,12 +310,15 @@ describe('LexiconClassViewer', () => {
       expect(elements.length).toBeGreaterThan(0);
     });
 
-    it('should auto-expand classes with search matches', () => {
+    it('should summarise where the search matched', () => {
       renderWithRouter(
-        <LexiconClassViewer classes={[mockSearchResultClass]} searchTerm="matched" />
+        <LexiconClassViewer
+          classes={[mockSearchResultClass]}
+          searchTerm="matched"
+          expandByDefault
+        />
       );
 
-      // Should be auto-expanded because it has matches and show search indicators
       expect(
         screen.getByText(/Found in \d+ propert(y|ies) and \d+ relationship/)
       ).toBeInTheDocument();
@@ -420,34 +423,6 @@ describe('LexiconClassViewer', () => {
         el => el.textContent
       );
       expect(propNames).toEqual(['roof_note']);
-    });
-
-    it('should filter and highlight matched relationships during search', () => {
-      const relSearchClass = {
-        ...mockLexiconClass,
-        _searchMatches: [
-          {
-            type: 'relationship' as const,
-            field: 'name' as const,
-            value: 'testRelationship',
-            score: 0.6,
-          },
-        ],
-      };
-
-      const { container } = renderWithRouter(
-        <LexiconClassViewer classes={[relSearchClass]} searchTerm="test" />
-      );
-      // The list keeps its own Relationships section; the detail pane leaves it to the class page
-      fireEvent.click(screen.getByRole('button', { name: /^Expand / }));
-
-      const relNames = Array.from(
-        container.querySelectorAll('[data-slot="relationship-name"]')
-      ).map(el => el.textContent);
-      expect(relNames).toEqual(['testRelationship']);
-      expect(container.querySelector('[data-slot="relationship-name"] mark')?.textContent).toBe(
-        'test'
-      );
     });
 
     it('should auto-expand deprecated properties when a search matches a deprecated property', () => {

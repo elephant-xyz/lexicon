@@ -68,7 +68,7 @@ Shared mock data in `tests/mockData.ts` provides:
 
 ### Browser API Mocks
 Global mocks in `tests/setup.ts`:
-- `sessionStorage` / `localStorage`
+- `localStorage`
 - `navigator.clipboard`
 - `window.scrollTo`
 - `IntersectionObserver` / `ResizeObserver`
