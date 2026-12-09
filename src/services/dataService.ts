@@ -87,10 +87,14 @@ class DataService {
   }
 
   getClassByName(className: string): LexiconClass | undefined {
-    return this.lexicon.classes.find(cls => cls.type === className && !cls.is_deprecated);
+    return this.getClassesByName(className)[0];
   }
 
-  /** Classes this class's relationships point to, and classes whose relationships point to it. */
+  /** Every current definition of a class name: a few names are defined in more than one container. */
+  getClassesByName(className: string): LexiconClass[] {
+    return this.lexicon.classes.filter(cls => cls.type === className && !cls.is_deprecated);
+  }
+
   /**
    * Every relationship that starts at this class (outbound) or ends at it (inbound).
    * Two sources: the class's own `relationships`, and the data groups, whose edges name

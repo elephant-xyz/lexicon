@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRightIcon, ChevronDownIcon, ExternalLinkIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { DataGroup, DataGroupRelationship } from '../types/lexicon';
 import { schemaService } from '../services/schemaService';
 import { toggleInSet } from '../utils/toggleInSet';
@@ -11,36 +11,29 @@ import HighlightedText from './HighlightedText';
 import CardHeader from './CardHeader';
 import ClassLink from './ClassLink';
 import CopyButton from './CopyButton';
-import { ItemList, Item, ItemBody } from './ItemList';
+import { Item, ItemBody } from './ItemList';
 
 /** An external link to a schema or example on IPFS. */
 const IpfsLink = ({ cid, children, ...rest }: { cid: string } & React.ComponentProps<'a'>) => (
-  <Button asChild variant="link" size="sm" className="px-0">
-    <a href={schemaService.getIPFSUrl(cid)} target="_blank" rel="noopener noreferrer" {...rest}>
-      {children}
-      <ExternalLinkIcon aria-hidden="true" />
-    </a>
-  </Button>
+  <a
+    className={buttonVariants({ variant: 'link', size: 'sm', className: 'px-0' })}
+    href={schemaService.getIPFSUrl(cid)}
+    target="_blank"
+    rel="noopener noreferrer"
+    {...rest}
+  >
+    {children}
+    <ExternalLinkIcon aria-hidden="true" />
+  </a>
 );
 
 interface DataGroupViewerProps {
   dataGroups: DataGroup[];
   searchTerm?: string;
-  /** While searching, expand the first (best) result. False when another section holds the top hit. */
-  expandTopHit?: boolean;
-  /** The detail pane: every group open, with no collapse control. */
-  expandByDefault?: boolean;
 }
 
-export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({
-  dataGroups,
-  searchTerm,
-  expandTopHit = true,
-  expandByDefault = false,
-}) => {
-  // Body headings sit one level under the entry's name: an h2 in the detail pane, an h3 in a list
-  const Section = expandByDefault ? 'h3' : 'h4';
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+/** Data groups in the detail pane: each one open, under its name as the pane's title. */
+export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({ dataGroups, searchTerm }) => {
   const [showAllRelsGroups, setShowAllRelsGroups] = useState<Set<string>>(new Set());
   const [expandedDeprecatedRelationships, setExpandedDeprecatedRelationships] = useState<
     Set<string>
@@ -57,14 +50,11 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({
     });
   }, []);
 
-  // Auto-expand the top search hit and any deprecated relationships that matched
+  // Open the deprecated relationships of a group when the search matched one of them
   useEffect(() => {
-    const newExpanded = new Set<string>();
     const newExpandedDeprecated = new Set<string>();
 
     if (searchTerm) {
-      if (expandTopHit && dataGroups.length > 0) newExpanded.add(dataGroups[0].label);
-
       dataGroups.forEach(group => {
         const matchedRelKeys = new Set(
           (group._searchMatches || []).filter(m => m.type === 'relationship').map(m => m.value)
@@ -81,10 +71,9 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({
       });
     }
 
-    setExpandedGroups(newExpanded);
     setExpandedDeprecatedRelationships(newExpandedDeprecated);
     setShowAllRelsGroups(new Set());
-  }, [searchTerm, dataGroups, expandTopHit]);
+  }, [searchTerm, dataGroups]);
 
   const matchesOf = (group: DataGroup) => (searchTerm && group._searchMatches) || [];
 
@@ -119,9 +108,8 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({
   if (dataGroups.length === 0) return null;
 
   return (
-    <ItemList>
+    <>
       {dataGroups.map(group => {
-        const isExpanded = expandByDefault || expandedGroups.has(group.label);
         const matches = matchesOf(group);
         const matchedRelKeys = getMatchedRelKeys(group);
         const showAllRels =
@@ -167,242 +155,230 @@ export const DataGroupViewer: React.FC<DataGroupViewerProps> = ({
                 />
               }
               meta={`${classCount} ${classCount === 1 ? 'class' : 'classes'}, ${group.relationships.length} ${group.relationships.length === 1 ? 'relationship' : 'relationships'}`}
-              isExpanded={isExpanded}
-              onToggle={
-                expandByDefault
-                  ? undefined
-                  : () => setExpandedGroups(prev => toggleInSet(prev, group.label))
-              }
+              isExpanded
               bodyId={bodyId}
             >
               {matchSummary && <Badge>{matchSummary}</Badge>}
             </CardHeader>
 
-            {isExpanded && (
-              <ItemBody id={bodyId} className="space-y-5">
-                {(() => {
-                  const groupKey = group.label.replace(/\s+/g, '_');
-                  const schemaInfo = schemaManifest[groupKey];
-                  const exampleKey = `${groupKey}_example`;
-                  const exampleCid = schemaManifest[exampleKey]?.ipfsCid;
-                  const hasBoilerplate =
-                    Boolean(schemaInfo && schemaInfo.type === 'dataGroup') ||
-                    Boolean(group.example);
+            <ItemBody id={bodyId} className="space-y-5">
+              {(() => {
+                const groupKey = group.label.replace(/\s+/g, '_');
+                const schemaInfo = schemaManifest[groupKey];
+                const exampleKey = `${groupKey}_example`;
+                const exampleCid = schemaManifest[exampleKey]?.ipfsCid;
+                const hasBoilerplate =
+                  Boolean(schemaInfo && schemaInfo.type === 'dataGroup') || Boolean(group.example);
 
-                  if (!hasBoilerplate) return null;
+                if (!hasBoilerplate) return null;
 
-                  const exampleJson = JSON.stringify(group.example, null, 2);
-                  const boilerplateContent = (
-                    <div className="space-y-2">
-                      {schemaInfo &&
-                        schemaInfo.type === 'dataGroup' &&
-                        renderIpfsLine('Data Group Schema:', schemaInfo.ipfsCid, 'schema')}
+                const exampleJson = JSON.stringify(group.example, null, 2);
+                const boilerplateContent = (
+                  <div className="space-y-2">
+                    {schemaInfo &&
+                      schemaInfo.type === 'dataGroup' &&
+                      renderIpfsLine('Data Group Schema:', schemaInfo.ipfsCid, 'schema')}
 
-                      {group.example &&
-                        (exampleCid ? (
-                          renderIpfsLine('JSON Example:', exampleCid, 'example')
-                        ) : (
-                          <div className="space-y-2">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <Section className="text-sm font-bold">JSON Example:</Section>
-                              <CopyButton
-                                value={exampleJson}
-                                copiedValue={copiedValue}
-                                onCopy={copyToClipboard}
-                                title="Click to copy example to clipboard"
-                                className="font-sans"
-                              >
-                                Copy Example
-                              </CopyButton>
-                            </div>
-                            <pre className="overflow-x-auto rounded-md bg-secondary p-4 font-mono text-[13px]">
-                              {exampleJson}
-                            </pre>
-                          </div>
-                        ))}
-                    </div>
-                  );
-
-                  if (searchTerm) {
-                    return (
-                      <details>
-                        <summary className="w-fit cursor-pointer rounded-sm py-2 text-sm font-semibold">
-                          Schema &amp; Example
-                        </summary>
-                        {boilerplateContent}
-                      </details>
-                    );
-                  }
-
-                  return boilerplateContent;
-                })()}
-
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Section className="text-sm font-bold">Relationships:</Section>
-                    {searchTerm &&
-                      matchedRelKeys.size > 0 &&
-                      group.relationships.length > matchedRelKeys.size && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          data-slot="search-show-all-toggle"
-                          aria-expanded={showAllRels}
-                          onClick={() =>
-                            setShowAllRelsGroups(prev => toggleInSet(prev, group.label))
-                          }
-                        >
-                          {showAllRels
-                            ? `Show matches only (${matchedRelKeys.size})`
-                            : `Show all ${group.relationships.length} relationships`}
-                        </Button>
-                      )}
-                  </div>
-                  <div data-slot="relationships-list">
-                    {(() => {
-                      const visibleRels = showAllRels
-                        ? group.relationships
-                        : group.relationships.filter(rel =>
-                            matchedRelKeys.has(`${rel.from}_to_${rel.to}`)
-                          );
-
-                      const nonDeprecatedRels = visibleRels.filter(
-                        rel => !group.deprecated_relationships?.includes(rel.relationship_type)
-                      );
-                      const deprecatedRels = visibleRels.filter(rel =>
-                        group.deprecated_relationships?.includes(rel.relationship_type)
-                      );
-
-                      const renderRelationship = (rel: DataGroupRelationship) => {
-                        const relKey = `${rel.from}_to_${rel.to}`;
-                        const relSchemaInfo = schemaManifest[relKey];
-                        const relMatches = matches.filter(
-                          m => m.type === 'relationship' && m.value === relKey
-                        );
-                        const nameMatch = relMatches.find(m => m.field === 'name');
-                        const fromMatch = relMatches.find(m => m.field === 'from');
-                        const toMatch = relMatches.find(m => m.field === 'to');
-
-                        return (
-                          <li
-                            key={relKey}
-                            className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm break-words"
-                          >
-                            <span className="min-w-0">
-                              <span className="sr-only">From </span>
-                              <ClassLink name={rel.from}>
-                                <HighlightedText
-                                  text={rel.from}
-                                  query={fromMatch ? searchTerm : undefined}
-                                  isFuzzy={Boolean(fromMatch?.isFuzzy)}
-                                />
-                              </ClassLink>
-                            </span>
-                            <span
-                              data-slot="relationship-name"
-                              className="min-w-0 text-[13px] break-words text-muted-foreground"
+                    {group.example &&
+                      (exampleCid ? (
+                        renderIpfsLine('JSON Example:', exampleCid, 'example')
+                      ) : (
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="text-sm font-bold">JSON Example:</h3>
+                            <CopyButton
+                              value={exampleJson}
+                              copiedValue={copiedValue}
+                              onCopy={copyToClipboard}
+                              title="Click to copy example to clipboard"
+                              className="font-sans"
                             >
-                              <HighlightedText
-                                text={rel.relationship_type || `has_${rel.to}`}
-                                query={searchTerm}
-                                isFuzzy={Boolean(nameMatch?.isFuzzy)}
-                              />
-                            </span>
-                            <ArrowRightIcon
-                              aria-hidden="true"
-                              className="size-4 shrink-0 text-muted-foreground"
-                            />
-                            <span className="min-w-0">
-                              <span className="sr-only">To </span>
-                              <ClassLink name={rel.to}>
-                                <HighlightedText
-                                  text={rel.to}
-                                  query={toMatch ? searchTerm : undefined}
-                                  isFuzzy={Boolean(toMatch?.isFuzzy)}
-                                />
-                              </ClassLink>
-                            </span>
-                            {isOneToManyRelationship(rel.relationship_type, group) && (
-                              <Badge variant="flag" title="One-to-many relationship (array)">
-                                Array
-                              </Badge>
-                            )}
-                            {group.required?.includes(rel.relationship_type) && (
-                              <Badge variant="flag" title="This relationship is required">
-                                Required
-                              </Badge>
-                            )}
-                            {relSchemaInfo && relSchemaInfo.type === 'relationship' && (
-                              <IpfsLink
-                                cid={relSchemaInfo.ipfsCid}
-                                className="ml-auto"
-                                title={`Download ${relKey} schema from IPFS`}
-                                aria-label={`Schema for ${relKey}: download from IPFS`}
-                              >
-                                Schema
-                              </IpfsLink>
-                            )}
-                          </li>
+                              Copy Example
+                            </CopyButton>
+                          </div>
+                          <pre className="overflow-x-auto rounded-md bg-secondary p-4 font-mono text-[13px]">
+                            {exampleJson}
+                          </pre>
+                        </div>
+                      ))}
+                  </div>
+                );
+
+                if (searchTerm) {
+                  return (
+                    <details>
+                      <summary className="w-fit cursor-pointer rounded-sm py-2 text-sm font-semibold">
+                        Schema &amp; Example
+                      </summary>
+                      {boilerplateContent}
+                    </details>
+                  );
+                }
+
+                return boilerplateContent;
+              })()}
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold">Relationships:</h3>
+                  {searchTerm &&
+                    matchedRelKeys.size > 0 &&
+                    group.relationships.length > matchedRelKeys.size && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-slot="search-show-all-toggle"
+                        aria-expanded={showAllRels}
+                        onClick={() => setShowAllRelsGroups(prev => toggleInSet(prev, group.label))}
+                      >
+                        {showAllRels
+                          ? `Show matches only (${matchedRelKeys.size})`
+                          : `Show all ${group.relationships.length} relationships`}
+                      </Button>
+                    )}
+                </div>
+                <div data-slot="relationships-list">
+                  {(() => {
+                    const visibleRels = showAllRels
+                      ? group.relationships
+                      : group.relationships.filter(rel =>
+                          matchedRelKeys.has(`${rel.from}_to_${rel.to}`)
                         );
-                      };
+
+                    const nonDeprecatedRels = visibleRels.filter(
+                      rel => !group.deprecated_relationships?.includes(rel.relationship_type)
+                    );
+                    const deprecatedRels = visibleRels.filter(rel =>
+                      group.deprecated_relationships?.includes(rel.relationship_type)
+                    );
+
+                    const renderRelationship = (rel: DataGroupRelationship) => {
+                      const relKey = `${rel.from}_to_${rel.to}`;
+                      const relSchemaInfo = schemaManifest[relKey];
+                      const relMatches = matches.filter(
+                        m => m.type === 'relationship' && m.value === relKey
+                      );
+                      const nameMatch = relMatches.find(m => m.field === 'name');
+                      const fromMatch = relMatches.find(m => m.field === 'from');
+                      const toMatch = relMatches.find(m => m.field === 'to');
 
                       return (
-                        <>
-                          <ul className="divide-y divide-divider">
-                            {nonDeprecatedRels.map(renderRelationship)}
-                          </ul>
-
-                          {deprecatedRels.length > 0 && (
-                            <div className="mt-3">
-                              <div className="flex items-center gap-1">
-                                <Section className="text-sm font-bold">
-                                  Deprecated Relationships:
-                                </Section>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon-sm"
-                                  data-slot="deprecated-relationships-toggle"
-                                  aria-expanded={deprecatedExpanded}
-                                  onClick={() =>
-                                    setExpandedDeprecatedRelationships(prev =>
-                                      toggleInSet(prev, group.label)
-                                    )
-                                  }
-                                  aria-label={
-                                    deprecatedExpanded
-                                      ? 'Collapse deprecated relationships'
-                                      : 'Expand deprecated relationships'
-                                  }
-                                >
-                                  <ChevronDownIcon
-                                    aria-hidden="true"
-                                    className={cn(
-                                      'transition-transform',
-                                      deprecatedExpanded && 'rotate-180'
-                                    )}
-                                  />
-                                </Button>
-                              </div>
-
-                              {deprecatedExpanded && (
-                                <ul className="divide-y divide-divider">
-                                  {deprecatedRels.map(renderRelationship)}
-                                </ul>
-                              )}
-                            </div>
+                        <li
+                          key={relKey}
+                          className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm break-words"
+                        >
+                          <span className="min-w-0">
+                            <span className="sr-only">From </span>
+                            <ClassLink name={rel.from}>
+                              <HighlightedText
+                                text={rel.from}
+                                query={fromMatch ? searchTerm : undefined}
+                                isFuzzy={Boolean(fromMatch?.isFuzzy)}
+                              />
+                            </ClassLink>
+                          </span>
+                          <span
+                            data-slot="relationship-name"
+                            className="min-w-0 text-[13px] break-words text-muted-foreground"
+                          >
+                            <HighlightedText
+                              text={rel.relationship_type || `has_${rel.to}`}
+                              query={searchTerm}
+                              isFuzzy={Boolean(nameMatch?.isFuzzy)}
+                            />
+                          </span>
+                          <ArrowRightIcon
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-muted-foreground"
+                          />
+                          <span className="min-w-0">
+                            <span className="sr-only">To </span>
+                            <ClassLink name={rel.to}>
+                              <HighlightedText
+                                text={rel.to}
+                                query={toMatch ? searchTerm : undefined}
+                                isFuzzy={Boolean(toMatch?.isFuzzy)}
+                              />
+                            </ClassLink>
+                          </span>
+                          {isOneToManyRelationship(rel.relationship_type, group) && (
+                            <Badge variant="flag" title="One-to-many relationship (array)">
+                              Array
+                            </Badge>
                           )}
-                        </>
+                          {group.required?.includes(rel.relationship_type) && (
+                            <Badge variant="flag" title="This relationship is required">
+                              Required
+                            </Badge>
+                          )}
+                          {relSchemaInfo && relSchemaInfo.type === 'relationship' && (
+                            <IpfsLink
+                              cid={relSchemaInfo.ipfsCid}
+                              className="ml-auto"
+                              title={`Download ${relKey} schema from IPFS`}
+                              aria-label={`Schema for ${relKey}: download from IPFS`}
+                            >
+                              Schema
+                            </IpfsLink>
+                          )}
+                        </li>
                       );
-                    })()}
-                  </div>
+                    };
+
+                    return (
+                      <>
+                        <ul className="divide-y divide-divider">
+                          {nonDeprecatedRels.map(renderRelationship)}
+                        </ul>
+
+                        {deprecatedRels.length > 0 && (
+                          <div className="mt-3">
+                            <div className="flex items-center gap-1">
+                              <h3 className="text-sm font-bold">Deprecated Relationships:</h3>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                data-slot="deprecated-relationships-toggle"
+                                aria-expanded={deprecatedExpanded}
+                                onClick={() =>
+                                  setExpandedDeprecatedRelationships(prev =>
+                                    toggleInSet(prev, group.label)
+                                  )
+                                }
+                                aria-label={
+                                  deprecatedExpanded
+                                    ? 'Collapse deprecated relationships'
+                                    : 'Expand deprecated relationships'
+                                }
+                              >
+                                <ChevronDownIcon
+                                  aria-hidden="true"
+                                  className={cn(
+                                    'transition-transform',
+                                    deprecatedExpanded && 'rotate-180'
+                                  )}
+                                />
+                              </Button>
+                            </div>
+
+                            {deprecatedExpanded && (
+                              <ul className="divide-y divide-divider">
+                                {deprecatedRels.map(renderRelationship)}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
-              </ItemBody>
-            )}
+              </div>
+            </ItemBody>
           </Item>
         );
       })}
-    </ItemList>
+    </>
   );
 };

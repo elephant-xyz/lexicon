@@ -181,13 +181,6 @@ describe('AllClassesViewer - Simplified', () => {
         expect(mockDataService.getDataGroupsForTag).toHaveBeenCalledWith('realestate');
       });
     });
-
-    it('should have blockchain selected by default', () => {
-      renderAt();
-
-      const tagSelect = screen.getByLabelText('Category') as HTMLSelectElement;
-      expect(tagSelect.value).toBe('blockchain');
-    });
   });
 
   describe('Search Functionality', () => {

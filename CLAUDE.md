@@ -106,7 +106,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - `src/data/lexicon.json`: Static lexicon data (large file - 16,922 lines)
 - `src/index.css`: Tailwind entry and the theme tokens (colors, radii, fonts) from `DESIGN.md`; the only stylesheet
 - `src/components/ui/`: shadcn primitives (`Button`, `Badge`, `Input`, `NativeSelect`), restyled to the theme. `Badge variant="flag"` is a plain word ("Array", "Required"), not a box
-- `src/components/ItemList.tsx`, `CardHeader.tsx`: an entry's frame. Without `onToggle` (the detail pane) `CardHeader` is the pane's `h2` title; with it (the legacy list routes) it is a collapsible row with an `h3`. `meta` is for screen readers only: no counts on screen
+- `src/components/ItemList.tsx` (`Item`, `ItemBody`), `CardHeader.tsx`: an entry's frame. Without `onToggle` (the detail pane) `CardHeader` is the pane's `h2` title; with it (the legacy list routes) it is a collapsible row with an `h3`. `meta` is for screen readers only: no counts on screen
 - `src/components/SiteHeader.tsx`: the one sticky espresso bar (`z-20`): the h1 "Elephant Lexicon", the search (its `children`), a link to elephant.xyz. There is no footer
 - `src/components/CopyButton.tsx`, `SearchField.tsx`: copy chip and search input
 - `DESIGN.md`: the visual system (compiled from elephant.xyz); follow it for any UI change
@@ -118,7 +118,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 **Search Implementation**: Real-time search updates as user types, searches across multiple fields (class type, container, property names, relationship names).
 
-**Styling**: Tailwind utilities and shadcn components only; there are no hand-written class names. Colors come from the theme tokens (`bg-card`, `text-muted-foreground`, `border-divider`…), never hex values. Markup that tests need to find carries a `data-slot` attribute (`item`, `item-header`, `item-body`, `item-toggle`, `property-name`…). Add a shadcn component with `npx shadcn@latest add <name>`, then restyle it to the theme. Monospace (`font-mono`, `CopyButton mono`) is for literal code only: regex patterns, CIDs, JSON. Names, types and enum values are set in the text face.
+**Styling**: Tailwind utilities and shadcn components only; the only hand-written classes are the three in `src/index.css`: `.band-espresso` (inverted tokens for the header), `.on-light` (a white control on it) and `.anchor-target` (the marked property row). Colors come from the theme tokens (`bg-card`, `text-muted-foreground`, `border-divider`…), never hex values. Markup that tests need to find carries a `data-slot` attribute (`item`, `item-header`, `item-body`, `item-toggle`, `property-name`…). Add a shadcn component with `npx shadcn@latest add <name>`, then restyle it to the theme. Monospace (`font-mono`, `CopyButton mono`) is for literal code only: regex patterns, CIDs, JSON. Names, types and enum values are set in the text face.
 
 **Build Output**: Vite generates optimized bundles with asset hashing. Build warns about large chunks (>500KB) due to the lexicon data size.
 
@@ -132,15 +132,15 @@ Route order matters in React Router v7 - most specific routes are listed first i
 - **Go to a pattern**: a format that names a Common Pattern (`ipfs-uri` → `ipfs_uri`) is a `<Link>` to `/pattern/<type>`; any other format is plain text
 
 **URL State**: What the user is looking at is in the URL, so it survives refresh, sharing and Back:
-- **Query and category**: `?q=<query>&tag=<category>` on every shell route; defaults (empty query, `blockchain`) are omitted. The input keeps local state for typing. A change navigates to `/`: with `replace` when already there (typing adds no history entries), with a push when it leaves an entry page. An unknown `tag` falls back to the default. Every link inside the shell keeps the query
+- **Query and category**: `?q=<query>&tag=<category>` on every shell route; defaults (empty query, `blockchain`) are omitted. The input keeps local state for typing. A change navigates to `/`: with `replace` when already there (typing adds no history entries), with a push when it leaves an entry page. An unknown `tag` falls back to the default. Every link inside the shell keeps the query, except a property's `#` permalink, which is the canonical `/class/<class>#<class>-<property>` (a filtered view might not contain the row)
 - **Property Anchors**: Every property row has the id `<class>-<property>`; `/class/<class>#<class>-<property>` scrolls to it and marks it for a moment (`anchor-target`). The `#` link beside a property name is that URL
 - **Document Title**: `<entry> · Elephant Lexicon` on an entry route, restored on leaving
 
 **Individual Class Views**: Dedicated `SingleClassViewer` component for viewing single classes:
-- **Route Pattern**: `/class/:name`; the shell reads the entry with `useMatch('/:kind/:name')` and passes `className` and the active search term as props. A class the query does not match is shown in full
+- **Route Pattern**: `/class/:name`; the shell reads the entry with `useMatch('/:kind/:name')` and passes `className` and the active search term as props. A class the query does not match is shown in full. A name defined in more than one container (`ticket`, `product_api`, `product_configuration`) is one sidebar entry; its page shows every definition (`dataService.getClassesByName`), each flagged with its container
 - **Data Access**: Uses `dataService.getClassByName(className)` for individual class retrieval
 - **Relationships**: `dataService.getClassRelationships(className)` returns `{ outbound, inbound }`, merging class-level relationships with the ones data groups define (deprecated ones left out). Each row: the other class (`ClassLink`), the relationship name, links to the data groups, the comment. `LexiconClassViewer` leaves its own "Relationships:" section out when `expandByDefault`
-- **Always Expanded**: `expandByDefault` (also on `DataGroupViewer` and `CommonPatternsViewer`) keeps the entry open, removes the collapse control and moves body headings up one level (`h3` under the `h2` title)
+- **Always Expanded**: `expandByDefault` keeps a class open, removes the collapse control and moves body headings up one level (`h3` under the `h2` title). `DataGroupViewer` and `CommonPatternsViewer` are only used in the detail pane and are always open
 - **Error Handling**: "Class Not Found" suggests up to 3 near matches from `dataService.suggestClassNames(className)` (the search service's fuzzy matching)
 
 ### Scroll-to-Top Feature (December 2024)
@@ -153,7 +153,7 @@ Route order matters in React Router v7 - most specific routes are listed first i
 
 **Implementation Details**:
 - **Scroll Detection**: `useEffect` with scroll event listener and cleanup
-- **State Management**: `showScrollToTop` React state controls button visibility
+- **State Management**: `visible` React state controls button visibility
 - **Styling**: `ScrollToTopButton` (`src/components/ScrollToTopButton.tsx`), an outline icon `Button`, shared by the landing and class pages
 - **Responsive**: Adapts size and position for mobile devices
 - **Accessibility**: Proper ARIA labels and keyboard navigation support
@@ -185,19 +185,17 @@ Route order matters in React Router v7 - most specific routes are listed first i
 ```
 /tests/
 ├── setup.ts                           # Global test configuration
-├── services/dataService.test.ts       # Data access layer tests (27 tests)
+├── services/dataService.test.ts       # Data access layer tests
 ├── components/
-│   ├── LexiconClassViewer.test.tsx    # Main display component (24 tests)
+│   ├── LexiconClassViewer.test.tsx    # Main display component
 │   └── CommonPatternsViewer.test.tsx  # Pattern entries
 └── pages/
-    ├── AllClassesViewer.test.tsx      # Main landing page (20 tests)
-    └── SingleClassViewer.test.tsx     # Individual class view (19 tests)
+    ├── AllClassesViewer.test.tsx      # The shell (plus .harden, .layout, .urlstate)
+    └── SingleClassViewer.test.tsx     # Class detail (plus .navigation, accessibility)
 ```
 
 **Test Coverage**: 
-- **97 tests total** with 100% success rate
-- **91.78% coverage** on dataService (core business logic)
-- **69.32% overall coverage** with focus on critical functionality
+- Run `npm run test:coverage` for current counts and coverage
 
 **Key Testing Features**:
 - **React Router v7 Compatibility**: Uses `MemoryRouter` for isolated route testing

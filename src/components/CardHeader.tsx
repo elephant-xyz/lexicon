@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDownIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, titleClass } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 interface CardHeaderProps {
@@ -52,12 +52,7 @@ const CardHeader: React.FC<CardHeaderProps> = ({
       )}
     >
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Heading
-          className={cn(
-            'font-bold break-words',
-            inList ? 'text-[17px]' : 'text-[clamp(24px,2.2vw,31px)] leading-[1.08]'
-          )}
-        >
+        <Heading className={cn('break-words', inList ? 'text-[17px] font-bold' : titleClass)}>
           {to && inList ? (
             <Link
               to={to}

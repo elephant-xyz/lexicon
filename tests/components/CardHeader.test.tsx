@@ -43,11 +43,6 @@ const pattern = (type: string) => ({
 const renderAt = (path: string, element: React.ReactElement) =>
   render(<MemoryRouter initialEntries={[path]}>{element}</MemoryRouter>);
 
-const toggleStates = () =>
-  screen
-    .getAllByRole('button', { name: /^(Expand|Collapse) / })
-    .map(button => `${button.getAttribute('aria-label')}: ${button.getAttribute('aria-expanded')}`);
-
 describe('card header', () => {
   it('puts the class name in an h3 that links to the class page, with a summary and counts for screen readers', () => {
     renderAt('/', <LexiconClassViewer classes={[cls('property')]} />);
@@ -92,7 +87,7 @@ describe('card header', () => {
     expect(screen.getAllByText('About property')).toHaveLength(1);
   });
 
-  it('gives data groups and patterns the same header without a link', () => {
+  it('titles data groups and patterns the same way: an h2, no link, no toggle', () => {
     renderAt(
       '/',
       <>
@@ -101,64 +96,12 @@ describe('card header', () => {
       </>
     );
 
-    const county = screen.getByRole('heading', { level: 3, name: 'County' });
+    const county = screen.getByRole('heading', { level: 2, name: 'County' });
     expect(county.querySelector('a')).toBeNull();
     expect(
       county.closest('[data-slot="item-header"]')!.querySelector('[data-slot="item-meta"]')
     ).toHaveTextContent('3 classes, 2 relationships');
-    expect(screen.getByRole('heading', { level: 3, name: 'currency' })).toBeInTheDocument();
-    expect(toggleStates()).toEqual(['Expand County: false', 'Expand currency: false']);
-  });
-});
-
-describe('search auto-expand', () => {
-  it('expands only the top class', () => {
-    renderAt(
-      '/',
-      <LexiconClassViewer classes={[cls('property'), cls('address')]} searchTerm="x" />
-    );
-
-    expect(toggleStates()).toEqual(['Collapse property: true', 'Expand address: false']);
-  });
-
-  it('expands no class when another section holds the top hit', () => {
-    renderAt(
-      '/',
-      <LexiconClassViewer
-        classes={[cls('property'), cls('address')]}
-        searchTerm="x"
-        expandTopHit={false}
-      />
-    );
-
-    expect(toggleStates()).toEqual(['Expand property: false', 'Expand address: false']);
-  });
-
-  it('expands only the top data group and only the top pattern', () => {
-    renderAt(
-      '/',
-      <>
-        <DataGroupViewer dataGroups={[group('County'), group('Seed')]} searchTerm="x" />
-        <CommonPatternsViewer patterns={[pattern('currency'), pattern('date')]} searchTerm="x" />
-      </>
-    );
-
-    expect(toggleStates()).toEqual([
-      'Collapse County: true',
-      'Expand Seed: false',
-      'Collapse currency: true',
-      'Expand date: false',
-    ]);
-  });
-
-  it('still lets the user expand any other result', () => {
-    renderAt(
-      '/',
-      <LexiconClassViewer classes={[cls('property'), cls('address')]} searchTerm="x" />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Expand address' }));
-
-    expect(toggleStates()).toEqual(['Collapse property: true', 'Collapse address: true']);
+    expect(screen.getByRole('heading', { level: 2, name: 'currency' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Expand|Collapse) / })).toBeNull();
   });
 });

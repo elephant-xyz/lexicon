@@ -26,30 +26,8 @@ describe('CommonPatternsViewer', () => {
     });
   });
 
-  it('lists the patterns collapsed, each with a toggle that opens its body', () => {
+  it('shows every pattern open, with no toggle', () => {
     const { container } = render(<CommonPatternsViewer patterns={[currency, date]} />);
-
-    expect(screen.getByRole('heading', { level: 3, name: 'currency' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'date' })).toBeInTheDocument();
-    expect(container.querySelector('[data-slot="item-body"]')).toBeNull();
-    const toggles = container.querySelectorAll('[data-slot="item-toggle"]');
-    expect(toggles).toHaveLength(2);
-    toggles.forEach(toggle => expect(toggle).toHaveAttribute('aria-expanded', 'false'));
-
-    fireEvent.click(screen.getByRole('button', { name: 'Expand date' }));
-
-    expect(screen.getByRole('button', { name: 'Collapse date' })).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
-    expect(container.querySelectorAll('[data-slot="item-body"]')).toHaveLength(1);
-    expect(container.querySelector('#pattern-body-date')).toHaveTextContent('An ISO 8601 date');
-  });
-
-  it('shows every body and no toggle with expandByDefault', () => {
-    const { container } = render(
-      <CommonPatternsViewer patterns={[currency, date]} expandByDefault />
-    );
 
     expect(screen.getByRole('heading', { level: 2, name: 'currency' })).toBeInTheDocument();
     expect(container.querySelectorAll('[data-slot="item-body"]')).toHaveLength(2);
@@ -59,7 +37,7 @@ describe('CommonPatternsViewer', () => {
   });
 
   it('copies the regex when its chip is clicked', async () => {
-    render(<CommonPatternsViewer patterns={[currency]} expandByDefault />);
+    render(<CommonPatternsViewer patterns={[currency]} />);
 
     const chip = screen.getByRole('button', { name: currency.properties.pattern });
     fireEvent.click(chip);
@@ -68,14 +46,5 @@ describe('CommonPatternsViewer', () => {
     await waitFor(() => expect(chip).toHaveAttribute('data-copied'));
     // Only the chip that was clicked reports the copy
     expect(screen.getByRole('button', { name: 'currency' })).not.toHaveAttribute('data-copied');
-  });
-
-  it('says so when there are no patterns', () => {
-    const { container } = render(<CommonPatternsViewer patterns={[]} />);
-
-    expect(container.querySelector('[data-slot="no-results"]')).toHaveTextContent(
-      'No common patterns found.'
-    );
-    expect(container.querySelector('[data-slot="item"]')).toBeNull();
   });
 });

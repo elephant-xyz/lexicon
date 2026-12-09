@@ -64,13 +64,10 @@ describe('DataGroupViewer', () => {
     expect(screen.getByText('property_has_address')).toBeInTheDocument();
   });
 
-  it('opens every group and offers no toggle with expandByDefault', () => {
+  it('shows every group open, with no toggle', () => {
     const { container } = render(
       <MemoryRouter>
-        <DataGroupViewer
-          dataGroups={[sampleGroup, { ...sampleGroup, label: 'Seed' }]}
-          expandByDefault
-        />
+        <DataGroupViewer dataGroups={[sampleGroup, { ...sampleGroup, label: 'Seed' }]} />
       </MemoryRouter>
     );
 

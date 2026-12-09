@@ -70,6 +70,21 @@ describe('Class page navigation', () => {
     expect(within(name).queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('lists a name defined in two containers once, and shows every definition on its page', () => {
+    renderApp('/class/ticket?tag=all');
+
+    const links = within(screen.getByRole('navigation', { name: 'Lexicon' }))
+      .getAllByRole('link')
+      .filter(link => link.getAttribute('href') === '/class/ticket?tag=all');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('aria-current', 'page');
+
+    expect(main().getAllByRole('heading', { level: 2, name: 'ticket' })).toHaveLength(2);
+    // Told apart by the container each one is defined in
+    expect(main().getByText('ticket', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
+    expect(main().getByText('tickets', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
+  });
+
   it('lists the relationships out of and into the class, each row linking the other class', () => {
     renderClass('property', { search: '?tag=all' });
     const { outbound, inbound } = dataService.getClassRelationships('property');

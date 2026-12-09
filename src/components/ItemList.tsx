@@ -1,11 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-/** A list of entries, one ruled row each. */
-export const ItemList = ({ className, ...props }: React.ComponentProps<'div'>) => (
-  <div data-slot="item-list" className={className} {...props} />
-);
-
 /** One entry: a CardHeader and, when expanded, an ItemBody. */
 export const Item = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div

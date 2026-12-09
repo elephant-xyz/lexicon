@@ -4,11 +4,9 @@ import dataService from './services/dataService';
 import LexiconClassViewer from './components/LexiconClassViewer';
 import ClassLink from './components/ClassLink';
 import { Button } from '@/components/ui/button';
-import { groupPath } from '@/lib/utils';
+import { groupPath, linkClass, titleClass } from '@/lib/utils';
 import { scrollBehavior } from './utils/a11y';
 
-const linkText =
-  'rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground';
 // Class, relationship, data groups: one grid for the column heads and every row
 const columns = 'md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,4fr)_minmax(0,4fr)] md:gap-x-6';
 
@@ -21,7 +19,8 @@ interface SingleClassViewerProps {
 /** One class in the detail pane: its definition, then every relationship out of it and into it. */
 const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, searchTerm = '' }) => {
   const { hash, search } = useLocation();
-  const lexiconClass = dataService.getClassByName(className);
+  // Usually one; a few names are defined in more than one container
+  const definitions = useMemo(() => dataService.getClassesByName(className), [className]);
 
   // Land on the property named in the URL hash and mark it briefly
   useEffect(() => {
@@ -38,28 +37,25 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
   }, [className, hash]);
 
   const viewerClasses = useMemo(() => {
-    if (!lexiconClass) return [];
-    const matched = searchTerm
-      ? dataService.filterClassesForSearch([lexiconClass], searchTerm)[0]
-      : undefined;
-    return [matched ?? lexiconClass];
-  }, [lexiconClass, searchTerm]);
-  const isMatch = viewerClasses[0] !== lexiconClass;
+    const matched = searchTerm ? dataService.filterClassesForSearch(definitions, searchTerm) : [];
+    return matched.length > 0 ? matched : definitions;
+  }, [definitions, searchTerm]);
+  const isMatch = viewerClasses !== definitions;
 
   const relationshipLists = useMemo(() => {
-    if (!lexiconClass) return [];
-    const { outbound, inbound } = dataService.getClassRelationships(lexiconClass.type);
+    if (definitions.length === 0) return [];
+    const { outbound, inbound } = dataService.getClassRelationships(className);
     return [
       { id: 'outbound-relationships', label: 'Outbound relationships', edges: outbound },
       { id: 'inbound-relationships', label: 'Inbound relationships', edges: inbound },
     ].filter(list => list.edges.length > 0);
-  }, [lexiconClass]);
+  }, [definitions, className]);
 
-  if (!lexiconClass) {
+  if (definitions.length === 0) {
     const suggestions = dataService.suggestClassNames(className);
     return (
       <div data-slot="error-message" className="max-w-[60ch]">
-        <h2 className="text-[clamp(24px,2.2vw,31px)] leading-[1.08] font-bold">Class Not Found</h2>
+        <h2 className={titleClass}>Class Not Found</h2>
         <p className="mt-3 text-[17px] break-words text-muted-foreground">
           The class &ldquo;{className}&rdquo; could not be found in the lexicon.
         </p>
@@ -134,7 +130,7 @@ const SingleClassViewer: React.FC<SingleClassViewerProps> = ({ className, search
                   {edge.groups.map((group, idx) => (
                     <React.Fragment key={group}>
                       {idx > 0 && ', '}
-                      <Link className={linkText} to={{ pathname: groupPath(group), search }}>
+                      <Link className={linkClass} to={{ pathname: groupPath(group), search }}>
                         {group.trim()}
                       </Link>
                     </React.Fragment>

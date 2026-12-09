@@ -12,22 +12,20 @@ import dataService from '../services/dataService';
 import { toggleInSet } from '../utils/toggleInSet';
 import { useCopyToClipboard } from '../utils/useCopyToClipboard';
 import { ChevronDownIcon, ExternalLinkIcon, ScaleIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, linkClass } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import HighlightedText from './HighlightedText';
 import CardHeader from './CardHeader';
 import ClassLink from './ClassLink';
 import CopyButton from './CopyButton';
-import { ItemList, Item, ItemBody } from './ItemList';
+import { Item, ItemBody } from './ItemList';
 
 interface LexiconClassViewerProps {
   classes: LexiconClass[];
   searchTerm?: string;
   /** Single-class page: every class stays expanded and has no collapse control. */
   expandByDefault?: boolean;
-  /** While searching, expand the first (best) result. False when another section holds the top hit. */
-  expandTopHit?: boolean;
 }
 
 const SEARCH_ENUM_PREVIEW_LIMIT = 12;
@@ -44,8 +42,7 @@ const entryRow =
   'flow-root space-y-2 px-2 py-4 md:[&>*:first-child]:float-left md:[&>*:first-child]:w-68 md:[&>*:not(:first-child)]:ml-76';
 const nestedRows = 'divide-y divide-divider border-l border-divider pl-4';
 const prose = 'max-w-[75ch] text-sm text-muted-foreground';
-const linkText =
-  'rounded-sm text-[13px] underline decoration-border underline-offset-4 hover:decoration-foreground';
+const linkText = cn(linkClass, 'text-[13px]');
 const patternTypes = new Set(dataService.getAllCommonPatterns().map(pattern => pattern.type));
 const typeText = 'text-[13px] break-words text-muted-foreground';
 const metaRow = 'flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm';
@@ -104,14 +101,12 @@ const DeprecatedSection = ({
 
 /** A schema or example on IPFS: the gateway link and the CID to copy. */
 const IpfsLinks = ({
-  href,
   cid,
   name,
   kind,
   copiedValue,
   onCopy,
 }: {
-  href: string;
   cid: string;
   name: string;
   kind: 'schema' | 'example';
@@ -120,10 +115,10 @@ const IpfsLinks = ({
 }) => (
   <>
     <a
-      href={href}
+      href={schemaService.getIPFSUrl(cid)}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+      className={cn('inline-flex items-center gap-1', linkClass)}
       title={`Download ${kind} from IPFS`}
       aria-label={`Download from IPFS: ${name} ${kind}`}
     >
@@ -140,7 +135,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   classes,
   searchTerm,
   expandByDefault = false,
-  expandTopHit = true,
 }) => {
   const { search } = useLocation();
   // Body headings sit one level under the entry's name: an h2 in the detail pane, an h3 in a list
@@ -162,17 +156,13 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   const [isBlockchainClass, setIsBlockchainClass] = useState<Set<string>>(new Set());
   const validationRulesRef = useRef<HTMLElement>(null);
 
-  // Auto-expand the top search hit and reveal matched deprecated items
+  // Reveal the deprecated items the search matched
   useEffect(() => {
-    const newExpanded = new Set<string>();
     const newExpandedDeprecatedProps = new Set<string>();
     const newExpandedDeprecatedValues = new Set<string>();
     const newExpandedDeprecatedRels = new Set<string>();
 
     if (searchTerm) {
-      const topHit = expandTopHit && classes.find(cls => !cls.is_deprecated);
-      if (topHit) newExpanded.add(getClassKey(topHit));
-
       classes.forEach(cls => {
         const clsKey = getClassKey(cls);
         const matches = cls._searchMatches || [];
@@ -200,13 +190,12 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
       });
     }
 
-    setExpandedClasses(newExpanded);
     setExpandedDeprecatedProperties(newExpandedDeprecatedProps);
     setExpandedDeprecatedValues(newExpandedDeprecatedValues);
     setExpandedDeprecatedRelationships(newExpandedDeprecatedRels);
     setShowAllFieldsClasses(new Set());
     setExpandedEnumLists(new Set());
-  }, [searchTerm, classes, expandTopHit]);
+  }, [searchTerm, classes]);
 
   // Load schema manifest and blockchain classes
   useEffect(() => {
@@ -479,6 +468,10 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
           }
           bodyId={bodyId}
         >
+          {/* Tell apart definitions that share a name */}
+          {classes.some(other => other !== cls && other.type === cls.type) && (
+            <Badge variant="flag">{cls.container_name}</Badge>
+          )}
           {matchSummary && <Badge>{matchSummary}</Badge>}
           {cls.is_deprecated && <Badge variant="secondary">DEPRECATED</Badge>}
         </CardHeader>
@@ -548,7 +541,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                     <div className={metaRow}>
                       <span className="font-semibold">JSON Schema:</span>
                       <IpfsLinks
-                        href={schemaService.getIPFSUrl(schemaManifest[cls.type].ipfsCid)}
                         cid={schemaManifest[cls.type].ipfsCid}
                         name={cls.type}
                         kind="schema"
@@ -562,9 +554,6 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                     <div className={metaRow}>
                       <span className="font-semibold">JSON Example:</span>
                       <IpfsLinks
-                        href={schemaService.getIPFSUrl(
-                          schemaManifest[`${cls.type}_example`].ipfsCid
-                        )}
                         cid={schemaManifest[`${cls.type}_example`].ipfsCid}
                         name={cls.type}
                         kind="example"
@@ -584,12 +573,10 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
                           const exampleCid = schemaManifest[exampleKey]?.ipfsCid;
 
                           if (exampleCid) {
-                            const ipfsUrl = `https://ipfs.filebase.io/ipfs/${exampleCid}`;
                             return (
                               <div key={idx} className={metaRow}>
                                 <span className="font-semibold">{exampleType}:</span>
                                 <IpfsLinks
-                                  href={ipfsUrl}
                                   cid={exampleCid}
                                   name={exampleType}
                                   kind="example"
@@ -1240,7 +1227,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
   return (
     <div className="space-y-4">
       {nonDeprecatedClasses.length > 0 && (
-        <ItemList>{nonDeprecatedClasses.map(cls => renderClass(cls))}</ItemList>
+        <div>{nonDeprecatedClasses.map(cls => renderClass(cls))}</div>
       )}
 
       {deprecatedClasses.length > 0 && (
@@ -1262,9 +1249,7 @@ const LexiconClassViewer: React.FC<LexiconClassViewerProps> = ({
             <ToggleIcon open={expandedDeprecatedClasses} />
           </Button>
 
-          {expandedDeprecatedClasses && (
-            <ItemList>{deprecatedClasses.map(cls => renderClass(cls))}</ItemList>
-          )}
+          {expandedDeprecatedClasses && <div>{deprecatedClasses.map(cls => renderClass(cls))}</div>}
         </div>
       )}
     </div>

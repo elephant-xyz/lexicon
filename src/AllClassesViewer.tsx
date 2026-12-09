@@ -20,16 +20,20 @@ import ScrollToTopButton from './components/ScrollToTopButton';
 import SearchField from './components/SearchField';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { cn, groupPath } from '@/lib/utils';
+import { cn, groupPath, titleClass } from '@/lib/utils';
 
 const DEFAULT_TAG = 'blockchain';
-const STATEMENT = 'text-[clamp(24px,2.2vw,31px)] leading-[1.08] font-bold';
+
+const tags = dataService.getTags();
 
 // A category from the URL is user input: only accept ones that exist
 const tagFromUrl = (tag: string | null): string =>
-  tag && (tag === 'all' || dataService.getTags().some(t => t.name === tag)) ? tag : DEFAULT_TAG;
+  tag && (tag === 'all' || tags.some(t => t.name === tag)) ? tag : DEFAULT_TAG;
 
-const tags = dataService.getTags();
+const tagLabel = (tag: string) =>
+  tag === 'all' ? 'All Classes' : tag.charAt(0).toUpperCase() + tag.slice(1);
+
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * The app shell: the search in the header, every class, data group and pattern in the
@@ -156,7 +160,11 @@ const AllClassesViewer = () => {
       kind: 'class',
       label: 'Classes',
       items: filteredClasses,
-      entries: filteredClasses.map(cls => ({ name: cls.type, to: `/class/${cls.type}` })),
+      // A name defined in more than one container is one entry; its page shows every definition
+      entries: [...new Set(filteredClasses.map(cls => cls.type))].map(type => ({
+        name: type,
+        to: `/class/${type}`,
+      })),
     },
     {
       kind: 'group',
@@ -207,26 +215,29 @@ const AllClassesViewer = () => {
   }, [isEntryRoute, kind, name]);
 
   // Screen readers hear the result count once typing settles, not on every keystroke
-  const resultsCountRef = useRef<React.ComponentRef<'p'>>(null);
+  const resultCount = [
+    filteredDataGroups.length > 0 && count(filteredDataGroups.length, 'data group'),
+    count(filteredClasses.length, 'class', 'classes'),
+    filteredCommonPatterns.length > 0 && count(filteredCommonPatterns.length, 'pattern'),
+  ]
+    .filter(Boolean)
+    .join(', ');
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const count = resultsCountRef.current?.textContent ?? '';
-      announce(hiddenMatchCount > 0 ? `${count}, ${hiddenMatchCount} more in All Classes` : count);
-    }, 500);
+    const timer = setTimeout(
+      () =>
+        announce(
+          hiddenMatchCount > 0
+            ? `${resultCount}, ${hiddenMatchCount} more in All Classes`
+            : resultCount
+        ),
+      500
+    );
     return () => clearTimeout(timer);
-  }, [
-    filteredDataGroups.length,
-    filteredClasses.length,
-    filteredCommonPatterns.length,
-    hiddenMatchCount,
-  ]);
+  }, [resultCount, hiddenMatchCount]);
 
   const trimmedInput = searchTerm.trim();
   const isShortInput = trimmedInput.length > 0 && parseQuery(trimmedInput) === null;
-  const selectedTagLabel =
-    selectedTag === 'all'
-      ? 'All Classes'
-      : selectedTag.charAt(0).toUpperCase() + selectedTag.slice(1);
+  const selectedTagLabel = tagLabel(selectedTag);
 
   return (
     <>
@@ -267,7 +278,7 @@ const AllClassesViewer = () => {
             <NativeSelectOption value="all">All Classes</NativeSelectOption>
             {tags.map(tag => (
               <NativeSelectOption key={tag.name} value={tag.name}>
-                {tag.name.charAt(0).toUpperCase() + tag.name.slice(1)}
+                {tagLabel(tag.name)}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -280,13 +291,7 @@ const AllClassesViewer = () => {
                   : 'Type at least 2 letters or digits to filter'}
               </p>
             )}
-            <p className="sr-only" ref={resultsCountRef}>
-              {filteredDataGroups.length > 0 &&
-                `${filteredDataGroups.length} data ${filteredDataGroups.length === 1 ? 'group' : 'groups'}, `}
-              {filteredClasses.length} {filteredClasses.length === 1 ? 'class' : 'classes'}
-              {filteredCommonPatterns.length > 0 &&
-                `, ${filteredCommonPatterns.length} pattern${filteredCommonPatterns.length === 1 ? '' : 's'}`}
-            </p>
+            <p className="sr-only">{resultCount}</p>
             {shownCount === 0 && selected && <p className="mt-3">No matches</p>}
             {hiddenMatchCount > 0 && shownCount > 0 && (
               <Button
@@ -310,8 +315,8 @@ const AllClassesViewer = () => {
                 {section.label}
               </h2>
               <ul>
-                {section.entries.map((entry, index) => (
-                  <li key={`${entry.name} ${index}`}>
+                {section.entries.map(entry => (
+                  <li key={entry.to}>
                     <Link
                       to={{ pathname: entry.to, search }}
                       aria-current={
@@ -350,20 +355,15 @@ const AllClassesViewer = () => {
             {kind === 'class' && name ? (
               <SingleClassViewer className={name} searchTerm={activeSearchTerm} />
             ) : shownGroup ? (
-              <DataGroupViewer
-                dataGroups={shownGroup.groups}
-                searchTerm={shownGroup.searchTerm}
-                expandByDefault
-              />
+              <DataGroupViewer dataGroups={shownGroup.groups} searchTerm={shownGroup.searchTerm} />
             ) : shownPattern ? (
               <CommonPatternsViewer
                 patterns={shownPattern.patterns}
                 searchTerm={shownPattern.searchTerm}
-                expandByDefault
               />
             ) : selected ? (
               <div data-slot="error-message" className="max-w-[60ch]">
-                <h2 className={STATEMENT}>Page not found</h2>
+                <h2 className={titleClass}>Page not found</h2>
                 <p className="mt-3 text-[17px] break-words text-muted-foreground">
                   Nothing in the lexicon is called &ldquo;{selected.name}&rdquo;. Pick an entry from
                   the list.
@@ -371,7 +371,7 @@ const AllClassesViewer = () => {
               </div>
             ) : (
               <div data-slot="empty-state" className="max-w-[60ch]">
-                <div className={STATEMENT}>
+                <div className={titleClass}>
                   {!isSearchActive
                     ? `No classes in ${selectedTagLabel}`
                     : hiddenMatchCount > 0

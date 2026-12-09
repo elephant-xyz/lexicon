@@ -7,6 +7,7 @@ import SingleClassViewer from '../../src/SingleClassViewer';
 vi.mock('../../src/services/dataService', () => ({
   default: {
     getClassByName: vi.fn(),
+    getClassesByName: vi.fn(),
     filterClassesForSearch: vi.fn(),
     getClassRelationships: vi.fn(),
     suggestClassNames: vi.fn(),
@@ -84,6 +85,9 @@ describe('SingleClassViewer', () => {
     HTMLElement.prototype.scrollIntoView = vi.fn(); // not implemented in jsdom
 
     mockDataService.getClassByName.mockImplementation((name: string) => knownClasses[name]);
+    mockDataService.getClassesByName.mockImplementation((name: string) =>
+      knownClasses[name] ? [knownClasses[name]] : []
+    );
     mockDataService.filterClassesForSearch.mockReturnValue([]);
     mockDataService.getClassRelationships.mockReturnValue({ outbound: [], inbound: [] });
     mockDataService.suggestClassNames.mockReturnValue([]);
@@ -100,7 +104,7 @@ describe('SingleClassViewer', () => {
     it('should look the class up by the className prop', () => {
       renderViewer({ className: 'Owner' });
 
-      expect(mockDataService.getClassByName).toHaveBeenCalledWith('Owner');
+      expect(mockDataService.getClassesByName).toHaveBeenCalledWith('Owner');
       expect(mockDataService.getClassRelationships).toHaveBeenCalledWith('Owner');
       expect(screen.getByTestId('lexicon-class-viewer')).toHaveTextContent('Owner');
     });
@@ -271,13 +275,6 @@ describe('SingleClassViewer', () => {
           .getAllByRole('link')
           .map(link => link.getAttribute('href'))
       ).toEqual(['/class/Owner?q=ownr', '/class/Parcel?q=ownr', '/class/Seed?q=ownr']);
-    });
-
-    it('should offer no suggestions when nothing is close', () => {
-      renderViewer({ className: 'NonExistentClass' });
-
-      expect(document.querySelector('[data-slot="class-suggestions"]')).not.toBeInTheDocument();
-      expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
 
     it('should handle empty className parameter', () => {

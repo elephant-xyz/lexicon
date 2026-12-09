@@ -368,7 +368,9 @@ describe('LexiconClassViewer', () => {
         ],
       };
 
-      renderWithRouter(<LexiconClassViewer classes={[bigEnumClass]} searchTerm="miami" />);
+      renderWithRouter(
+        <LexiconClassViewer classes={[bigEnumClass]} searchTerm="miami" expandByDefault />
+      );
 
       expect(screen.getByText(/Possible Values \(1 matching of 5\):/)).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Alachua' })).not.toBeInTheDocument();
@@ -407,7 +409,11 @@ describe('LexiconClassViewer', () => {
       };
 
       const { container } = renderWithRouter(
-        <LexiconClassViewer classes={[classWithDeprecatedEnums]} searchTerm="roof" />
+        <LexiconClassViewer
+          classes={[classWithDeprecatedEnums]}
+          searchTerm="roof"
+          expandByDefault
+        />
       );
 
       const propNames = Array.from(container.querySelectorAll('[data-slot="property-name"]')).map(
@@ -432,6 +438,8 @@ describe('LexiconClassViewer', () => {
       const { container } = renderWithRouter(
         <LexiconClassViewer classes={[relSearchClass]} searchTerm="test" />
       );
+      // The list keeps its own Relationships section; the detail pane leaves it to the class page
+      fireEvent.click(screen.getByRole('button', { name: /^Expand / }));
 
       const relNames = Array.from(
         container.querySelectorAll('[data-slot="relationship-name"]')
@@ -463,7 +471,11 @@ describe('LexiconClassViewer', () => {
       };
 
       const { container } = renderWithRouter(
-        <LexiconClassViewer classes={[classWithDeprecatedProp]} searchTerm="legacy" />
+        <LexiconClassViewer
+          classes={[classWithDeprecatedProp]}
+          searchTerm="legacy"
+          expandByDefault
+        />
       );
 
       const propNames = Array.from(container.querySelectorAll('[data-slot="property-name"]')).map(
@@ -486,7 +498,7 @@ describe('LexiconClassViewer', () => {
       };
 
       const { container } = renderWithRouter(
-        <LexiconClassViewer classes={[searchClass]} searchTerm="test" />
+        <LexiconClassViewer classes={[searchClass]} searchTerm="test" expandByDefault />
       );
 
       expect(container.querySelectorAll('[data-slot="property-name"]')).toHaveLength(1);
@@ -524,7 +536,7 @@ describe('LexiconClassViewer', () => {
       };
 
       const { container } = renderWithRouter(
-        <LexiconClassViewer classes={[nestedClass]} searchTerm="headers" />
+        <LexiconClassViewer classes={[nestedClass]} searchTerm="headers" expandByDefault />
       );
 
       expect(
