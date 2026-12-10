@@ -23,10 +23,9 @@
   --color-divider: var(--divider);
   --color-input: var(--input);
 
-  /* JSON tokens on mist, all above 4.5:1. Keys stay espresso; the signal green is never text here. */
-  --color-code-string: #1d6b4f;
-  --color-code-number: #9a4a1a;
-  --color-code-literal: #6e1335;
+  --color-code-string: var(--code-string);
+  --color-code-number: var(--code-number);
+  --color-code-literal: var(--code-literal);
 
   /* DESIGN.md shapes: tag, media. Actions use rounded-full (the pill). */
   --radius-sm: 7px;
@@ -34,20 +33,39 @@
 }
 
 :root {
-  --background: #fffdfa; /* paper */
-  --foreground: #423e3e; /* espresso */
-  --card: #ffffff;
+  /* Follows the system; the header switch pins one side with data-theme (see ThemeSwitch) */
+  color-scheme: light dark;
+
+  /*
+   * light-dark(light, dark). The dark scheme (DESIGN.md, "Dark scheme") is built on the site's own
+   * darkest tone (its nav glass), so the espresso header still reads as a band above it.
+   */
+  --background: light-dark(#fffdfa, #232020); /* paper | dark roast */
+  --foreground: light-dark(#423e3e, #f5f2ee); /* espresso */
+  --card: light-dark(#ffffff, #2a2727);
   --primary: #2be786; /* the one green: fills only, espresso text on it */
   --primary-foreground: #423e3e;
-  --secondary: #f5f5f5; /* mist */
-  --secondary-foreground: #423e3e;
-  --muted-foreground: #6a6666;
-  --accent: #ccf7d7; /* mint */
-  --accent-foreground: #423e3e;
-  --border: #d8d4d0; /* line */
-  --divider: #ece9e5; /* line-soft: rows inside a bordered container */
-  --input: #d8d4d0;
-  --ring: #423e3e;
+  --secondary: light-dark(#f5f5f5, #322e2e); /* mist */
+  --secondary-foreground: var(--foreground);
+  --muted-foreground: light-dark(#6a6666, #b8b2ad);
+  --accent: light-dark(#ccf7d7, #1f4d38); /* mint | inverted: a deep green fill with mint ink */
+  --accent-foreground: light-dark(#423e3e, #ccf7d7);
+  --border: light-dark(#d8d4d0, #4d4747); /* line */
+  --divider: light-dark(#ece9e5, #383434); /* line-soft: rows inside a bordered container */
+  --input: var(--border);
+  --ring: var(--foreground);
+  /* JSON tokens on mist, all above 4.5:1. Keys stay ink; the signal green is never text here. */
+  --code-string: light-dark(#1d6b4f, #7ddcae);
+  --code-number: light-dark(#9a4a1a, #f2a56f);
+  --code-literal: light-dark(#6e1335, #f291b2);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 /* An espresso ground (the site header): the same tokens, inverted */
@@ -60,10 +78,10 @@
   color: var(--foreground);
 }
 
-/* A white control sitting on an espresso ground: espresso ink again, the ring stays white */
+/* A control sitting on an espresso ground: a white field with espresso ink, or a dark well with light ink */
 .band-espresso .on-light {
-  --foreground: #423e3e;
-  --muted-foreground: #6a6666;
+  --foreground: light-dark(#423e3e, #f5f2ee);
+  --muted-foreground: light-dark(#6a6666, #b8b2ad);
   color: var(--foreground);
 }
 
