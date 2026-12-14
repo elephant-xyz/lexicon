@@ -2,6 +2,43 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Attaching a source to a data group
+
+Every group, including Seed, requires at least one
+`relationships.source_http_request_has_source_document` entry. It links to a relationship
+whose `from` points to a `source_http_request` and whose `to` points to a captured
+`source_document`. A request alone or a link from `work` is insufficient.
+
+In linked DAG-JSON, use a single-key IPLD link for every relationship and both endpoints.
+For example, the source in the Seed example points to the following relationship.
+
+```json
+{
+  "from": { "/": "bafkreiclzax4zpwtus6cip5hunqke5xt27h2yexhalu2zczvcn7km5if6m" },
+  "to": { "/": "bafkreia65u62jwlql3mvsn3k3jvhbjoznkatsrteqpdlxw32r3xww5rpqi" }
+}
+```
+
+Bare CID strings and inline objects are invalid in the linked layout. The schema checks
+the link shape. Register the `cid` format with `isValidCid` to check CID syntax. A CAR validator must also
+resolve the links inside the CAR, check each block against its CID and validate the
+resolved objects against their schemas. For a packed group, first expand the inline
+relationships using the CID keys in its `entities` map. Before hashing, local files can
+use links such as `{"/":"./request.json"}`.
+
+This requirement applies per group. It does not establish provenance for each individual
+entity or verify the bytes behind a document's external `archive_ipfs_url`.
+
+Upgrade consumers to resolve both object and legacy string schema placeholders before
+publishing this catalog. Coordinate Seed migration with producers. The property CID is
+the hash of Seed. For a stable identity, retain the initial request and capture on Seed
+and attach subsequent captures to the group being refreshed. Adding the initial link
+to an existing Seed changes its property CID once.
+
+When adding a group to `src/data/lexicon.json`, declare the relationship and include its name in
+both `required` and `one_to_many_relationships`. Run `npm run publish:ipfs:dry-run` to check the catalog
+without publishing it.
+
 ## Available Scripts
 
 In the project directory, you can run:

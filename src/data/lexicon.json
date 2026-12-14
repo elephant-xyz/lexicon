@@ -16152,20 +16152,30 @@
       "deprecated_properties": {},
       "properties": {
         "from": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The CID of the from class",
-          "minLength": 1
+          "type": "object",
+          "comment": "IPLD link to the originating entity",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false
         },
         "to": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The CID of to class in relationship",
-          "minLength": 1
+          "type": "object",
+          "comment": "IPLD link to the target entity",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false
         },
         "type": {
           "enum": [
@@ -16194,6 +16204,7 @@
             "sale_availability_assessment_has_address",
             "sale_availability_assessment_has_listing_observation",
             "sale_availability_assessment_has_property",
+            "source_http_request_has_source_document",
             null
           ],
           "comment": "A reference to the associated schema for relashionship",
@@ -16205,29 +16216,58 @@
       },
       "examples": [
         {
-          "from": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i",
-          "to": "bafkreichjl4lzxm5257p6jzvmm4zq4cu3s55torjiqju3crhstofeikvxm",
+          "from": {
+            "/": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i"
+          },
+          "to": {
+            "/": "bafkreichjl4lzxm5257p6jzvmm4zq4cu3s55torjiqju3crhstofeikvxm"
+          },
           "type": "property_has_address"
         },
         {
-          "from": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i",
-          "to": "bafkreifgtuq23rdrns74ietfwa3665gtpmmysnpcg7zagcuemcn3hxz23m",
+          "from": {
+            "/": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i"
+          },
+          "to": {
+            "/": "bafkreifgtuq23rdrns74ietfwa3665gtpmmysnpcg7zagcuemcn3hxz23m"
+          },
           "type": "property_has_tax"
         },
         {
-          "from": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i",
-          "to": "bafkreig5r3ayhd6yocyqpt4hvfd2purz7o4x6lpmxikwnnk7depntizm24",
+          "from": {
+            "/": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i"
+          },
+          "to": {
+            "/": "bafkreig5r3ayhd6yocyqpt4hvfd2purz7o4x6lpmxikwnnk7depntizm24"
+          },
           "type": "property_has_sales_history"
         },
         {
-          "from": "bafkreiehg5lxb6fwgrikpnbyj3hxouu5pmxnssbhkkx7lktrkqmlepb6li",
-          "to": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i",
+          "from": {
+            "/": "bafkreiehg5lxb6fwgrikpnbyj3hxouu5pmxnssbhkkx7lktrkqmlepb6li"
+          },
+          "to": {
+            "/": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i"
+          },
           "type": "person_has_property"
         },
         {
-          "from": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i",
-          "to": "bafkreigxf7tgjn2g2o4bhi4vo24aro5n4jidkyrbkos53s6mvxyie644aq",
+          "from": {
+            "/": "bafkreihafl4lemfq65qba5uw55wfzzq6xnpj2gs7ympothg573wi3zgd7i"
+          },
+          "to": {
+            "/": "bafkreigxf7tgjn2g2o4bhi4vo24aro5n4jidkyrbkos53s6mvxyie644aq"
+          },
           "type": "property_has_lot"
+        },
+        {
+          "from": {
+            "/": "bafkreiclzax4zpwtus6cip5hunqke5xt27h2yexhalu2zczvcn7km5if6m"
+          },
+          "to": {
+            "/": "bafkreia65u62jwlql3mvsn3k3jvhbjoznkatsrteqpdlxw32r3xww5rpqi"
+          },
+          "type": "source_http_request_has_source_document"
         }
       ]
     },
@@ -25186,18 +25226,33 @@
           "from": "property",
           "to": "parcel",
           "relationship_type": "property_has_parcel"
+        },
+        {
+          "type": "relationship",
+          "from": "source_http_request",
+          "to": "source_document",
+          "relationship_type": "source_http_request_has_source_document"
         }
       ],
-      "required": [],
+      "required": [
+        "source_http_request_has_source_document"
+      ],
       "example": {
         "label": "Seed",
         "relationships": {
           "property_seed": {
             "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
-          }
+          },
+          "source_http_request_has_source_document": [
+            {
+              "/": "bafkreiggekfqq6voiwqbdwb3qgd5exvcii6sdxnlqxh6qq6wskvh2ttb2q"
+            }
+          ]
         }
       },
-      "one_to_many_relationships": []
+      "one_to_many_relationships": [
+        "source_http_request_has_source_document"
+      ]
     },
     {
       "label": "County",
@@ -25842,9 +25897,17 @@
               "/": "bafkreih5t5aksctw6cfl5h2dj5do5l5yk2bzoez62zqk4epml2qsafgsja"
             }
           ],
-          "sales_history_has_company": null
+          "sales_history_has_company": null,
+          "source_http_request_has_source_document": [
+            {
+              "/": "bafkreiggekfqq6voiwqbdwb3qgd5exvcii6sdxnlqxh6qq6wskvh2ttb2q"
+            }
+          ]
         }
-      }
+      },
+      "required": [
+        "source_http_request_has_source_document"
+      ]
     },
     {
       "label": "Photo",
@@ -25899,7 +25962,8 @@
         }
       ],
       "required": [
-        "parcel_has_file"
+        "parcel_has_file",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "parcel_has_file",
@@ -26055,7 +26119,8 @@
         }
       ],
       "required": [
-        "property_has_layout"
+        "property_has_layout",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_layout",
@@ -26173,7 +26238,8 @@
       ],
       "required": [
         "property_has_homeowners_association",
-        "property_has_hoa_policy"
+        "property_has_hoa_policy",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -26259,7 +26325,9 @@
           "relationship_type": "work_has_source_document"
         }
       ],
-      "required": [],
+      "required": [
+        "source_http_request_has_source_document"
+      ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
         "company_has_source_http_request",
@@ -26396,7 +26464,9 @@
           "relationship_type": "work_has_source_document"
         }
       ],
-      "required": [],
+      "required": [
+        "source_http_request_has_source_document"
+      ],
       "one_to_many_relationships": [
         "parcel_has_loan",
         "person_has_loan",
@@ -26472,7 +26542,8 @@
         }
       ],
       "required": [
-        "property_has_ranking"
+        "property_has_ranking",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -26752,7 +26823,9 @@
           "relationship_type": "work_has_source_document"
         }
       ],
-      "required": [],
+      "required": [
+        "source_http_request_has_source_document"
+      ],
       "one_to_many_relationships": [
         "property_has_property_improvement",
         "property_improvement_has_contractor",
@@ -26848,7 +26921,8 @@
         }
       ],
       "required": [
-        "property_has_environment_characteristics"
+        "property_has_environment_characteristics",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -26913,7 +26987,8 @@
         }
       ],
       "required": [
-        "property_has_safety_security"
+        "property_has_safety_security",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -26978,7 +27053,8 @@
         }
       ],
       "required": [
-        "property_has_transportation_access"
+        "property_has_transportation_access",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27043,7 +27119,8 @@
         }
       ],
       "required": [
-        "property_has_school"
+        "property_has_school",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_school",
@@ -27177,7 +27254,8 @@
       "required": [
         "property_has_tax",
         "property_has_file",
-        "tax_has_file"
+        "tax_has_file",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_tax",
@@ -27275,7 +27353,8 @@
         }
       ],
       "required": [
-        "property_has_file"
+        "property_has_file",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "property_has_file",
@@ -27397,7 +27476,8 @@
         }
       ],
       "required": [
-        "business_location_has_geometry"
+        "business_location_has_geometry",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "business_location_has_company",
@@ -27539,7 +27619,8 @@
         "listing_observation_has_address",
         "listing_observation_has_file",
         "sale_availability_assessment_has_address",
-        "sale_availability_assessment_has_listing_observation"
+        "sale_availability_assessment_has_listing_observation",
+        "source_http_request_has_source_document"
       ],
       "one_to_many_relationships": [
         "listing_observation_has_file",

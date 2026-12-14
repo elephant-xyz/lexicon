@@ -1,4 +1,26 @@
+import Ajv from 'ajv';
 import { canonicalize } from 'json-canonicalize';
+import { isValidCid } from './cid.mjs';
+
+const SOURCE_LINK = 'source_http_request_has_source_document';
+
+// "cid" identifies the target schema. The slash property holds the linked data CID.
+function ipldLink(cid, description, nullable = false) {
+  return {
+    type: nullable ? ['object', 'null'] : 'object',
+    cid,
+    description,
+    properties: {
+      '/': {
+        type: 'string',
+        format: 'cid',
+        pattern: '^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$',
+      },
+    },
+    required: ['/'],
+    additionalProperties: false,
+  };
+}
 
 function isEffectivelyRequired(property) {
   return (
@@ -432,23 +454,17 @@ export function generateJSONSchemaForRelationship(
     title: `${relationship.from}_to_${relationship.to}`,
     description: `JSON Schema for relationship from ${relationship.from} to ${relationship.to}`,
     properties: {
-      from: {
-        type: 'string',
-        cid: fromCid,
-        description: `Reference to ${relationship.from} class schema`,
-      },
-      to: {
-        type: 'string',
-        cid: toCid,
-        description: `Reference to ${relationship.to} class schema`,
-      },
+      from: ipldLink(fromCid, `Reference to ${relationship.from} class schema`),
+      to: ipldLink(toCid, `Reference to ${relationship.to} class schema`),
     },
     required: ['from', 'to'],
     additionalProperties: false,
   };
 
   if (Array.isArray(relationship.allOf) && relationship.allOf.length > 0) {
-    schema.allOf = relationship.allOf;
+    // Entity rules apply after the CLI resolves both endpoint links.
+    schema.if = { properties: { from: { required: ['/'] }, to: { required: ['/'] } } };
+    schema.else = { allOf: relationship.allOf };
   }
 
   return schema;
@@ -488,23 +504,17 @@ export function generateJSONSchemaForDataGroup(
       const baseRelationshipSchema = isOneToMany
         ? {
             type: isRequired ? 'array' : ['array', 'null'],
-            items: {
-              type: 'string',
-              cid,
-              description: `Reference to ${key} relationship schema`,
-            },
+            items: ipldLink(cid, `Reference to ${key} relationship schema`),
             minItems: 1,
             description: isRequired
               ? `Array of references to ${key} relationship schemas (required)`
               : `Array of references to ${key} relationship schemas (can be null)`,
           }
-        : {
-            type: isRequired ? 'string' : ['string', 'null'],
+        : ipldLink(
             cid,
-            description: isRequired
-              ? `Reference to ${key} relationship schema (required)`
-              : `Reference to ${key} relationship schema (can be null)`,
-          };
+            `Reference to ${key} relationship schema (${isRequired ? 'required' : 'can be null'})`,
+            !isRequired
+          );
 
       if (isDeprecated) {
         baseRelationshipSchema.deprecated = true;
@@ -543,6 +553,20 @@ export function generateJSONSchemaForDataGroup(
         );
       }
     }
+  }
+
+  // Check the emitted property as well as its declaration. An untagged endpoint can drop a link.
+  const source = relationshipProperties[SOURCE_LINK];
+  const declaration = dataGroup.relationships.find(rel => rel.relationship_type === SOURCE_LINK);
+  if (
+    source?.type !== 'array' ||
+    source.deprecated ||
+    declaration?.from !== 'source_http_request' ||
+    declaration.to !== 'source_document'
+  ) {
+    throw new Error(
+      `Data group "${dataGroup.label}" must require "${SOURCE_LINK}" as a one-to-many relationship from source_http_request to source_document`
+    );
   }
 
   return {
@@ -742,6 +766,8 @@ export async function generateBlockchainCatalog(
 
   const relationshipClass = lexiconData.classes.find(c => c.type === 'relationship');
   const relationshipExamples = relationshipClass?.examples || [];
+  const ajv = new Ajv({ strict: false, validateSchema: false });
+  ajv.addFormat('cid', isValidCid);
   const matchedExamples = new Set();
 
   const relEntries = [...uniqueRelationships.entries()];
@@ -766,13 +792,18 @@ export async function generateBlockchainCatalog(
       );
       const exampleEntries = [];
       for (const example of examplesForType) {
+        // The type selects the relationship schema and is not a field on the wire.
+        const { type, ...body } = example;
+        if (!ajv.validate(relSchema, body)) {
+          throw new Error(`Invalid relationship example "${type}": ${ajv.errorsText()}`);
+        }
         matchedExamples.add(example);
-        const exampleKey = `relationship_${example.type}_example`;
+        const exampleKey = `relationship_${type}_example`;
         const exampleCid = await emitObject({
           key: exampleKey,
           fileName: `${relKey}_${example.type}_example.json`,
-          canonical: canonicalize(example),
-          schema: example,
+          canonical: canonicalize(body),
+          schema: body,
           type: 'class',
           isExample: true,
         });
@@ -824,12 +855,7 @@ export async function generateBlockchainCatalog(
       }
     }
     if (Object.keys(groupRelationshipCidsMap).length === 0) {
-      if (strict) {
-        throw new Error(
-          `Data group "${dataGroup.label}" emitted no valid blockchain relationships`
-        );
-      }
-      continue;
+      throw new Error(`Data group "${dataGroup.label}" emitted no valid blockchain relationships`);
     }
     groupItems.push({
       dataGroup,
@@ -848,6 +874,9 @@ export async function generateBlockchainCatalog(
         allDataGroupLabels,
         { strict, blockchainClasses: seenClassNames }
       );
+      if (dataGroup.example && !ajv.validate(groupSchema, dataGroup.example)) {
+        throw new Error(`Invalid data group example "${dataGroup.label}": ${ajv.errorsText()}`);
+      }
       const groupCid = await emitObject({
         key: groupKey,
         fileName: `${groupKey}.json`,

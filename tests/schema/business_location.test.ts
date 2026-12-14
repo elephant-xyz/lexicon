@@ -205,7 +205,10 @@ describe('business_location lexicon concept', () => {
         relationship_type: 'work_has_source_document',
       },
     ]);
-    expect(dataGroup!.required).toEqual(['business_location_has_geometry']);
+    expect(dataGroup!.required).toEqual([
+      'business_location_has_geometry',
+      'source_http_request_has_source_document',
+    ]);
     expect(dataGroup!.required).not.toContain('business_location_has_address');
     expect(dataGroup!.required).not.toContain('business_location_has_company');
     expect(dataGroup!.required).not.toContain('business_location_has_parcel');

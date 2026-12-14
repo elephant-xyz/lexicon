@@ -1,3 +1,4 @@
+import Ajv from 'ajv';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -17,6 +18,7 @@ import {
   generateAndPinLexicon,
   immutableFileName,
   isPinned,
+  isValidCid,
   manifestsEqual,
   parsePositiveInt,
   parseRetryAfterMs,
@@ -157,7 +159,10 @@ describe('scripts/publish-ipfs.mjs', () => {
     expect(salesHistory.properties.relationships.properties.sales_history_has_file.cid).toBe(
       manifest.sales_history_to_file.ipfsCid
     );
-    expect(salesHistory.properties.relationships.required).toEqual(['property_has_file']);
+    expect(salesHistory.properties.relationships.required).toEqual([
+      'property_has_file',
+      'source_http_request_has_source_document',
+    ]);
 
     // County data group links through property_to_address to the updated address schema
     const countySchema = JSON.parse(pinned.get(manifest.County.ipfsCid)!);
@@ -165,30 +170,115 @@ describe('scripts/publish-ipfs.mjs', () => {
     expect(addrRelCid).toBe(manifest.property_to_address.ipfsCid);
     const addrRelSchema = JSON.parse(pinned.get(addrRelCid)!);
     expect(addrRelSchema.properties.to.cid).toBe(manifest.address.ipfsCid);
-    expect(Array.isArray(addrRelSchema.allOf)).toBe(true);
-    expect(addrRelSchema.allOf).toHaveLength(3);
+    expect(Array.isArray(addrRelSchema.else?.allOf)).toBe(true);
+    expect(addrRelSchema.else?.allOf).toHaveLength(3);
     const addrSchema = JSON.parse(pinned.get(manifest.address.ipfsCid)!);
     expect(addrSchema.oneOf[0].properties.county_name.enum).toContain('Cobb');
     expect(addrSchema.oneOf[0].properties.county_name.enum).toContain('Pima');
   });
 
+  it('requires a non-empty source link in every published group and checks the examples end to end', async () => {
+    const lexicon = JSON.parse(await fs.readFile('src/data/lexicon.json', 'utf8'));
+    const pinned = new Map<string, string>();
+    const { manifest } = await generateAndPinLexicon(lexicon, {
+      pin: async (canonical: string) => {
+        const cid = cidV1Raw(canonical);
+        pinned.set(cid, canonical);
+        return { cid, uploaded: false };
+      },
+    });
+    const read = (key: string) => JSON.parse(pinned.get(manifest[key].ipfsCid)!);
+    const ajv = new Ajv({ strict: false, validateSchema: false });
+    ajv.addFormat('cid', isValidCid);
+    const source = 'source_http_request_has_source_document';
+    const sourceCid = manifest[`relationship_${source}_example`].ipfsCid;
+    const link = JSON.parse(pinned.get(sourceCid)!);
+    expect(link).toEqual({
+      from: { '/': manifest.source_http_request_example.ipfsCid },
+      to: { '/': manifest.source_document_example.ipfsCid },
+    });
+    const linkKey = 'source_http_request_to_source_document';
+    const validateLink = ajv.compile(read(linkKey));
+    expect(validateLink(link)).toBe(true);
+    const ref = { '/': sourceCid };
+    const badLinks = [
+      null,
+      '',
+      'x'.repeat(59),
+      sourceCid,
+      {},
+      { '/': 'x'.repeat(59) },
+      { ...ref, extra: true },
+    ];
+    for (const [key, entry] of Object.entries(manifest)) {
+      if (entry.type !== 'relationship') continue;
+      const check = ajv.compile(read(key));
+      expect(check(link), key).toBe(true);
+      for (const bad of badLinks) {
+        expect(check({ ...link, from: bad }), key).toBe(false);
+        expect(check({ ...link, to: bad }), key).toBe(false);
+      }
+    }
+
+    for (const group of lexicon.data_groups) {
+      const key = group.label.replace(/\s+/g, '_');
+      const schema = read(key);
+      const { properties, required } = schema.properties.relationships;
+      expect(properties[source].items.cid, key).toBe(manifest[linkKey].ipfsCid);
+      const validate = ajv.compile(schema);
+      const relationships = Object.fromEntries(
+        required.map((name: string) => [name, properties[name].items ? [ref] : ref])
+      );
+      const payload = { label: group.label, relationships };
+      expect(validate(payload), key).toBe(true);
+      for (const invalid of [undefined, null, [], ref, ...badLinks.map(bad => [bad])]) {
+        expect(
+          validate({ ...payload, relationships: { ...relationships, [source]: invalid } }),
+          key
+        ).toBe(false);
+      }
+      for (const [name, property] of Object.entries<{ items?: unknown }>(properties)) {
+        const value = property.items ? [ref] : ref;
+        const check = (item: unknown) =>
+          validate({ ...payload, relationships: { ...relationships, [name]: item } });
+        expect(check(value), name).toBe(true);
+        expect(check(null), name).toBe(!required.includes(name));
+        expect(check(property.items ? [sourceCid] : sourceCid), name).toBe(false);
+      }
+      if (group.example) {
+        const example = read(`${key}_example`);
+        expect(validate(example), ajv.errorsText(validate.errors)).toBe(true);
+        expect(example.relationships[source]).toEqual([ref]);
+      }
+    }
+  });
+
   it('rejects duplicate classes, undefined tagged classes, duplicate relationship_type, and unresolved required relationships', async () => {
+    const source = {
+      from: 'source_http_request',
+      to: 'source_document',
+      relationship_type: 'source_http_request_has_source_document',
+    };
     const baseLexicon = () => ({
-      tags: [{ name: 'blockchain', classes: ['a', 'b'] }],
+      tags: [{ name: 'blockchain', classes: ['a', 'b', source.from, source.to] }],
       classes: [
         { type: 'a', properties: { x: { type: 'string' } } },
         { type: 'b', properties: { y: { type: 'string' } } },
+        { type: source.from, properties: {} },
+        { type: source.to, properties: {} },
       ],
       data_groups: [
         {
           label: 'Group One',
-          relationships: [{ from: 'a', to: 'b', relationship_type: 'a_has_b' }],
-          required: ['a_has_b'],
+          relationships: [{ from: 'a', to: 'b', relationship_type: 'a_has_b' }, source],
+          required: ['a_has_b', source.relationship_type],
+          one_to_many_relationships: [source.relationship_type],
         },
         {
           label: 'Seed',
-          relationships: [{ from: 'b', to: 'a', relationship_type: 'b_has_a' }],
-          required: ['b_has_a'],
+          relationships: [{ from: 'b', to: 'a', relationship_type: 'b_has_a' }, source],
+          required: ['b_has_a', source.relationship_type],
+          one_to_many_relationships: [source.relationship_type],
         },
       ],
     });
@@ -222,6 +312,35 @@ describe('scripts/publish-ipfs.mjs', () => {
       /requires "does_not_exist"/
     );
 
+    const missingSource = baseLexicon();
+    const group = missingSource.data_groups[0];
+    group.relationships.pop();
+    group.required = ['a_has_b'];
+    group.one_to_many_relationships = [];
+    await expect(generateAndPinLexicon(missingSource, { pin: fakePin })).rejects.toThrow(
+      /Group One.*must require "source_http_request_has_source_document"/
+    );
+
+    const invalidExample = baseLexicon();
+    Object.assign(invalidExample.data_groups[1], {
+      example: { label: 'Seed', relationships: { b_has_a: { '/': cidV1Raw('example') } } },
+    });
+    await expect(generateAndPinLexicon(invalidExample, { pin: fakePin })).rejects.toThrow(
+      /Invalid data group example "Seed".*source_http_request_has_source_document/
+    );
+
+    const optionalSource = baseLexicon();
+    optionalSource.data_groups[0].required = ['a_has_b'];
+    await expect(generateAndPinLexicon(optionalSource, { pin: fakePin })).rejects.toThrow(
+      /Group One.*must require "source_http_request_has_source_document"/
+    );
+
+    const singleSource = baseLexicon();
+    singleSource.data_groups[1].one_to_many_relationships = [];
+    await expect(generateAndPinLexicon(singleSource, { pin: fakePin })).rejects.toThrow(
+      /Seed.*must require "source_http_request_has_source_document"/
+    );
+
     // Distinct relationship_types sharing the same (from, to) endpoints are both preserved
     const sharedEndpoints = baseLexicon();
     sharedEndpoints.data_groups[0].relationships.push({
@@ -241,6 +360,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     expect(Object.keys(groupOne.properties.relationships.properties).sort()).toEqual([
       'a_has_b',
       'a_owns_b',
+      source.relationship_type,
     ]);
     expect(groupOne.properties.relationships.properties.a_has_b.cid).toBe(
       sharedOut.manifest.a_to_b.ipfsCid
@@ -284,9 +404,8 @@ describe('scripts/publish-ipfs.mjs', () => {
     // Manifest key collision (same key emitted twice with different CIDs) fails in strict mode
     const colliding = baseLexicon();
     colliding.data_groups.push({
+      ...colliding.data_groups[0],
       label: 'Group_One',
-      relationships: [{ from: 'a', to: 'b', relationship_type: 'a_has_b' }],
-      required: ['a_has_b'],
     });
     await expect(
       generateBlockchainCatalog(colliding as any, {
@@ -921,7 +1040,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     // Validate a singleton property_has_sales_history document against the generated Sales_History schema
     const salesSchema = JSON.parse(objects.get(manifest.Sales_History.ipfsCid)!);
     expect(salesSchema.properties.relationships.properties.property_has_sales_history.type).toEqual(
-      ['string', 'null']
+      ['object', 'null']
     );
     expect(salesSchema.properties.relationships.properties.property_has_sales_history.cid).toBe(
       manifest.property_to_sales_history.ipfsCid
@@ -932,8 +1051,8 @@ describe('scripts/publish-ipfs.mjs', () => {
 
     const validate = createDraft07Validator();
     expect(() => validate(salesSchema, 'Sales_History')).not.toThrow();
-    const { default: Ajv } = await import('ajv');
     const ajv = new Ajv({ strict: false });
+    ajv.addFormat('cid', isValidCid);
     const { $schema: _ignoredSchema, ...compilableSalesSchema } = salesSchema;
     void _ignoredSchema;
     const checkSales = ajv.compile(compilableSalesSchema);
@@ -941,8 +1060,11 @@ describe('scripts/publish-ipfs.mjs', () => {
       checkSales({
         label: 'Sales History',
         relationships: {
-          property_has_file: ['bafkrei1'],
-          property_has_sales_history: 'bafkrei2',
+          property_has_file: [{ '/': cidV1Raw('file') }],
+          property_has_sales_history: { '/': cidV1Raw('sale') },
+          source_http_request_has_source_document: [
+            { '/': manifest.relationship_source_http_request_has_source_document_example.ipfsCid },
+          ],
         },
       })
     ).toBe(true);
@@ -954,8 +1076,8 @@ describe('scripts/publish-ipfs.mjs', () => {
       ...(relClass.examples || []),
       {
         type: 'homeowners_association_has_property_management',
-        from: { '/': 'bafkreifrom' },
-        to: { '/': 'bafkreito' },
+        from: { '/': cidV1Raw('from') },
+        to: { '/': cidV1Raw('to') },
       },
     ];
     const secondRun = await generateAndPinLexicon(withSecondRelExample, {

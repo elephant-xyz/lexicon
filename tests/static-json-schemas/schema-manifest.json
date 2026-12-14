@@ -503,6 +503,10 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "relationship_source_http_request_has_source_document_example": {
+    "ipfsCid": "",
+    "type": "class"
+  },
   "work_to_source_document": {
     "ipfsCid": "",
     "type": "relationship"

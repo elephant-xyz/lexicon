@@ -17,24 +17,23 @@ export interface JSONSchema {
   oneOf?: unknown[];
 }
 
+export interface IpldLinkSchema {
+  type: 'object' | ['object', 'null'];
+  cid: string;
+  description: string;
+  properties: { '/': { type: 'string'; format: 'cid'; pattern: string } };
+  required: ['/'];
+  additionalProperties: false;
+  deprecated?: boolean;
+}
+
 export interface RelationshipSchema extends JSONSchema {
   properties: {
-    from: {
-      type: string;
-      cid: string;
-      description: string;
-    };
-    to: {
-      type: string | 'array';
-      cid?: string;
-      items?: {
-        type: string;
-        cid: string;
-        description: string;
-      };
-      description: string;
-    };
+    from: IpldLinkSchema;
+    to: IpldLinkSchema;
   };
+  if?: unknown;
+  else?: { allOf: unknown[] };
 }
 
 export interface DataGroupSchema extends JSONSchema {
@@ -48,17 +47,14 @@ export interface DataGroupSchema extends JSONSchema {
       type: string;
       properties: Record<
         string,
-        {
-          type: string | 'array' | (string | 'array')[];
-          cid?: string;
-          items?: {
-            type: string;
-            cid: string;
+        | IpldLinkSchema
+        | {
+            type: 'array' | ['array', 'null'];
+            items: IpldLinkSchema;
             description: string;
-          };
-          description: string;
-          minItems?: number;
-        }
+            minItems: number;
+            deprecated?: boolean;
+          }
       >;
       required: string[];
       additionalProperties: boolean;
