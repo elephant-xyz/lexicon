@@ -229,34 +229,23 @@ describe('source_document class and data-group wiring', () => {
     ).toBe(false);
   });
 
-  it('links source_http_request and work to source_document across every non-Seed data group (keeping Seed pure)', () => {
-    const seed = lexicon.data_groups.find(group => group.label === 'Seed');
-    expect(seed).toBeDefined();
-    expect(
-      seed!.relationships.some(
-        rel => rel.from === 'source_document' || rel.to === 'source_document'
-      )
-    ).toBe(false);
-
+  it('requires a request-to-document link in every data group, including Seed', () => {
+    const source = 'source_http_request_has_source_document';
     for (const group of lexicon.data_groups) {
-      if (group.label === 'Seed') continue;
-
-      expect(
-        group.relationships,
-        `${group.label}: source_http_request_has_source_document`
-      ).toContainEqual({
+      expect(group.relationships, group.label).toContainEqual({
         type: 'relationship',
         from: 'source_http_request',
         to: 'source_document',
-        relationship_type: 'source_http_request_has_source_document',
+        relationship_type: source,
       });
-      expect(
-        group.one_to_many_relationships,
-        `${group.label}: source_http_request_has_source_document`
-      ).toContain('source_http_request_has_source_document');
-      expect(group.required ?? [], `${group.label}: optional`).not.toContain(
-        'source_http_request_has_source_document'
-      );
+      expect(group.one_to_many_relationships, group.label).toContain(source);
+      expect(group.required, group.label).toContain(source);
+    }
+  });
+
+  it('keeps work-to-document links optional outside Seed', () => {
+    for (const group of lexicon.data_groups) {
+      if (group.label === 'Seed') continue;
 
       expect(group.relationships, `${group.label}: work_has_source_document`).toContainEqual({
         type: 'relationship',

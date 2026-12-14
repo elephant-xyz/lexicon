@@ -81,7 +81,7 @@ describe('source_http_request class and model cleanup', () => {
     }
   });
 
-  it('links every entity class in every non-Seed data group to source_http_request (and keeps Seed source-free)', () => {
+  it('links every entity class in every non-Seed data group to source_http_request', () => {
     const seed = lexicon.data_groups.find(group => group.label === 'Seed');
     expect(seed).toBeDefined();
     expect(seed!.relationships.some(rel => rel.to === 'source_http_request')).toBe(false);

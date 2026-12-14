@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:02c378286e0a98bc567d6d1daf5e054900bdeb7fc30ae6d39ebd57c74a1bcf41"
+    "digest": "sha256:1da3e280410c193ea14c2adb75ee7f5382ecb15404ef9acb4f02dc0455a3044f"
   },
   "decisions": [
     {
@@ -1742,6 +1742,16 @@
       "reason": "array items type \"object\" is not a scalar"
     },
     {
+      "class": "relationship",
+      "property": "from",
+      "reason": "unsupported type object"
+    },
+    {
+      "class": "relationship",
+      "property": "to",
+      "reason": "unsupported type object"
+    },
+    {
       "class": "property_seed",
       "property": "entry_http_request",
       "reason": "unsupported type object"
@@ -1846,6 +1856,6 @@
     "typeMappings": 214,
     "normalizations": 3,
     "droppedConstraints": 32,
-    "droppedProperties": 9
+    "droppedProperties": 11
   }
 }

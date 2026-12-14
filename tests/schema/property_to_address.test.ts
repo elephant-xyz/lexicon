@@ -91,8 +91,8 @@ describe('property_to_address relationship conditional rules', () => {
   });
 
   it('emits allOf rules on the generated property_to_address relationship schema', () => {
-    expect(Array.isArray(generatedRelSchema.allOf)).toBe(true);
-    expect(generatedRelSchema.allOf).toHaveLength(3);
+    expect(Array.isArray(generatedRelSchema.else?.allOf)).toBe(true);
+    expect(generatedRelSchema.else?.allOf).toHaveLength(3);
   });
 
   it('accepts a Building with street_number and street_name and null unit_identifier', () => {

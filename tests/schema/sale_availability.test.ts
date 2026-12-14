@@ -313,6 +313,7 @@ describe('sale availability graph model', () => {
       'listing_observation_has_file',
       'sale_availability_assessment_has_address',
       'sale_availability_assessment_has_listing_observation',
+      'source_http_request_has_source_document',
     ]);
     expect(dataGroup!.one_to_many_relationships).toEqual([
       'listing_observation_has_file',

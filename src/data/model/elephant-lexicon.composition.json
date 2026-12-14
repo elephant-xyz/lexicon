@@ -810,7 +810,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:02c378286e0a98bc567d6d1daf5e054900bdeb7fc30ae6d39ebd57c74a1bcf41"
+        "digest": "sha256:1da3e280410c193ea14c2adb75ee7f5382ecb15404ef9acb4f02dc0455a3044f"
       }
     ],
     "topVertex": {
@@ -30336,7 +30336,7 @@
           "definitionId": "source_document"
         },
         "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (Business Location, County, Environment Characteristics, HOA , Mortgage, Photo, Photo Metadata, Property Improvement, Property Management, Property Ranking, Safety and Security, Sale Availability, Sales History, School, Tax, Transportation and Access)."
+        "description": "Elephant data-group relationship (Business Location, County, Environment Characteristics, HOA , Mortgage, Photo, Photo Metadata, Property Improvement, Property Management, Property Ranking, Safety and Security, Sale Availability, Sales History, School, Seed, Tax, Transportation and Access)."
       }
     },
     {
