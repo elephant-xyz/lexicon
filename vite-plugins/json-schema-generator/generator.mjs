@@ -555,17 +555,22 @@ export function generateJSONSchemaForDataGroup(
     }
   }
 
+  if (dataGroup.label !== 'Seed' && !requiredRelationships.includes(SOURCE_LINK)) {
+    throw new Error(`Data group "${dataGroup.label}" must require "${SOURCE_LINK}"`);
+  }
+
   // Check the emitted property as well as its declaration. An untagged endpoint can drop a link.
   const source = relationshipProperties[SOURCE_LINK];
   const declaration = dataGroup.relationships.find(rel => rel.relationship_type === SOURCE_LINK);
   if (
-    source?.type !== 'array' ||
-    source.deprecated ||
-    declaration?.from !== 'source_http_request' ||
-    declaration.to !== 'source_document'
+    (source || declaration) &&
+    (!source?.items ||
+      source.deprecated ||
+      declaration?.from !== 'source_http_request' ||
+      declaration.to !== 'source_document')
   ) {
     throw new Error(
-      `Data group "${dataGroup.label}" must require "${SOURCE_LINK}" as a one-to-many relationship from source_http_request to source_document`
+      `Data group "${dataGroup.label}" must define "${SOURCE_LINK}" as a one-to-many relationship from source_http_request to source_document`
     );
   }
 

@@ -4,13 +4,17 @@ This project was bootstrapped with [Create React App](https://github.com/faceboo
 
 ## Attaching a source to a data group
 
-Every group, including Seed, requires at least one
+Every group except Seed requires at least one
 `relationships.source_http_request_has_source_document` entry. It links to a relationship
 whose `from` points to a `source_http_request` and whose `to` points to a captured
 `source_document`. A request alone or a link from `work` is insufficient.
 
+Seed can omit this relationship or set it to `null`. If supplied, the array must contain
+at least one valid link. The property CID is the hash of Seed, so attach new captures
+to the group being refreshed to keep the property CID stable.
+
 In linked DAG-JSON, use a single-key IPLD link for every relationship and both endpoints.
-For example, the source in the Seed example points to the following relationship.
+The County example links to the following relationship.
 
 ```json
 {
@@ -30,10 +34,7 @@ This requirement applies per group. It does not establish provenance for each in
 entity or verify the bytes behind a document's external `archive_ipfs_url`.
 
 Upgrade consumers to resolve both object and legacy string schema placeholders before
-publishing this catalog. Coordinate Seed migration with producers. The property CID is
-the hash of Seed. For a stable identity, retain the initial request and capture on Seed
-and attach subsequent captures to the group being refreshed. Adding the initial link
-to an existing Seed changes its property CID once.
+publishing this catalog.
 
 When adding a group to `src/data/lexicon.json`, declare the relationship and include its name in
 both `required` and `one_to_many_relationships`. Run `npm run publish:ipfs:dry-run` to check the catalog
