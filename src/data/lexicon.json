@@ -26363,6 +26363,12 @@
         {
           "type": "relationship",
           "from": "loan",
+          "to": "address",
+          "relationship_type": "loan_has_address"
+        },
+        {
+          "type": "relationship",
+          "from": "loan",
           "to": "deed",
           "relationship_type": "loan_has_deed"
         },
@@ -26404,6 +26410,12 @@
         },
         {
           "type": "relationship",
+          "from": "address",
+          "to": "source_http_request",
+          "relationship_type": "address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "parcel",
           "to": "work",
           "relationship_type": "parcel_has_work"
@@ -26440,6 +26452,12 @@
         },
         {
           "type": "relationship",
+          "from": "address",
+          "to": "work",
+          "relationship_type": "address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -26465,18 +26483,21 @@
         "person_has_loan",
         "company_has_loan",
         "loan_has_file",
+        "loan_has_address",
         "parcel_has_source_http_request",
         "loan_has_source_http_request",
         "person_has_source_http_request",
         "company_has_source_http_request",
         "file_has_source_http_request",
         "deed_has_source_http_request",
+        "address_has_source_http_request",
         "parcel_has_work",
         "loan_has_work",
         "person_has_work",
         "company_has_work",
         "file_has_work",
         "deed_has_work",
+        "address_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
         "work_has_source_document"

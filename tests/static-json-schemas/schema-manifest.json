@@ -563,6 +563,10 @@
     "ipfsCid": "",
     "type": "relationship"
   },
+  "loan_to_address": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
   "loan_to_deed": {
     "ipfsCid": "",
     "type": "relationship"
