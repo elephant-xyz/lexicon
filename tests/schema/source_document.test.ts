@@ -229,7 +229,7 @@ describe('source_document class and data-group wiring', () => {
     ).toBe(false);
   });
 
-  it('requires a request-to-document link in every data group, including Seed', () => {
+  it('requires a request-to-document link in every data group except Seed', () => {
     const source = 'source_http_request_has_source_document';
     for (const group of lexicon.data_groups) {
       expect(group.relationships, group.label).toContainEqual({
@@ -239,7 +239,7 @@ describe('source_document class and data-group wiring', () => {
         relationship_type: source,
       });
       expect(group.one_to_many_relationships, group.label).toContain(source);
-      expect(group.required, group.label).toContain(source);
+      expect(group.required?.includes(source) ?? false, group.label).toBe(group.label !== 'Seed');
     }
   });
 

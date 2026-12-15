@@ -25234,20 +25234,13 @@
           "relationship_type": "source_http_request_has_source_document"
         }
       ],
-      "required": [
-        "source_http_request_has_source_document"
-      ],
+      "required": [],
       "example": {
         "label": "Seed",
         "relationships": {
           "property_seed": {
             "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
-          },
-          "source_http_request_has_source_document": [
-            {
-              "/": "bafkreiggekfqq6voiwqbdwb3qgd5exvcii6sdxnlqxh6qq6wskvh2ttb2q"
-            }
-          ]
+          }
         }
       },
       "one_to_many_relationships": [

@@ -177,7 +177,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     expect(addrSchema.oneOf[0].properties.county_name.enum).toContain('Pima');
   });
 
-  it('requires a non-empty source link in every published group and checks the examples end to end', async () => {
+  it('allows only Seed to omit source links and validates published links and examples', async () => {
     const lexicon = JSON.parse(await fs.readFile('src/data/lexicon.json', 'utf8'));
     const pinned = new Map<string, string>();
     const { manifest } = await generateAndPinLexicon(lexicon, {
@@ -231,7 +231,14 @@ describe('scripts/publish-ipfs.mjs', () => {
       );
       const payload = { label: group.label, relationships };
       expect(validate(payload), key).toBe(true);
-      for (const invalid of [undefined, null, [], ref, ...badLinks.map(bad => [bad])]) {
+      const isSeed = group.label === 'Seed';
+      for (const absent of [undefined, null]) {
+        expect(
+          validate({ ...payload, relationships: { ...relationships, [source]: absent } }),
+          key
+        ).toBe(isSeed);
+      }
+      for (const invalid of [[], ref, ...badLinks.map(bad => [bad])]) {
         expect(
           validate({ ...payload, relationships: { ...relationships, [source]: invalid } }),
           key
@@ -248,7 +255,7 @@ describe('scripts/publish-ipfs.mjs', () => {
       if (group.example) {
         const example = read(`${key}_example`);
         expect(validate(example), ajv.errorsText(validate.errors)).toBe(true);
-        expect(example.relationships[source]).toEqual([ref]);
+        expect(example.relationships[source]).toEqual(isSeed ? undefined : [ref]);
       }
     }
   });
@@ -277,7 +284,7 @@ describe('scripts/publish-ipfs.mjs', () => {
         {
           label: 'Seed',
           relationships: [{ from: 'b', to: 'a', relationship_type: 'b_has_a' }, source],
-          required: ['b_has_a', source.relationship_type],
+          required: ['b_has_a'],
           one_to_many_relationships: [source.relationship_type],
         },
       ],
@@ -322,11 +329,11 @@ describe('scripts/publish-ipfs.mjs', () => {
     );
 
     const invalidExample = baseLexicon();
-    Object.assign(invalidExample.data_groups[1], {
-      example: { label: 'Seed', relationships: { b_has_a: { '/': cidV1Raw('example') } } },
+    Object.assign(invalidExample.data_groups[0], {
+      example: { label: 'Group One', relationships: { a_has_b: { '/': cidV1Raw('example') } } },
     });
     await expect(generateAndPinLexicon(invalidExample, { pin: fakePin })).rejects.toThrow(
-      /Invalid data group example "Seed".*source_http_request_has_source_document/
+      /Invalid data group example "Group One".*source_http_request_has_source_document/
     );
 
     const optionalSource = baseLexicon();
@@ -338,7 +345,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     const singleSource = baseLexicon();
     singleSource.data_groups[1].one_to_many_relationships = [];
     await expect(generateAndPinLexicon(singleSource, { pin: fakePin })).rejects.toThrow(
-      /Seed.*must require "source_http_request_has_source_document"/
+      /Seed.*source_http_request_has_source_document.*one-to-many/
     );
 
     // Distinct relationship_types sharing the same (from, to) endpoints are both preserved
