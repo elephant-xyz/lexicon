@@ -24972,11 +24972,11 @@
               }
             }
           },
-          "comment": "Which source paths fed which fields, by class: path IDs index the sorted expanded paths of `paths`. Every entity listed here links to this ledger by <class>_has_work."
+          "comment": "Which source paths fed which fields, by class: a path ID is a position in the sorted expanded paths of `paths`. Every entity listed here links to this ledger by <class>_has_work."
         },
         "paths": {
           "type": "object",
-          "comment": "Prefix tree of the document's source unit paths (XPath for HTML, JSONPath for JSON), extracted and mapped. A terminal is 1 (extracted and retained), 0 (extracted and stripped) or null (mapped, not extracted); [n] expands to shapes[n]. Keys use the ledger's own brace-group compression."
+          "comment": "Prefix tree of the document's source unit paths (XPath for HTML, JSONPath for JSON), extracted and mapped. A path is its keys concatenated verbatim from the root; the empty key \"\" marks a path that ends at a node that also has children. A terminal is 1 (extracted and retained), 0 (extracted and stripped) or null (mapped, not extracted); an array [n] expands to shapes[n] at that prefix. In keys only, {{ is a literal {, and a brace group lists integers and half-open ranges ({1,4:7} is 1, 4, 5 or 6); several groups expand to their Cartesian product. Path IDs are positions in the UTF-8 byte order of all expanded paths."
         },
         "shapes": {
           "type": "array",

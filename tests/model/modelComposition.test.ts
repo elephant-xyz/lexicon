@@ -230,10 +230,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:1c68e8f336872dcd6a4e7692e1230465a418f115dbea441a7bf84f00399dea2a',
+      sourceDigest: 'sha256:c237497d47669ec5a75dd7dbd5c686fd65193ba64e0e582bcf142a2f2cc6e5dc',
       sourceByteLength: 1152194,
-      candidateDigest: 'sha256:0bcd8931c66778a06b5feea054114afcf57e3f0e2398ebb6a2c3599485741fe9',
-      plannedReleaseId: 'rel-0bcd8931c66778a0',
+      candidateDigest: 'sha256:ea357a401cd82b4b72b6b7d7c860b59419c9cf229ec6c8b4112c6f729f23d5de',
+      plannedReleaseId: 'rel-ea357a401cd82b4b',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

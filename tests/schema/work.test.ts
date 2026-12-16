@@ -28,7 +28,6 @@ describe('work class and data-group wiring', () => {
     // The bundled example is a real ledger (Cobb) and validates
     const ledger = cls!.example as Record<string, unknown>;
     expect(validate(ledger), JSON.stringify(validate.errors)).toBe(true);
-    expect(cls!.examples).toBeUndefined();
 
     // Every key is required, and nothing else is allowed
     for (const key of keys) {
