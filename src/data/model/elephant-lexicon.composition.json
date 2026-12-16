@@ -810,7 +810,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:490cc66086dcd345f63d4963e58cee287569a609d15c030f4e201585e977ccf5"
+        "digest": "sha256:4c546b96c62d1b2ae94ddbb3de352e0219a407007b150a9538ad4f3e378cea24"
       }
     ],
     "topVertex": {
@@ -17626,107 +17626,28 @@
           "type": "work"
         },
         "properties": {
-          "from": {
+          "source_document": {
             "type": "string",
-            "minLength": 1,
-            "comment": "Path of the source unit in the raw capture (XPath for HTML, JSONPath for JSON). Required when stage is \"mapped\"; must be omitted or null when stage is \"extracted\" or \"retained\".",
-            "nullable": true
-          },
-          "source_units": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "comment": "Ordered list of source unit paths (XPath for HTML, JSONPath for JSON) in the linked source_document. Required when stage is \"extracted\" or \"retained\"; must be omitted when stage is \"mapped\"."
-          },
-          "stage": {
-            "type": "string",
-            "enum": [
-              "extracted",
-              "retained",
-              "mapped"
-            ],
-            "comment": "Pipeline stage of this work record: \"extracted\" (all raw source units in source_document), \"retained\" (post-strip kept source units), or \"mapped\" (one source-to-target property mapping).",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the source_document this ledger describes (the one work_has_source_document links to), so identical ledgers of different documents stay distinct.",
             "required": true
           },
-          "to": {
-            "type": "string",
-            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-            "comment": "Property name on the linked entity's class. Required when stage is \"mapped\"; must be omitted or null when stage is \"extracted\" or \"retained\".",
-            "nullable": true
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "comment": "Ledger encoding version, bumped whenever a canonical-writing rule changes.",
+            "required": true
           }
         },
         "required": [
-          "stage"
+          "source_document",
+          "version"
         ],
         "identity": {
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "Records one stage of source-to-lexicon transformation work for a source_document: \"extracted\" (all raw source unit paths in the document), \"retained\" (useful source unit paths kept after boilerplate stripping), or \"mapped\" (one source unit `from` mapped to target property `to` on the entity linked by <class>_has_work).",
-        "allOf": [
-          {
-            "if": {
-              "properties": {
-                "stage": {
-                  "enum": [
-                    "extracted",
-                    "retained"
-                  ]
-                }
-              },
-              "required": [
-                "stage"
-              ]
-            },
-            "then": {
-              "required": [
-                "source_units"
-              ],
-              "properties": {
-                "source_units": {
-                  "type": "array"
-                },
-                "from": {
-                  "type": "null"
-                },
-                "to": {
-                  "type": "null"
-                }
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "stage": {
-                  "const": "mapped"
-                }
-              },
-              "required": [
-                "stage"
-              ]
-            },
-            "then": {
-              "required": [
-                "from",
-                "to"
-              ],
-              "properties": {
-                "from": {
-                  "type": "string"
-                },
-                "to": {
-                  "type": "string"
-                },
-                "source_units": {
-                  "type": "null"
-                }
-              }
-            }
-          }
-        ]
+        "description": "One ledger per source_document recording its source-to-lexicon transformation work: the counts of extracted, retained (kept after boilerplate stripping) and mapped source unit paths, those paths as a prefix tree, and which paths fed which fields of which entities. Each entity in `labels` links to it by <class>_has_work; it links to the document by work_has_source_document."
       }
     },
     {
