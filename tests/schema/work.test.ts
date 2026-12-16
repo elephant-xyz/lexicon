@@ -8,118 +8,73 @@ import type { LexiconData } from '../../src/types/lexicon';
 const lexicon = lexiconJson as unknown as LexiconData;
 
 describe('work class and data-group wiring', () => {
-  it('defines work as a staged (extracted | retained | mapped) blockchain class with conditional validation', () => {
+  it('defines work as the per-document ledger and rejects every older work shape', () => {
     const blockchainTag = lexicon.tags.find(tag => tag.name === 'blockchain');
     expect(blockchainTag?.classes).toContain('work');
 
     const cls = lexicon.classes.find(candidate => candidate.type === 'work');
     expect(cls).toBeDefined();
 
+    const keys = ['version', 'source_document', 'counts', 'labels', 'paths', 'shapes'];
     const schema = generateJSONSchemaForClass(cls!);
-    expect(schema.required).toEqual(['stage']);
-    expect(Object.keys(schema.properties as Record<string, unknown>)).toEqual([
-      'stage',
-      'source_units',
-      'from',
-      'to',
-    ]);
+    expect(schema.required).toEqual(keys);
+    expect(Object.keys(schema.properties as Record<string, unknown>)).toEqual(keys);
     expect(schema.additionalProperties).toBe(false);
-    expect(Array.isArray(schema.allOf)).toBe(true);
 
     const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false });
     addFormats(ajv);
     const validate = ajv.compile(schema);
 
-    // Bundled example and all stage examples validate cleanly
-    expect(validate(cls!.example), JSON.stringify(validate.errors)).toBe(true);
-    expect(Array.isArray(cls!.examples) && cls!.examples.length === 3).toBe(true);
-    for (const ex of cls!.examples!) {
-      expect(validate(ex), JSON.stringify(validate.errors)).toBe(true);
+    // The bundled example is a real ledger (Cobb) and validates
+    const ledger = cls!.example as Record<string, unknown>;
+    expect(validate(ledger), JSON.stringify(validate.errors)).toBe(true);
+
+    // Every key is required, and nothing else is allowed
+    for (const key of keys) {
+      const { [key]: _omitted, ...without } = ledger;
+      expect(validate(without), key).toBe(false);
     }
-
-    // Stage 1: extracted (all raw source units in source_document)
+    expect(validate({ ...ledger, stage: 'ledger' })).toBe(false);
+    expect(validate({ ...ledger, version: 0 })).toBe(false);
+    expect(validate({ ...ledger, source_document: 'not-a-cid' })).toBe(false);
+    expect(validate({ ...ledger, counts: { extracted: 1, retained: 1, mapped: 1 } })).toBe(false);
     expect(
-      validate({
-        stage: 'extracted',
-        source_units: ['/html/body/header/nav/a[1]', '/html/body/main/table/tr[1]/td[2]'],
-      })
-    ).toBe(true);
-
-    // Stage 2: retained (empty list allowed when K = 0; explicit null from/to allowed)
-    expect(
-      validate({
-        stage: 'retained',
-        source_units: [],
-        from: null,
-        to: null,
-      })
-    ).toBe(true);
-
-    // Stage 3: mapped (flat from -> to fact)
-    expect(
-      validate({
-        stage: 'mapped',
-        from: '/html/body/main/table/tr[2]/td[2]',
-        to: 'parcel_identifier',
-      })
-    ).toBe(true);
-
-    // Rejects missing stage or unknown stage
-    expect(validate({ from: '/html/body/main/table/tr[2]/td[2]', to: 'parcel_identifier' })).toBe(
-      false
-    );
-    expect(validate({ stage: 'unmapped', from: '/a', to: null })).toBe(false);
-
-    // Rejects extracted/retained missing source_units, with empty-string item, or with from/to set
-    expect(validate({ stage: 'extracted' })).toBe(false);
-    expect(validate({ stage: 'retained', source_units: [''] })).toBe(false);
-    expect(validate({ stage: 'retained', source_units: [123] })).toBe(false);
-    expect(
-      validate({
-        stage: 'extracted',
-        source_units: ['/a'],
-        from: '/a',
-      })
-    ).toBe(false);
-    expect(
-      validate({
-        stage: 'retained',
-        source_units: ['/a'],
-        to: 'street_name',
-      })
+      validate({ ...ledger, counts: { extracted: 1, retained: 1, mapped: 1, mapped_retained: -1 } })
     ).toBe(false);
 
-    // Rejects mapped missing from/to, null to, empty from, invalid dotted to, or source_units set
-    expect(validate({ stage: 'mapped', from: '/a' })).toBe(false);
-    expect(validate({ stage: 'mapped', from: '/a', to: null })).toBe(false);
-    expect(validate({ stage: 'mapped', from: '', to: 'street_name' })).toBe(false);
-    expect(validate({ stage: 'mapped', from: '/a', to: 'address.street_name' })).toBe(false);
-    expect(
-      validate({
-        stage: 'mapped',
-        from: '/a',
-        to: 'street_name',
-        source_units: ['/a'],
-      })
-    ).toBe(false);
-    expect(
-      validate({
-        stage: 'mapped',
-        from: '/a',
-        to: 'street_name',
-        source_units: null,
-      })
-    ).toBe(false);
+    // A cell is null, one path ID, or several distinct path IDs
+    const cells = (column: unknown[]) => ({
+      ...ledger,
+      labels: {
+        address: {
+          entities: ['bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy'],
+          fields: { city_name: column },
+        },
+      },
+    });
+    expect(validate(cells([null]))).toBe(true);
+    expect(validate(cells([2]))).toBe(true);
+    expect(validate(cells([[2, 3]]))).toBe(true);
+    expect(validate(cells([[2]]))).toBe(false);
+    expect(validate(cells(['2']))).toBe(false);
 
-    // Rejects extra keys (including removed from_value)
-    expect(
-      validate({
+    // Every older work shape is rejected
+    for (const old of [
+      { stage: 'extracted', source_units: ['/html/body/main/table/tr[1]/td[2]'] },
+      { stage: 'retained', source_units: ['/html/body/main/table/tr[1]/td[2]'] },
+      { stage: 'mapped', from: '/html/body/main/table/tr[1]/td[2]', to: 'street_name' },
+      {
         stage: 'mapped',
-        from: '/a',
+        from: '/html/body/main/table/tr[1]/td[2]',
         to: 'street_name',
         from_value: '123 MAIN ST',
-      })
-    ).toBe(false);
+      },
+      { stage: 'extracted', source_units: ['/a'], unit_count: 1, status: 'ok' },
+      { ...ledger, stage: 'ledger', source_units: ['/a'] },
+      { ...ledger, from: '/a', to: 'street_name' },
+    ]) {
+      expect(validate(old), JSON.stringify(old).slice(0, 80)).toBe(false);
+    }
   });
 
   it('links every entity class in non-Seed data groups to work and links work to source_http_request (keeping Seed pure)', () => {
