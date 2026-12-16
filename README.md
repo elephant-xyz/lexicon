@@ -36,6 +36,31 @@ entity or verify the bytes behind a document's external `archive_ipfs_url`.
 Upgrade consumers to resolve both object and legacy string schema placeholders before
 publishing this catalog.
 
+## Carrying a PDF as a source document
+
+A `source_document` can carry a PDF: `content_type` `application/pdf`, `scope` `individual`,
+and `content` set to the standard base64 of the gzip- (or zstd-) compressed raw bytes, with
+`content_encoding` `gzip` (or `zstd`). `identity` is refused for a PDF, and so is `archive`
+scope. The PDF then sits inside the data group's CAR like any other captured source, and links
+to its entity through the request that captured it, for example
+`loan_has_source_http_request` → `source_http_request_has_source_document`.
+
+The Mortgage group carries its documents this way and no longer has `file`: `loan_has_file`,
+`file_has_source_http_request` and `file_has_work` are gone from it, so a Mortgage group that
+links a `file` fails validation.
+
+These groups still use `file`, each with a follow-up:
+
+| Group                | Links to `file`                                          | Follow-up                                                     |
+| -------------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
+| County               | `property_has_file`, `deed_has_file`                     | Move deed PDFs to source documents, as Mortgage did           |
+| Photo                | `parcel_has_file`                                        | Decide whether images join source documents or keep `file`    |
+| Photo Metadata       | `property_has_file`                                      | Follow the Photo decision                                     |
+| Property Improvement | `inspection_has_file`, `property_improvement_has_file`   | Move permit and inspection PDFs to source documents           |
+| Tax                  | `property_has_file`, `tax_has_file`                      | Move tax-bill PDFs to source documents                        |
+| Sales History        | `property_has_file`, `sales_history_has_file`            | Move deed PDFs to source documents, sharing County's approach |
+| Sale Availability    | `listing_observation_has_file`                           | Split listing documents from images, following Photo          |
+
 When adding a group to `src/data/lexicon.json`, declare the relationship and include its name in
 both `required` and `one_to_many_relationships`. Run `npm run publish:ipfs:dry-run` to check the catalog
 without publishing it.

@@ -25019,7 +25019,7 @@
       "container_name": "source_documents",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "Captured raw source payload (HTML, JSON, CSV/TSV, XML, or plain text) retrieved by a source_http_request. Individual per-parcel captures embed the payload inline inside the packed data group; shared county-level bulk dumps reference a single IPFS archive URI instead.",
+      "description": "Captured raw source payload (HTML, JSON, CSV/TSV, XML, plain text or PDF) retrieved by a source_http_request. Individual per-parcel captures embed the payload inline inside the packed data group; shared county-level bulk dumps reference a single IPFS archive URI instead.",
       "properties": {
         "name": {
           "type": "string",
@@ -25042,9 +25042,10 @@
             "text/csv",
             "text/tab-separated-values",
             "text/xml",
-            "text/plain"
+            "text/plain",
+            "application/pdf"
           ],
-          "comment": "MIME type of the uncompressed source payload."
+          "comment": "MIME type of the uncompressed source payload. A PDF (application/pdf) is a binary payload: it must be an individual capture with content_encoding gzip or zstd."
         },
         "content_encoding": {
           "type": [
@@ -25058,7 +25059,7 @@
             null
           ],
           "optional": true,
-          "comment": "Encoding of content when scope is \"individual\" (\"identity\" for raw UTF-8, \"gzip\" or \"zstd\" for base64-encoded compressed UTF-8). Must be omitted or null when scope is \"archive\"."
+          "comment": "Encoding of content when scope is \"individual\": \"identity\" for raw UTF-8 text, \"gzip\" or \"zstd\" for standard base64 of the gzip- or zstd-compressed raw bytes (binary allowed, so a PDF can be embedded). Must be gzip or zstd when content_type is application/pdf. Must be omitted or null when scope is \"archive\"."
         },
         "content": {
           "type": [
@@ -25067,7 +25068,7 @@
           ],
           "minLength": 1,
           "optional": true,
-          "comment": "Inline payload when scope is \"individual\" (raw UTF-8 for identity, standard base64 for gzip/zstd). Must be omitted or null when scope is \"archive\"."
+          "comment": "Inline payload when scope is \"individual\": the raw UTF-8 text for identity; for gzip or zstd, standard base64 of the compressed raw bytes of the source, which may be binary (a PDF's bytes). Must be omitted or null when scope is \"archive\"."
         },
         "archive_ipfs_url": {
           "type": [
@@ -25139,6 +25140,35 @@
               },
               "content_encoding": {
                 "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "content_type": {
+                "const": "application/pdf"
+              }
+            },
+            "required": [
+              "content_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "scope",
+              "content_encoding"
+            ],
+            "properties": {
+              "scope": {
+                "const": "individual"
+              },
+              "content_encoding": {
+                "enum": [
+                  "gzip",
+                  "zstd"
+                ]
               }
             }
           }
@@ -26357,12 +26387,6 @@
         {
           "type": "relationship",
           "from": "loan",
-          "to": "file",
-          "relationship_type": "loan_has_file"
-        },
-        {
-          "type": "relationship",
-          "from": "loan",
           "to": "address",
           "relationship_type": "loan_has_address"
         },
@@ -26395,12 +26419,6 @@
           "from": "company",
           "to": "source_http_request",
           "relationship_type": "company_has_source_http_request"
-        },
-        {
-          "type": "relationship",
-          "from": "file",
-          "to": "source_http_request",
-          "relationship_type": "file_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -26440,12 +26458,6 @@
         },
         {
           "type": "relationship",
-          "from": "file",
-          "to": "work",
-          "relationship_type": "file_has_work"
-        },
-        {
-          "type": "relationship",
           "from": "deed",
           "to": "work",
           "relationship_type": "deed_has_work"
@@ -26482,20 +26494,17 @@
         "parcel_has_loan",
         "person_has_loan",
         "company_has_loan",
-        "loan_has_file",
         "loan_has_address",
         "parcel_has_source_http_request",
         "loan_has_source_http_request",
         "person_has_source_http_request",
         "company_has_source_http_request",
-        "file_has_source_http_request",
         "deed_has_source_http_request",
         "address_has_source_http_request",
         "parcel_has_work",
         "loan_has_work",
         "person_has_work",
         "company_has_work",
-        "file_has_work",
         "deed_has_work",
         "address_has_work",
         "work_has_source_http_request",
