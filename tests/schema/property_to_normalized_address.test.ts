@@ -27,6 +27,7 @@ function makeStructuredAddress(overrides: Record<string, unknown> = {}) {
     county_name: 'Palm Beach',
     plus_four_postal_code: null,
     postal_code: '33410',
+    route_number: null,
     state_code: 'FL',
     street_name: 'GARDENS',
     street_number: '2558',

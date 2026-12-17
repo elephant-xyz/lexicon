@@ -3242,7 +3242,7 @@
         "longitude": true,
         "latitude": true
       },
-      "description": "A normalized street address split into standardized components (street number, name, suffix, directionals, unit, city, state, postal code, county and country). Parcel, legal-location and coordinate fields live on the location class.",
+      "description": "A normalized street address split into standardized components (street number, name, suffix, directionals, unit, route number, city, state, postal code, county and country). Parcel, legal-location and coordinate fields live on the location class.",
       "properties": {
         "city_name": {
           "type": [
@@ -5425,6 +5425,14 @@
           ],
           "minLength": 1,
           "comment": "A unit identifier is a reference to the specific unit, suite, apartment, or other secondary identifier associated with an address. It is used to differentiate individual units within a larger building or complex."
+        },
+        "route_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "A route number is a unique identifier assigned to a specific transportation route, such as a road, highway, or public transit line. It is used to distinguish one route from another and is often displayed on signs or maps.",
+          "minLength": 1
         }
       },
       "example": {
@@ -5439,7 +5447,8 @@
         "postal_code": "33410",
         "plus_four_postal_code": null,
         "county_name": "Palm Beach",
-        "country_code": "US"
+        "country_code": "US",
+        "route_number": null
       },
       "relationships": {},
       "required": [
@@ -5458,7 +5467,7 @@
       "container_name": "location",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "Parcel, legal and geographic location of a property: township, range, section, block, lot, route number and latitude/longitude. Moved here from the former address class; a property links to it with property_has_location.",
+      "description": "Parcel, legal and geographic location of a property: township, range, section, block, lot and latitude/longitude. Moved here from the former address class; a property links to it with property_has_location.",
       "properties": {
         "township": {
           "type": [
@@ -5515,14 +5524,6 @@
           ],
           "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°.",
           "optional": true
-        },
-        "route_number": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "A route number is a unique identifier assigned to a specific transportation route, such as a road, highway, or public transit line. It is used to distinguish one route from another and is often displayed on signs or maps.",
-          "minLength": 1
         }
       },
       "example": {
@@ -5532,8 +5533,7 @@
         "block": "3",
         "lot": "14",
         "latitude": null,
-        "longitude": null,
-        "route_number": null
+        "longitude": null
       },
       "required": []
     },

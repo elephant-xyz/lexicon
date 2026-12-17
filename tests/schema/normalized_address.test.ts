@@ -3,7 +3,7 @@ import lexicon from '../../src/data/lexicon.json';
 import { generateJSONSchemaForClass } from '../../vite-plugins/json-schema-generator';
 
 const PARCEL_FIELDS = ['township', 'range', 'section', 'block', 'lot'];
-const LOCATION_FIELDS = [...PARCEL_FIELDS, 'latitude', 'longitude', 'route_number'];
+const LOCATION_FIELDS = [...PARCEL_FIELDS, 'latitude', 'longitude'];
 
 const find = (type: string) => lexicon.classes.find(candidate => candidate.type === type) as any;
 
@@ -49,13 +49,14 @@ describe('normalized_address and location classes', () => {
       expect(schema.required, field).toContain(field);
     }
     expect(schema.properties).toHaveProperty('county_name');
+    expect(schema.properties).toHaveProperty('route_number');
     for (const moved of [...LOCATION_FIELDS, 'unnormalized_address']) {
       expect(schema.properties, moved).not.toHaveProperty(moved);
     }
     expect(new Set(schema.required).size).toBe(schema.required.length);
   });
 
-  it('keeps the parcel, legal-location, route and coordinate fields on location', () => {
+  it('keeps the parcel, legal-location and coordinate fields on location', () => {
     const schema = generateJSONSchemaForClass(find('location')) as any;
     expect(Object.keys(schema.properties).sort()).toEqual([...LOCATION_FIELDS].sort());
   });
