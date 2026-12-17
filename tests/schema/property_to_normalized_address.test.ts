@@ -22,7 +22,6 @@ function makeProperty(overrides: Record<string, unknown> = {}) {
 
 function makeStructuredAddress(overrides: Record<string, unknown> = {}) {
   return {
-    block: null,
     city_name: 'PALM BEACH GARDENS',
     country_code: 'US',
     county_name: 'Palm Beach',
@@ -30,22 +29,19 @@ function makeStructuredAddress(overrides: Record<string, unknown> = {}) {
     longitude: null,
     plus_four_postal_code: null,
     postal_code: '33410',
-    range: null,
     route_number: null,
-    section: null,
     state_code: 'FL',
     street_name: 'GARDENS',
     street_number: '2558',
     street_post_directional_text: null,
     street_pre_directional_text: null,
     street_suffix_type: 'Pkwy',
-    township: null,
     unit_identifier: null,
     ...overrides,
   };
 }
 
-describe('property_to_address relationship conditional rules', () => {
+describe('property_to_normalized_address relationship conditional rules', () => {
   let validate: ValidateFunction;
   let generatedRelSchema: ReturnType<typeof generateJSONSchemaForRelationship>;
 
@@ -54,7 +50,7 @@ describe('property_to_address relationship conditional rules', () => {
     const lexiconData = JSON.parse(await fs.readFile(lexiconPath, 'utf-8')) as LexiconData;
 
     const propertyClass = lexiconData.classes.find(c => c.type === 'property');
-    const addressClass = lexiconData.classes.find(c => c.type === 'address');
+    const addressClass = lexiconData.classes.find(c => c.type === 'normalized_address');
     const countyGroup = lexiconData.data_groups.find(g => g.label === 'County');
     const relDef = countyGroup?.relationships.find(
       r => r.relationship_type === 'property_has_address'
@@ -68,7 +64,7 @@ describe('property_to_address relationship conditional rules', () => {
     const addressSchema = generateJSONSchemaForClass(addressClass!);
     generatedRelSchema = generateJSONSchemaForRelationship(relDef!, {
       property: 'bafkreiproperty',
-      address: 'bafkreiaddress',
+      normalized_address: 'bafkreiaddress',
     });
 
     // Inline from/to schemas the same way elephant-cli resolves CID links before validating
@@ -90,7 +86,7 @@ describe('property_to_address relationship conditional rules', () => {
     validate = ajv.compile(resolvedRelSchema);
   });
 
-  it('emits allOf rules on the generated property_to_address relationship schema', () => {
+  it('emits allOf rules on the generated property_to_normalized_address relationship schema', () => {
     expect(Array.isArray(generatedRelSchema.else?.allOf)).toBe(true);
     expect(generatedRelSchema.else?.allOf).toHaveLength(3);
   });
@@ -117,12 +113,12 @@ describe('property_to_address relationship conditional rules', () => {
     ).toBe(false);
   });
 
-  it('rejects a raw unnormalized_address-only address on property_to_address', () => {
+  it('rejects a raw single-string address on property_to_normalized_address', () => {
     expect(
       validate({
         from: makeProperty(),
         to: {
-          unnormalized_address: '2558 GARDENS PKWY, PALM BEACH GARDENS, FL 33410',
+          full_address: '2558 GARDENS PKWY, PALM BEACH GARDENS, FL 33410',
         },
       })
     ).toBe(false);

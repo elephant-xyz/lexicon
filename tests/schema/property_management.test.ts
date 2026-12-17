@@ -38,6 +38,7 @@ describe('property management lexicon', () => {
       group!.relationships.every(
         relationship =>
           relationship.to === 'company' ||
+          relationship.to === 'normalized_address' ||
           relationship.from === 'company' ||
           relationship.to === 'source_http_request' ||
           relationship.to === 'work' ||

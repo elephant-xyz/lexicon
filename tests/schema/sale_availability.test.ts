@@ -196,7 +196,7 @@ describe('sale availability graph model', () => {
       {
         type: 'relationship',
         from: 'listing_observation',
-        to: 'address',
+        to: 'normalized_address',
         relationship_type: 'listing_observation_has_address',
       },
       {
@@ -214,7 +214,7 @@ describe('sale availability graph model', () => {
       {
         type: 'relationship',
         from: 'sale_availability_assessment',
-        to: 'address',
+        to: 'normalized_address',
         relationship_type: 'sale_availability_assessment_has_address',
       },
       {
@@ -237,9 +237,9 @@ describe('sale availability graph model', () => {
       },
       {
         type: 'relationship',
-        from: 'address',
+        from: 'normalized_address',
         to: 'source_http_request',
-        relationship_type: 'address_has_source_http_request',
+        relationship_type: 'normalized_address_has_source_http_request',
       },
       {
         type: 'relationship',
@@ -267,9 +267,9 @@ describe('sale availability graph model', () => {
       },
       {
         type: 'relationship',
-        from: 'address',
+        from: 'normalized_address',
         to: 'work',
-        relationship_type: 'address_has_work',
+        relationship_type: 'normalized_address_has_work',
       },
       {
         type: 'relationship',
@@ -319,12 +319,12 @@ describe('sale availability graph model', () => {
       'listing_observation_has_file',
       'sale_availability_assessment_has_listing_observation',
       'listing_observation_has_source_http_request',
-      'address_has_source_http_request',
+      'normalized_address_has_source_http_request',
       'file_has_source_http_request',
       'property_has_source_http_request',
       'sale_availability_assessment_has_source_http_request',
       'listing_observation_has_work',
-      'address_has_work',
+      'normalized_address_has_work',
       'file_has_work',
       'property_has_work',
       'sale_availability_assessment_has_work',

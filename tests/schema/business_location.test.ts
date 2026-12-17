@@ -111,7 +111,7 @@ describe('business_location lexicon concept', () => {
       {
         type: 'relationship',
         from: 'business_location',
-        to: 'address',
+        to: 'normalized_address',
         relationship_type: 'business_location_has_address',
       },
       {
@@ -140,9 +140,9 @@ describe('business_location lexicon concept', () => {
       },
       {
         type: 'relationship',
-        from: 'address',
+        from: 'normalized_address',
         to: 'source_http_request',
-        relationship_type: 'address_has_source_http_request',
+        relationship_type: 'normalized_address_has_source_http_request',
       },
       {
         type: 'relationship',
@@ -170,9 +170,9 @@ describe('business_location lexicon concept', () => {
       },
       {
         type: 'relationship',
-        from: 'address',
+        from: 'normalized_address',
         to: 'work',
-        relationship_type: 'address_has_work',
+        relationship_type: 'normalized_address_has_work',
       },
       {
         type: 'relationship',
@@ -208,8 +208,8 @@ describe('business_location lexicon concept', () => {
     expect(dataGroup!.required).toEqual([
       'business_location_has_geometry',
       'source_http_request_has_source_document',
+      'business_location_has_address',
     ]);
-    expect(dataGroup!.required).not.toContain('business_location_has_address');
     expect(dataGroup!.required).not.toContain('business_location_has_company');
     expect(dataGroup!.required).not.toContain('business_location_has_parcel');
     expect(dataGroup!.one_to_many_relationships).toEqual([
@@ -217,12 +217,12 @@ describe('business_location lexicon concept', () => {
       'business_location_has_parcel',
       'business_location_has_source_http_request',
       'geometry_has_source_http_request',
-      'address_has_source_http_request',
+      'normalized_address_has_source_http_request',
       'company_has_source_http_request',
       'parcel_has_source_http_request',
       'business_location_has_work',
       'geometry_has_work',
-      'address_has_work',
+      'normalized_address_has_work',
       'company_has_work',
       'parcel_has_work',
       'work_has_source_http_request',

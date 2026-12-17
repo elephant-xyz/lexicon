@@ -196,9 +196,9 @@ describe('Class page navigation', () => {
     const links = suggestions.getAllByRole('link');
     expect(links.length).toBeGreaterThan(0);
     expect(links.length).toBeLessThanOrEqual(3);
-    expect(suggestions.getByRole('link', { name: 'address' })).toHaveAttribute(
+    expect(suggestions.getByRole('link', { name: 'normalized_address' })).toHaveAttribute(
       'href',
-      '/class/address?q=adress'
+      '/class/normalized_address?q=adress'
     );
   });
 
@@ -297,7 +297,7 @@ describe('Data group relationships', () => {
   const group = {
     label: 'County',
     relationships: [
-      { type: 'relationship', from: 'property', to: 'address', relationship_type: 'x' },
+      { type: 'relationship', from: 'property', to: 'normalized_address', relationship_type: 'x' },
       { type: 'relationship', from: 'property', to: 'not_a_class', relationship_type: 'y' },
     ],
   };
@@ -309,9 +309,9 @@ describe('Data group relationships', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('link', { name: 'address' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /normalized_ ?address/ })).toHaveAttribute(
       'href',
-      '/class/address?q=county'
+      '/class/normalized_address?q=county'
     );
     expect(screen.getAllByRole('link', { name: 'property' })).toHaveLength(2);
     expect(screen.getByText('not_a_class').closest('a')).toBeNull();

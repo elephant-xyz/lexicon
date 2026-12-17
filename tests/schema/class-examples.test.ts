@@ -7,7 +7,7 @@ import { generateJSONSchemaForClass } from '../../vite-plugins/json-schema-gener
 
 // Older examples that their own schema rejects (missing required fields, amounts written as text).
 // Take a name off this list when its example is corrected.
-const KNOWN_INVALID = ['property', 'address', 'tax', 'sales_history', 'layout', 'lot'];
+const KNOWN_INVALID = ['property', 'tax', 'sales_history', 'layout', 'lot'];
 
 describe('class examples', () => {
   const blockchain = lexicon.tags.find(tag => tag.name === 'blockchain')!.classes;

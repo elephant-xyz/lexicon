@@ -69,21 +69,20 @@ describe('searchService on real lexicon data', () => {
   });
 
   it('does not pollute results with unrelated US county enum false positives', () => {
-    // "loan" previously fuzzy-matched county_name="Logan" in address/unnormalized_address
+    // "loan" previously fuzzy-matched county_name="Logan" in normalized_address
     const loanResults = searchClasses(blockchainClasses, 'loan');
     expect(loanResults[0]?.type).toBe('loan');
-    expect(loanResults.some(cls => cls.type === 'address')).toBe(false);
-    expect(loanResults.some(cls => cls.type === 'unnormalized_address')).toBe(false);
+    expect(loanResults.some(cls => cls.type === 'normalized_address')).toBe(false);
 
     // "owner" previously put address #1 because of county_name="Towner"
     const ownerResults = searchClasses(blockchainClasses, 'owner');
-    expect(ownerResults[0]?.type).not.toBe('address');
-    expect(ownerResults.some(cls => cls.type === 'address')).toBe(false);
+    expect(ownerResults[0]?.type).not.toBe('normalized_address');
+    expect(ownerResults.some(cls => cls.type === 'normalized_address')).toBe(false);
   });
 
   it('still finds real county names by word prefix when searched directly', () => {
     const miamiResults = searchClasses(blockchainClasses, 'Miami');
-    expect(miamiResults.some(cls => cls.type === 'address')).toBe(true);
+    expect(miamiResults.some(cls => cls.type === 'normalized_address')).toBe(true);
   });
 
   it('handles genuine typos on identifiers with token-level fuzzy matching', () => {
@@ -91,7 +90,7 @@ describe('searchService on real lexicon data', () => {
     expect(parclResults[0]?.type).toBe('parcel');
 
     const adressResults = searchClasses(blockchainClasses, 'adress');
-    expect(adressResults[0]?.type).toBe('address');
+    expect(adressResults[0]?.type).toBe('normalized_address');
   });
 
   it('supports 2-character queries and ignores 1-character or short-token noise queries', () => {

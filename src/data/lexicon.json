@@ -904,7 +904,7 @@
         },
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "The address ID of the property the customer is selling."
         }
@@ -1177,1981 +1177,6 @@
       "relationships": {}
     },
     {
-      "type": "unnormalized_address",
-      "container_name": "unnormalized_address",
-      "description": "An unnormalized address schema containing raw address data as typically found in source systems before standardization or parsing into individual components.",
-      "is_deprecated": false,
-      "deprecated_properties": {},
-      "properties": {
-        "full_address": {
-          "type": "string",
-          "minLength": 1,
-          "comment": "The street address of the property including street number, street name, city, and state and postal code. Format: '123 Main, Springfield, IL' or '456 Oak Ave, Chicago, IL 1003'."
-        },
-        "latitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "optional": true,
-          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole."
-        },
-        "longitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "optional": true,
-          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°."
-        },
-        "entry_http_request": {
-          "type": "object",
-          "properties": {
-            "method": {
-              "type": "string",
-              "required": true,
-              "enum": [
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                null
-              ]
-            },
-            "url": {
-              "type": "string",
-              "required": true,
-              "comment": "The URL endpoint for the request.",
-              "pattern": "^https?://[a-zA-Z0-9.-]+(:[0-9]+)?(/[#a-zA-Z0-9._%-]+)*$"
-            },
-            "headers": {
-              "type": "object",
-              "properties": {
-                "content-type": {
-                  "type": "string",
-                  "enum": [
-                    "application/json",
-                    "multipart/form-data",
-                    "text/xml",
-                    "application/x-www-form-urlencoded",
-                    null
-                  ],
-                  "comment": "Content-Type header for the request, indicating the media type of the resource."
-                },
-                "tenantId": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant id header (public permit portals answer \"Cannot find tenant information\" without it)."
-                },
-                "tenantName": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant name header."
-                },
-                "Tyler-TenantUrl": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant URL header."
-                },
-                "Tyler-Tenant-Culture": {
-                  "type": "string",
-                  "comment": "Tyler EnerGov self-service tenant culture header, for example en-US."
-                }
-              },
-              "additionalProperties": false
-            },
-            "multiValueQueryString": {
-              "type": "object",
-              "comment": "Query string parameters for the request, where each key can have multiple values.",
-              "additionalProperties": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "body": {
-              "type": "string",
-              "comment": "The body of the request, which may contain JSON or other data formats."
-            },
-            "json": {
-              "comment": "the JSON data that is returned from the request.",
-              "oneOf": [
-                {
-                  "type": "object",
-                  "comment": "JSON object data"
-                },
-                {
-                  "type": "array",
-                  "comment": "JSON array data"
-                }
-              ]
-            }
-          },
-          "optional": true,
-          "comment": "HTTP request configuration for retrieving this data."
-        },
-        "county_jurisdiction": {
-          "type": "string",
-          "enum": [
-            "Dallas",
-            "Miami Dade",
-            "Broward",
-            "Palm Beach",
-            "Lee",
-            "Hillsborough",
-            "Orange",
-            "Pinellas",
-            "Polk",
-            "Duval",
-            "Brevard",
-            "Pasco",
-            "Volusia",
-            "Sarasota",
-            "Collier",
-            "Marion",
-            "Manatee",
-            "Charlotte",
-            "Lake",
-            "Osceola",
-            "St. Lucie",
-            "Seminole",
-            "Escambia",
-            "St. Johns",
-            "Citrus",
-            "Bay",
-            "Santa Rosa",
-            "Hernando",
-            "Okaloosa",
-            "Highlands",
-            "Leon",
-            "Alachua",
-            "Clay",
-            "Sumter",
-            "Putnam",
-            "Martin",
-            "Indian River",
-            "Walton",
-            "Monroe",
-            "Flagler",
-            "Nassau",
-            "Levy",
-            "Washington",
-            "Jackson",
-            "Suwannee",
-            "Columbia",
-            "Hendry",
-            "Okeechobee",
-            "Gadsden",
-            "Wakulla",
-            "DeSoto",
-            "Gulf",
-            "Taylor",
-            "Franklin",
-            "Dixie",
-            "Madison",
-            "Bradford",
-            "Hardee",
-            "Gilchrist",
-            "Holmes",
-            "Calhoun",
-            "Hamilton",
-            "Baker",
-            "Jefferson",
-            "Glades",
-            "Lafayette",
-            "Union",
-            "Liberty",
-            "Fort Bend",
-            "Collin",
-            "Allegheny",
-            "Hunt",
-            "Wood",
-            "Burnet",
-            "San Patricio",
-            "Wise",
-            "Nacogdoches",
-            "Waller",
-            "Cherokee",
-            "Navarro",
-            "Medina",
-            "Alameda",
-            "Alpine",
-            "Amador",
-            "Butte",
-            "Calaveras",
-            "Colusa",
-            "Contra Costa",
-            "Del Norte",
-            "El Dorado",
-            "Fresno",
-            "Glenn",
-            "Humboldt",
-            "Imperial",
-            "Inyo",
-            "Kern",
-            "Kings",
-            "Lassen",
-            "Los Angeles",
-            "Madera",
-            "Marin",
-            "Mariposa",
-            "Mendocino",
-            "Merced",
-            "Modoc",
-            "Mono",
-            "Monterey",
-            "Napa",
-            "Nevada",
-            "Placer",
-            "Plumas",
-            "Riverside",
-            "Sacramento",
-            "San Benito",
-            "San Bernardino",
-            "San Diego",
-            "San Francisco",
-            "San Joaquin",
-            "San Luis Obispo",
-            "San Mateo",
-            "Santa Barbara",
-            "Santa Clara",
-            "Santa Cruz",
-            "Shasta",
-            "Sierra",
-            "Siskiyou",
-            "Solano",
-            "Sonoma",
-            "Stanislaus",
-            "Sutter",
-            "Tehama",
-            "Trinity",
-            "Tulare",
-            "Tuolumne",
-            "Ventura",
-            "Yolo",
-            "Yuba",
-            "Ellis",
-            "Appling",
-            "Atkinson",
-            "Bacon",
-            "Baldwin",
-            "Banks",
-            "Barrow",
-            "Bartow",
-            "Ben Hill",
-            "Berrien",
-            "Bibb",
-            "Bleckley",
-            "Brantley",
-            "Brooks",
-            "Bryan",
-            "Bulloch",
-            "Burke",
-            "Butts",
-            "Camden",
-            "Candler",
-            "Carroll",
-            "Catoosa",
-            "Charlton",
-            "Chatham",
-            "Chattahoochee",
-            "Chattooga",
-            "Clarke",
-            "Clayton",
-            "Clinch",
-            "Cobb",
-            "Coffee",
-            "Colquitt",
-            "Cook",
-            "Coweta",
-            "Crawford",
-            "Crisp",
-            "Dade",
-            "Dawson",
-            "Decatur",
-            "DeKalb",
-            "Dodge",
-            "Dooly",
-            "Dougherty",
-            "Douglas",
-            "Early",
-            "Echols",
-            "Effingham",
-            "Elbert",
-            "Emanuel",
-            "Evans",
-            "Fannin",
-            "Fayette",
-            "Floyd",
-            "Forsyth",
-            "Fulton",
-            "Gilmer",
-            "Glascock",
-            "Glynn",
-            "Gordon",
-            "Grady",
-            "Greene",
-            "Gwinnett",
-            "Habersham",
-            "Hall",
-            "Hancock",
-            "Haralson",
-            "Harris",
-            "Hart",
-            "Heard",
-            "Henry",
-            "Houston",
-            "Irwin",
-            "Jasper",
-            "Jeff Davis",
-            "Jenkins",
-            "Johnson",
-            "Jones",
-            "Lamar",
-            "Lanier",
-            "Laurens",
-            "Lincoln",
-            "Long",
-            "Lowndes",
-            "Lumpkin",
-            "McDuffie",
-            "McIntosh",
-            "Macon",
-            "Meriwether",
-            "Miller",
-            "Mitchell",
-            "Montgomery",
-            "Morgan",
-            "Murray",
-            "Muscogee",
-            "Newton",
-            "Oconee",
-            "Oglethorpe",
-            "Paulding",
-            "Peach",
-            "Pickens",
-            "Pierce",
-            "Pike",
-            "Pulaski",
-            "Quitman",
-            "Rabun",
-            "Randolph",
-            "Richmond",
-            "Rockdale",
-            "Schley",
-            "Screven",
-            "Spalding",
-            "Stephens",
-            "Stewart",
-            "Talbot",
-            "Taliaferro",
-            "Tattnall",
-            "Telfair",
-            "Terrell",
-            "Thomas",
-            "Tift",
-            "Toombs",
-            "Towns",
-            "Treutlen",
-            "Troup",
-            "Turner",
-            "Twiggs",
-            "Upson",
-            "Walker",
-            "Ware",
-            "Warren",
-            "Wayne",
-            "Webster",
-            "Wheeler",
-            "White",
-            "Whitfield",
-            "Wilcox",
-            "Wilkes",
-            "Wilkinson",
-            "Worth",
-            "Autauga",
-            "Barbour",
-            "Blount",
-            "Bullock",
-            "Butler",
-            "Chambers",
-            "Chilton",
-            "Choctaw",
-            "Cleburne",
-            "Colbert",
-            "Conecuh",
-            "Coosa",
-            "Covington",
-            "Crenshaw",
-            "Cullman",
-            "Dale",
-            "Elmore",
-            "Etowah",
-            "Geneva",
-            "Hale",
-            "Lauderdale",
-            "Lawrence",
-            "Limestone",
-            "Marengo",
-            "Marshall",
-            "Mobile",
-            "Perry",
-            "Russell",
-            "St. Clair",
-            "Shelby",
-            "Talladega",
-            "Tallapoosa",
-            "Tuscaloosa",
-            "Winston",
-            "Aleutians East",
-            "Aleutians West",
-            "Anchorage",
-            "Bethel",
-            "Bristol Bay",
-            "Chugach",
-            "Copper River",
-            "Denali",
-            "Dillingham",
-            "Fairbanks North Star",
-            "Haines",
-            "Hoonah-Angoon",
-            "Juneau",
-            "Kenai Peninsula",
-            "Ketchikan Gateway",
-            "Kodiak Island",
-            "Kusilvak",
-            "Lake and Peninsula",
-            "Matanuska-Susitna",
-            "Nome",
-            "North Slope",
-            "Northwest Arctic",
-            "Petersburg",
-            "Prince of Wales-Hyder",
-            "Sitka",
-            "Skagway",
-            "Southeast Fairbanks",
-            "Wrangell",
-            "Yakutat",
-            "Yukon-Koyukuk",
-            "Apache",
-            "Cochise",
-            "Coconino",
-            "Gila",
-            "Graham",
-            "Greenlee",
-            "La Paz",
-            "Maricopa",
-            "Mohave",
-            "Navajo",
-            "Pima",
-            "Pinal",
-            "Yavapai",
-            "Yuma",
-            "Arkansas",
-            "Ashley",
-            "Baxter",
-            "Benton",
-            "Boone",
-            "Bradley",
-            "Chicot",
-            "Clark",
-            "Cleveland",
-            "Conway",
-            "Craighead",
-            "Crittenden",
-            "Cross",
-            "Desha",
-            "Drew",
-            "Faulkner",
-            "Garland",
-            "Grant",
-            "Hempstead",
-            "Hot Spring",
-            "Howard",
-            "Independence",
-            "Izard",
-            "Little River",
-            "Logan",
-            "Lonoke",
-            "Mississippi",
-            "Ouachita",
-            "Phillips",
-            "Poinsett",
-            "Pope",
-            "Prairie",
-            "St. Francis",
-            "Saline",
-            "Scott",
-            "Searcy",
-            "Sebastian",
-            "Sevier",
-            "Sharp",
-            "Stone",
-            "Van Buren",
-            "Woodruff",
-            "Yell",
-            "Adams",
-            "Alamosa",
-            "Arapahoe",
-            "Archuleta",
-            "Baca",
-            "Bent",
-            "Boulder",
-            "Broomfield",
-            "Chaffee",
-            "Cheyenne",
-            "Clear Creek",
-            "Conejos",
-            "Costilla",
-            "Crowley",
-            "Custer",
-            "Delta",
-            "Denver",
-            "Dolores",
-            "Eagle",
-            "El Paso",
-            "Fremont",
-            "Garfield",
-            "Gilpin",
-            "Grand",
-            "Gunnison",
-            "Hinsdale",
-            "Huerfano",
-            "Kiowa",
-            "Kit Carson",
-            "La Plata",
-            "Larimer",
-            "Las Animas",
-            "Mesa",
-            "Mineral",
-            "Moffat",
-            "Montezuma",
-            "Montrose",
-            "Otero",
-            "Ouray",
-            "Park",
-            "Pitkin",
-            "Prowers",
-            "Pueblo",
-            "Rio Blanco",
-            "Rio Grande",
-            "Routt",
-            "Saguache",
-            "San Juan",
-            "San Miguel",
-            "Sedgwick",
-            "Summit",
-            "Teller",
-            "Weld",
-            "Capitol Planning Region",
-            "Greater Bridgeport Planning Region",
-            "Lower Connecticut River Valley Planning Region",
-            "Naugatuck Valley Planning Region",
-            "Northeastern Connecticut Planning Region",
-            "Northwest Hills Planning Region",
-            "South Central Connecticut Planning Region",
-            "Southeastern Connecticut Planning Region",
-            "Western Connecticut Planning Region",
-            "Kent",
-            "New Castle",
-            "Sussex",
-            "District of Columbia",
-            "Hawaii",
-            "Honolulu",
-            "Kalawao",
-            "Kauai",
-            "Maui",
-            "Ada",
-            "Bannock",
-            "Bear Lake",
-            "Benewah",
-            "Bingham",
-            "Blaine",
-            "Boise",
-            "Bonner",
-            "Bonneville",
-            "Boundary",
-            "Camas",
-            "Canyon",
-            "Caribou",
-            "Cassia",
-            "Clearwater",
-            "Gem",
-            "Gooding",
-            "Idaho",
-            "Jerome",
-            "Kootenai",
-            "Latah",
-            "Lemhi",
-            "Lewis",
-            "Minidoka",
-            "Nez Perce",
-            "Oneida",
-            "Owyhee",
-            "Payette",
-            "Power",
-            "Shoshone",
-            "Teton",
-            "Twin Falls",
-            "Valley",
-            "Alexander",
-            "Bond",
-            "Brown",
-            "Bureau",
-            "Cass",
-            "Champaign",
-            "Christian",
-            "Clinton",
-            "Coles",
-            "Cumberland",
-            "De Witt",
-            "DuPage",
-            "Edgar",
-            "Edwards",
-            "Ford",
-            "Gallatin",
-            "Grundy",
-            "Hardin",
-            "Henderson",
-            "Iroquois",
-            "Jersey",
-            "Jo Daviess",
-            "Kane",
-            "Kankakee",
-            "Kendall",
-            "Knox",
-            "LaSalle",
-            "Livingston",
-            "McDonough",
-            "McHenry",
-            "McLean",
-            "Macoupin",
-            "Mason",
-            "Massac",
-            "Menard",
-            "Mercer",
-            "Moultrie",
-            "Ogle",
-            "Peoria",
-            "Piatt",
-            "Richland",
-            "Rock Island",
-            "Sangamon",
-            "Schuyler",
-            "Stark",
-            "Stephenson",
-            "Tazewell",
-            "Vermilion",
-            "Wabash",
-            "Whiteside",
-            "Will",
-            "Williamson",
-            "Winnebago",
-            "Woodford",
-            "Allen",
-            "Bartholomew",
-            "Blackford",
-            "Daviess",
-            "Dearborn",
-            "Delaware",
-            "Dubois",
-            "Elkhart",
-            "Fountain",
-            "Gibson",
-            "Harrison",
-            "Hendricks",
-            "Huntington",
-            "Jay",
-            "Jennings",
-            "Kosciusko",
-            "LaGrange",
-            "LaPorte",
-            "Miami",
-            "Noble",
-            "Ohio",
-            "Owen",
-            "Parke",
-            "Porter",
-            "Posey",
-            "Ripley",
-            "Rush",
-            "St. Joseph",
-            "Spencer",
-            "Starke",
-            "Steuben",
-            "Sullivan",
-            "Switzerland",
-            "Tippecanoe",
-            "Tipton",
-            "Vanderburgh",
-            "Vermillion",
-            "Vigo",
-            "Warrick",
-            "Wells",
-            "Whitley",
-            "Adair",
-            "Allamakee",
-            "Appanoose",
-            "Audubon",
-            "Black Hawk",
-            "Bremer",
-            "Buchanan",
-            "Buena Vista",
-            "Cedar",
-            "Cerro Gordo",
-            "Chickasaw",
-            "Davis",
-            "Des Moines",
-            "Dickinson",
-            "Dubuque",
-            "Emmet",
-            "Guthrie",
-            "Ida",
-            "Iowa",
-            "Keokuk",
-            "Kossuth",
-            "Linn",
-            "Louisa",
-            "Lucas",
-            "Lyon",
-            "Mahaska",
-            "Mills",
-            "Monona",
-            "Muscatine",
-            "O'Brien",
-            "Page",
-            "Palo Alto",
-            "Plymouth",
-            "Pocahontas",
-            "Pottawattamie",
-            "Poweshiek",
-            "Ringgold",
-            "Sac",
-            "Sioux",
-            "Story",
-            "Tama",
-            "Wapello",
-            "Winneshiek",
-            "Woodbury",
-            "Wright",
-            "Anderson",
-            "Atchison",
-            "Barber",
-            "Barton",
-            "Bourbon",
-            "Chase",
-            "Chautauqua",
-            "Cloud",
-            "Coffey",
-            "Comanche",
-            "Cowley",
-            "Doniphan",
-            "Elk",
-            "Ellsworth",
-            "Finney",
-            "Geary",
-            "Gove",
-            "Gray",
-            "Greeley",
-            "Greenwood",
-            "Harper",
-            "Harvey",
-            "Haskell",
-            "Hodgeman",
-            "Jewell",
-            "Kearny",
-            "Kingman",
-            "Labette",
-            "Lane",
-            "Leavenworth",
-            "McPherson",
-            "Meade",
-            "Morris",
-            "Morton",
-            "Nemaha",
-            "Neosho",
-            "Ness",
-            "Norton",
-            "Osage",
-            "Osborne",
-            "Ottawa",
-            "Pawnee",
-            "Pottawatomie",
-            "Pratt",
-            "Rawlins",
-            "Reno",
-            "Republic",
-            "Rice",
-            "Riley",
-            "Rooks",
-            "Seward",
-            "Shawnee",
-            "Sheridan",
-            "Sherman",
-            "Smith",
-            "Stafford",
-            "Stanton",
-            "Stevens",
-            "Sumner",
-            "Trego",
-            "Wabaunsee",
-            "Wallace",
-            "Wichita",
-            "Wilson",
-            "Woodson",
-            "Wyandotte",
-            "Ballard",
-            "Barren",
-            "Bath",
-            "Bell",
-            "Boyd",
-            "Boyle",
-            "Bracken",
-            "Breathitt",
-            "Breckinridge",
-            "Bullitt",
-            "Caldwell",
-            "Calloway",
-            "Campbell",
-            "Carlisle",
-            "Carter",
-            "Casey",
-            "Edmonson",
-            "Elliott",
-            "Estill",
-            "Fleming",
-            "Garrard",
-            "Graves",
-            "Grayson",
-            "Green",
-            "Greenup",
-            "Harlan",
-            "Hickman",
-            "Hopkins",
-            "Jessamine",
-            "Kenton",
-            "Knott",
-            "Larue",
-            "Laurel",
-            "Leslie",
-            "Letcher",
-            "McCracken",
-            "McCreary",
-            "Magoffin",
-            "Menifee",
-            "Metcalfe",
-            "Muhlenberg",
-            "Nelson",
-            "Nicholas",
-            "Oldham",
-            "Owsley",
-            "Pendleton",
-            "Powell",
-            "Robertson",
-            "Rockcastle",
-            "Rowan",
-            "Simpson",
-            "Todd",
-            "Trigg",
-            "Trimble",
-            "Wolfe",
-            "Acadia",
-            "Ascension",
-            "Assumption",
-            "Avoyelles",
-            "Beauregard",
-            "Bienville",
-            "Bossier",
-            "Caddo",
-            "Calcasieu",
-            "Cameron",
-            "Catahoula",
-            "Claiborne",
-            "Concordia",
-            "East Baton Rouge",
-            "East Carroll",
-            "East Feliciana",
-            "Evangeline",
-            "Iberia",
-            "Iberville",
-            "Jefferson Davis",
-            "Lafourche",
-            "Morehouse",
-            "Natchitoches",
-            "Orleans",
-            "Plaquemines",
-            "Pointe Coupee",
-            "Rapides",
-            "Red River",
-            "Sabine",
-            "St. Bernard",
-            "St. Charles",
-            "St. Helena",
-            "St. James",
-            "St. John the Baptist",
-            "St. Landry",
-            "St. Martin",
-            "St. Mary",
-            "St. Tammany",
-            "Tangipahoa",
-            "Tensas",
-            "Terrebonne",
-            "Vernon",
-            "West Baton Rouge",
-            "West Carroll",
-            "West Feliciana",
-            "Winn",
-            "Androscoggin",
-            "Aroostook",
-            "Kennebec",
-            "Oxford",
-            "Penobscot",
-            "Piscataquis",
-            "Sagadahoc",
-            "Somerset",
-            "Waldo",
-            "York",
-            "Allegany",
-            "Anne Arundel",
-            "Baltimore",
-            "Calvert",
-            "Caroline",
-            "Cecil",
-            "Charles",
-            "Dorchester",
-            "Frederick",
-            "Garrett",
-            "Harford",
-            "Prince George's",
-            "Queen Anne's",
-            "St. Mary's",
-            "Wicomico",
-            "Worcester",
-            "Baltimore city",
-            "Barnstable",
-            "Berkshire",
-            "Bristol",
-            "Dukes",
-            "Essex",
-            "Hampden",
-            "Hampshire",
-            "Middlesex",
-            "Nantucket",
-            "Norfolk",
-            "Suffolk",
-            "Alcona",
-            "Alger",
-            "Allegan",
-            "Alpena",
-            "Antrim",
-            "Arenac",
-            "Baraga",
-            "Barry",
-            "Benzie",
-            "Branch",
-            "Charlevoix",
-            "Cheboygan",
-            "Chippewa",
-            "Clare",
-            "Eaton",
-            "Genesee",
-            "Gladwin",
-            "Gogebic",
-            "Grand Traverse",
-            "Gratiot",
-            "Hillsdale",
-            "Houghton",
-            "Huron",
-            "Ingham",
-            "Ionia",
-            "Iosco",
-            "Iron",
-            "Isabella",
-            "Kalamazoo",
-            "Kalkaska",
-            "Keweenaw",
-            "Lapeer",
-            "Leelanau",
-            "Lenawee",
-            "Luce",
-            "Mackinac",
-            "Macomb",
-            "Manistee",
-            "Marquette",
-            "Mecosta",
-            "Menominee",
-            "Midland",
-            "Missaukee",
-            "Montcalm",
-            "Montmorency",
-            "Muskegon",
-            "Newaygo",
-            "Oakland",
-            "Oceana",
-            "Ogemaw",
-            "Ontonagon",
-            "Oscoda",
-            "Otsego",
-            "Presque Isle",
-            "Roscommon",
-            "Saginaw",
-            "Sanilac",
-            "Schoolcraft",
-            "Shiawassee",
-            "Tuscola",
-            "Washtenaw",
-            "Wexford",
-            "Aitkin",
-            "Anoka",
-            "Becker",
-            "Beltrami",
-            "Big Stone",
-            "Blue Earth",
-            "Carlton",
-            "Carver",
-            "Chisago",
-            "Cottonwood",
-            "Crow Wing",
-            "Dakota",
-            "Faribault",
-            "Fillmore",
-            "Freeborn",
-            "Goodhue",
-            "Hennepin",
-            "Hubbard",
-            "Isanti",
-            "Itasca",
-            "Kanabec",
-            "Kandiyohi",
-            "Kittson",
-            "Koochiching",
-            "Lac qui Parle",
-            "Lake of the Woods",
-            "Le Sueur",
-            "McLeod",
-            "Mahnomen",
-            "Meeker",
-            "Mille Lacs",
-            "Morrison",
-            "Mower",
-            "Nicollet",
-            "Nobles",
-            "Norman",
-            "Olmsted",
-            "Otter Tail",
-            "Pennington",
-            "Pine",
-            "Pipestone",
-            "Ramsey",
-            "Red Lake",
-            "Redwood",
-            "Renville",
-            "Rock",
-            "Roseau",
-            "St. Louis",
-            "Sherburne",
-            "Sibley",
-            "Stearns",
-            "Steele",
-            "Swift",
-            "Traverse",
-            "Wabasha",
-            "Wadena",
-            "Waseca",
-            "Watonwan",
-            "Wilkin",
-            "Winona",
-            "Yellow Medicine",
-            "Alcorn",
-            "Amite",
-            "Attala",
-            "Bolivar",
-            "Coahoma",
-            "Copiah",
-            "Forrest",
-            "George",
-            "Grenada",
-            "Hinds",
-            "Humphreys",
-            "Issaquena",
-            "Itawamba",
-            "Kemper",
-            "Leake",
-            "Leflore",
-            "Neshoba",
-            "Noxubee",
-            "Oktibbeha",
-            "Panola",
-            "Pearl River",
-            "Pontotoc",
-            "Prentiss",
-            "Rankin",
-            "Sharkey",
-            "Sunflower",
-            "Tallahatchie",
-            "Tate",
-            "Tippah",
-            "Tishomingo",
-            "Tunica",
-            "Walthall",
-            "Yalobusha",
-            "Yazoo",
-            "Andrew",
-            "Audrain",
-            "Bates",
-            "Bollinger",
-            "Callaway",
-            "Cape Girardeau",
-            "Chariton",
-            "Cole",
-            "Cooper",
-            "Dent",
-            "Dunklin",
-            "Gasconade",
-            "Gentry",
-            "Hickory",
-            "Holt",
-            "Howell",
-            "Laclede",
-            "McDonald",
-            "Maries",
-            "Moniteau",
-            "New Madrid",
-            "Nodaway",
-            "Oregon",
-            "Ozark",
-            "Pemiscot",
-            "Pettis",
-            "Phelps",
-            "Platte",
-            "Ralls",
-            "Ray",
-            "Reynolds",
-            "Ste. Genevieve",
-            "St. Francois",
-            "Scotland",
-            "Shannon",
-            "Stoddard",
-            "Taney",
-            "Texas",
-            "St. Louis city",
-            "Beaverhead",
-            "Big Horn",
-            "Broadwater",
-            "Carbon",
-            "Cascade",
-            "Chouteau",
-            "Daniels",
-            "Deer Lodge",
-            "Fallon",
-            "Fergus",
-            "Flathead",
-            "Glacier",
-            "Golden Valley",
-            "Granite",
-            "Hill",
-            "Judith Basin",
-            "Lewis and Clark",
-            "McCone",
-            "Meagher",
-            "Missoula",
-            "Musselshell",
-            "Petroleum",
-            "Pondera",
-            "Powder River",
-            "Ravalli",
-            "Roosevelt",
-            "Rosebud",
-            "Sanders",
-            "Silver Bow",
-            "Stillwater",
-            "Sweet Grass",
-            "Toole",
-            "Treasure",
-            "Wheatland",
-            "Wibaux",
-            "Yellowstone",
-            "Antelope",
-            "Arthur",
-            "Banner",
-            "Box Butte",
-            "Buffalo",
-            "Burt",
-            "Cherry",
-            "Colfax",
-            "Cuming",
-            "Dawes",
-            "Deuel",
-            "Dixon",
-            "Dundy",
-            "Frontier",
-            "Furnas",
-            "Gage",
-            "Garden",
-            "Gosper",
-            "Hayes",
-            "Hitchcock",
-            "Hooker",
-            "Kearney",
-            "Keith",
-            "Keya Paha",
-            "Kimball",
-            "Lancaster",
-            "Loup",
-            "Merrick",
-            "Morrill",
-            "Nance",
-            "Nuckolls",
-            "Otoe",
-            "Perkins",
-            "Red Willow",
-            "Richardson",
-            "Sarpy",
-            "Saunders",
-            "Scotts Bluff",
-            "Thayer",
-            "Thurston",
-            "Churchill",
-            "Elko",
-            "Esmeralda",
-            "Eureka",
-            "Lander",
-            "Nye",
-            "Pershing",
-            "Storey",
-            "Washoe",
-            "White Pine",
-            "Carson City",
-            "Belknap",
-            "Cheshire",
-            "Coos",
-            "Grafton",
-            "Merrimack",
-            "Rockingham",
-            "Strafford",
-            "Atlantic",
-            "Bergen",
-            "Burlington",
-            "Cape May",
-            "Gloucester",
-            "Hudson",
-            "Hunterdon",
-            "Monmouth",
-            "Ocean",
-            "Passaic",
-            "Salem",
-            "Bernalillo",
-            "Catron",
-            "Chaves",
-            "Cibola",
-            "Curry",
-            "De Baca",
-            "Doña Ana",
-            "Eddy",
-            "Guadalupe",
-            "Harding",
-            "Hidalgo",
-            "Lea",
-            "Los Alamos",
-            "Luna",
-            "McKinley",
-            "Mora",
-            "Quay",
-            "Rio Arriba",
-            "Sandoval",
-            "Santa Fe",
-            "Socorro",
-            "Taos",
-            "Torrance",
-            "Valencia",
-            "Albany",
-            "Bronx",
-            "Broome",
-            "Cattaraugus",
-            "Cayuga",
-            "Chemung",
-            "Chenango",
-            "Cortland",
-            "Dutchess",
-            "Erie",
-            "Herkimer",
-            "New York",
-            "Niagara",
-            "Onondaga",
-            "Ontario",
-            "Oswego",
-            "Queens",
-            "Rensselaer",
-            "Rockland",
-            "St. Lawrence",
-            "Saratoga",
-            "Schenectady",
-            "Schoharie",
-            "Seneca",
-            "Tioga",
-            "Tompkins",
-            "Ulster",
-            "Westchester",
-            "Wyoming",
-            "Yates",
-            "Alamance",
-            "Alleghany",
-            "Anson",
-            "Ashe",
-            "Avery",
-            "Beaufort",
-            "Bertie",
-            "Bladen",
-            "Brunswick",
-            "Buncombe",
-            "Cabarrus",
-            "Carteret",
-            "Caswell",
-            "Catawba",
-            "Chowan",
-            "Columbus",
-            "Craven",
-            "Currituck",
-            "Dare",
-            "Davidson",
-            "Davie",
-            "Duplin",
-            "Durham",
-            "Edgecombe",
-            "Gaston",
-            "Gates",
-            "Granville",
-            "Guilford",
-            "Halifax",
-            "Harnett",
-            "Haywood",
-            "Hertford",
-            "Hoke",
-            "Hyde",
-            "Iredell",
-            "Johnston",
-            "Lenoir",
-            "McDowell",
-            "Mecklenburg",
-            "Moore",
-            "Nash",
-            "New Hanover",
-            "Northampton",
-            "Onslow",
-            "Pamlico",
-            "Pasquotank",
-            "Pender",
-            "Perquimans",
-            "Person",
-            "Pitt",
-            "Robeson",
-            "Rutherford",
-            "Sampson",
-            "Stanly",
-            "Stokes",
-            "Surry",
-            "Swain",
-            "Transylvania",
-            "Tyrrell",
-            "Vance",
-            "Wake",
-            "Watauga",
-            "Yadkin",
-            "Yancey",
-            "Barnes",
-            "Benson",
-            "Billings",
-            "Bottineau",
-            "Bowman",
-            "Burleigh",
-            "Cavalier",
-            "Dickey",
-            "Divide",
-            "Dunn",
-            "Emmons",
-            "Foster",
-            "Grand Forks",
-            "Griggs",
-            "Hettinger",
-            "Kidder",
-            "LaMoure",
-            "McKenzie",
-            "Mountrail",
-            "Oliver",
-            "Pembina",
-            "Ransom",
-            "Rolette",
-            "Sargent",
-            "Slope",
-            "Stutsman",
-            "Towner",
-            "Traill",
-            "Walsh",
-            "Ward",
-            "Williams",
-            "Ashland",
-            "Ashtabula",
-            "Athens",
-            "Auglaize",
-            "Belmont",
-            "Clermont",
-            "Columbiana",
-            "Coshocton",
-            "Cuyahoga",
-            "Darke",
-            "Defiance",
-            "Fairfield",
-            "Gallia",
-            "Geauga",
-            "Guernsey",
-            "Highland",
-            "Hocking",
-            "Licking",
-            "Lorain",
-            "Mahoning",
-            "Meigs",
-            "Morrow",
-            "Muskingum",
-            "Pickaway",
-            "Portage",
-            "Preble",
-            "Ross",
-            "Sandusky",
-            "Scioto",
-            "Trumbull",
-            "Tuscarawas",
-            "Van Wert",
-            "Vinton",
-            "Wyandot",
-            "Alfalfa",
-            "Atoka",
-            "Beaver",
-            "Beckham",
-            "Canadian",
-            "Cimarron",
-            "Coal",
-            "Cotton",
-            "Craig",
-            "Creek",
-            "Dewey",
-            "Garvin",
-            "Greer",
-            "Harmon",
-            "Hughes",
-            "Kay",
-            "Kingfisher",
-            "Latimer",
-            "Love",
-            "McClain",
-            "McCurtain",
-            "Major",
-            "Mayes",
-            "Muskogee",
-            "Nowata",
-            "Okfuskee",
-            "Oklahoma",
-            "Okmulgee",
-            "Payne",
-            "Pittsburg",
-            "Pushmataha",
-            "Roger Mills",
-            "Rogers",
-            "Sequoyah",
-            "Tillman",
-            "Tulsa",
-            "Wagoner",
-            "Washita",
-            "Woods",
-            "Woodward",
-            "Clackamas",
-            "Clatsop",
-            "Crook",
-            "Deschutes",
-            "Gilliam",
-            "Harney",
-            "Hood River",
-            "Josephine",
-            "Klamath",
-            "Malheur",
-            "Multnomah",
-            "Tillamook",
-            "Umatilla",
-            "Wallowa",
-            "Wasco",
-            "Yamhill",
-            "Armstrong",
-            "Bedford",
-            "Berks",
-            "Blair",
-            "Bucks",
-            "Cambria",
-            "Centre",
-            "Chester",
-            "Clarion",
-            "Clearfield",
-            "Dauphin",
-            "Forest",
-            "Huntingdon",
-            "Indiana",
-            "Juniata",
-            "Lackawanna",
-            "Lebanon",
-            "Lehigh",
-            "Luzerne",
-            "Lycoming",
-            "McKean",
-            "Mifflin",
-            "Montour",
-            "Northumberland",
-            "Philadelphia",
-            "Potter",
-            "Schuylkill",
-            "Snyder",
-            "Susquehanna",
-            "Venango",
-            "Westmoreland",
-            "Newport",
-            "Providence",
-            "Abbeville",
-            "Aiken",
-            "Allendale",
-            "Bamberg",
-            "Barnwell",
-            "Berkeley",
-            "Charleston",
-            "Chesterfield",
-            "Clarendon",
-            "Colleton",
-            "Darlington",
-            "Dillon",
-            "Edgefield",
-            "Florence",
-            "Georgetown",
-            "Greenville",
-            "Hampton",
-            "Horry",
-            "Kershaw",
-            "Lexington",
-            "McCormick",
-            "Marlboro",
-            "Newberry",
-            "Orangeburg",
-            "Saluda",
-            "Spartanburg",
-            "Williamsburg",
-            "Aurora",
-            "Beadle",
-            "Bennett",
-            "Bon Homme",
-            "Brookings",
-            "Brule",
-            "Charles Mix",
-            "Codington",
-            "Corson",
-            "Davison",
-            "Day",
-            "Edmunds",
-            "Fall River",
-            "Faulk",
-            "Gregory",
-            "Haakon",
-            "Hamlin",
-            "Hand",
-            "Hanson",
-            "Hutchinson",
-            "Jerauld",
-            "Kingsbury",
-            "Lyman",
-            "McCook",
-            "Mellette",
-            "Miner",
-            "Minnehaha",
-            "Moody",
-            "Oglala Lakota",
-            "Roberts",
-            "Sanborn",
-            "Spink",
-            "Stanley",
-            "Sully",
-            "Tripp",
-            "Walworth",
-            "Yankton",
-            "Ziebach",
-            "Bledsoe",
-            "Cannon",
-            "Cheatham",
-            "Cocke",
-            "Crockett",
-            "Dickson",
-            "Dyer",
-            "Fentress",
-            "Giles",
-            "Grainger",
-            "Hamblen",
-            "Hardeman",
-            "Hawkins",
-            "Loudon",
-            "McMinn",
-            "McNairy",
-            "Maury",
-            "Obion",
-            "Overton",
-            "Pickett",
-            "Rhea",
-            "Roane",
-            "Sequatchie",
-            "Trousdale",
-            "Unicoi",
-            "Weakley",
-            "Andrews",
-            "Angelina",
-            "Aransas",
-            "Archer",
-            "Atascosa",
-            "Austin",
-            "Bailey",
-            "Bandera",
-            "Bastrop",
-            "Baylor",
-            "Bee",
-            "Bexar",
-            "Blanco",
-            "Borden",
-            "Bosque",
-            "Bowie",
-            "Brazoria",
-            "Brazos",
-            "Brewster",
-            "Briscoe",
-            "Burleson",
-            "Callahan",
-            "Camp",
-            "Carson",
-            "Castro",
-            "Childress",
-            "Cochran",
-            "Coke",
-            "Coleman",
-            "Collingsworth",
-            "Colorado",
-            "Comal",
-            "Concho",
-            "Cooke",
-            "Coryell",
-            "Cottle",
-            "Crane",
-            "Crosby",
-            "Culberson",
-            "Dallam",
-            "Deaf Smith",
-            "Denton",
-            "Dickens",
-            "Dimmit",
-            "Donley",
-            "Eastland",
-            "Ector",
-            "Erath",
-            "Falls",
-            "Fisher",
-            "Foard",
-            "Freestone",
-            "Frio",
-            "Gaines",
-            "Galveston",
-            "Garza",
-            "Gillespie",
-            "Glasscock",
-            "Goliad",
-            "Gonzales",
-            "Gregg",
-            "Grimes",
-            "Hansford",
-            "Hartley",
-            "Hays",
-            "Hemphill",
-            "Hockley",
-            "Hood",
-            "Hudspeth",
-            "Irion",
-            "Jack",
-            "Jim Hogg",
-            "Jim Wells",
-            "Karnes",
-            "Kaufman",
-            "Kenedy",
-            "Kerr",
-            "Kimble",
-            "King",
-            "Kinney",
-            "Kleberg",
-            "Lamb",
-            "Lampasas",
-            "Lavaca",
-            "Lipscomb",
-            "Live Oak",
-            "Llano",
-            "Loving",
-            "Lubbock",
-            "Lynn",
-            "McCulloch",
-            "McLennan",
-            "McMullen",
-            "Matagorda",
-            "Maverick",
-            "Milam",
-            "Montague",
-            "Motley",
-            "Nolan",
-            "Nueces",
-            "Ochiltree",
-            "Palo Pinto",
-            "Parker",
-            "Parmer",
-            "Pecos",
-            "Presidio",
-            "Rains",
-            "Randall",
-            "Reagan",
-            "Real",
-            "Reeves",
-            "Refugio",
-            "Rockwall",
-            "Runnels",
-            "Rusk",
-            "San Augustine",
-            "San Jacinto",
-            "San Saba",
-            "Schleicher",
-            "Scurry",
-            "Shackelford",
-            "Somervell",
-            "Starr",
-            "Sterling",
-            "Stonewall",
-            "Sutton",
-            "Swisher",
-            "Tarrant",
-            "Terry",
-            "Throckmorton",
-            "Titus",
-            "Tom Green",
-            "Travis",
-            "Tyler",
-            "Upshur",
-            "Upton",
-            "Uvalde",
-            "Val Verde",
-            "Van Zandt",
-            "Victoria",
-            "Webb",
-            "Wharton",
-            "Wilbarger",
-            "Willacy",
-            "Winkler",
-            "Yoakum",
-            "Young",
-            "Zapata",
-            "Zavala",
-            "Box Elder",
-            "Cache",
-            "Daggett",
-            "Duchesne",
-            "Emery",
-            "Juab",
-            "Millard",
-            "Piute",
-            "Rich",
-            "Salt Lake",
-            "Sanpete",
-            "Tooele",
-            "Uintah",
-            "Utah",
-            "Wasatch",
-            "Weber",
-            "Addison",
-            "Bennington",
-            "Caledonia",
-            "Chittenden",
-            "Grand Isle",
-            "Lamoille",
-            "Rutland",
-            "Windham",
-            "Windsor",
-            "Accomack",
-            "Albemarle",
-            "Amelia",
-            "Amherst",
-            "Appomattox",
-            "Arlington",
-            "Augusta",
-            "Bland",
-            "Botetourt",
-            "Buckingham",
-            "Charles City",
-            "Culpeper",
-            "Dickenson",
-            "Dinwiddie",
-            "Fairfax",
-            "Fauquier",
-            "Fluvanna",
-            "Goochland",
-            "Greensville",
-            "Hanover",
-            "Henrico",
-            "Isle of Wight",
-            "James City",
-            "King and Queen",
-            "King George",
-            "King William",
-            "Loudoun",
-            "Lunenburg",
-            "Mathews",
-            "New Kent",
-            "Nottoway",
-            "Patrick",
-            "Pittsylvania",
-            "Powhatan",
-            "Prince Edward",
-            "Prince George",
-            "Prince William",
-            "Rappahannock",
-            "Roanoke",
-            "Rockbridge",
-            "Shenandoah",
-            "Smyth",
-            "Southampton",
-            "Spotsylvania",
-            "Wythe",
-            "Alexandria city",
-            "Bristol city",
-            "Buena Vista city",
-            "Charlottesville city",
-            "Chesapeake city",
-            "Colonial Heights city",
-            "Covington city",
-            "Danville city",
-            "Emporia city",
-            "Fairfax city",
-            "Falls Church city",
-            "Franklin city",
-            "Fredericksburg city",
-            "Galax city",
-            "Hampton city",
-            "Harrisonburg city",
-            "Hopewell city",
-            "Lexington city",
-            "Lynchburg city",
-            "Manassas city",
-            "Manassas Park city",
-            "Martinsville city",
-            "Newport News city",
-            "Norfolk city",
-            "Norton city",
-            "Petersburg city",
-            "Poquoson city",
-            "Portsmouth city",
-            "Radford city",
-            "Richmond city",
-            "Roanoke city",
-            "Salem city",
-            "Staunton city",
-            "Suffolk city",
-            "Virginia Beach city",
-            "Waynesboro city",
-            "Williamsburg city",
-            "Winchester city",
-            "Asotin",
-            "Chelan",
-            "Clallam",
-            "Cowlitz",
-            "Ferry",
-            "Grays Harbor",
-            "Island",
-            "Kitsap",
-            "Kittitas",
-            "Klickitat",
-            "Okanogan",
-            "Pacific",
-            "Pend Oreille",
-            "Skagit",
-            "Skamania",
-            "Snohomish",
-            "Spokane",
-            "Wahkiakum",
-            "Walla Walla",
-            "Whatcom",
-            "Whitman",
-            "Yakima",
-            "Braxton",
-            "Brooke",
-            "Cabell",
-            "Doddridge",
-            "Greenbrier",
-            "Hardy",
-            "Kanawha",
-            "Mingo",
-            "Monongalia",
-            "Pleasants",
-            "Preston",
-            "Raleigh",
-            "Ritchie",
-            "Summers",
-            "Tucker",
-            "Wetzel",
-            "Wirt",
-            "Barron",
-            "Bayfield",
-            "Burnett",
-            "Calumet",
-            "Dane",
-            "Door",
-            "Eau Claire",
-            "Fond du Lac",
-            "Green Lake",
-            "Kenosha",
-            "Kewaunee",
-            "La Crosse",
-            "Langlade",
-            "Manitowoc",
-            "Marathon",
-            "Marinette",
-            "Milwaukee",
-            "Oconto",
-            "Outagamie",
-            "Ozaukee",
-            "Pepin",
-            "Price",
-            "Racine",
-            "St. Croix",
-            "Sauk",
-            "Sawyer",
-            "Shawano",
-            "Sheboygan",
-            "Trempealeau",
-            "Vilas",
-            "Washburn",
-            "Waukesha",
-            "Waupaca",
-            "Waushara",
-            "Converse",
-            "Goshen",
-            "Hot Springs",
-            "Laramie",
-            "Natrona",
-            "Niobrara",
-            "Sublette",
-            "Sweetwater",
-            "Uinta",
-            "Washakie",
-            "Weston"
-          ],
-          "comment": "The name of the county or local jurisdiction that has authority over the property for tax assessment and administrative purposes. Should not include the word 'County' in the value."
-        }
-      },
-      "example": {
-        "full_address": "2558 GARDENS PKWY",
-        "county_jurisdiction": "Palm Beach"
-      }
-    },
-    {
       "type": "geometry",
       "container_name": "geometries",
       "is_deprecated": false,
@@ -3235,14 +1260,14 @@
       }
     },
     {
-      "type": "address",
-      "container_name": "addresses",
+      "type": "normalized_address",
+      "container_name": "normalized_address",
       "is_deprecated": false,
       "deprecated_properties": {
         "longitude": true,
         "latitude": true
       },
-      "description": "Represents a physical or mailing address with comprehensive location details including street information, postal codes and geographic identifiers.",
+      "description": "A normalized street address split into standardized components (street number, name, suffix, directionals, unit, city, state, postal code, county and country). Parcel and legal-location fields (township, range, section, block, lot) live on the location class.",
       "properties": {
         "city_name": {
           "type": [
@@ -5449,7 +3474,44 @@
           ],
           "comment": "A route number is a unique identifier assigned to a specific transportation route, such as a road, highway, or public transit line. It is used to distinguish one route from another and is often displayed on signs or maps.",
           "minLength": 1
-        },
+        }
+      },
+      "example": {
+        "street_number": "2558",
+        "street_name": "GARDENS",
+        "street_suffix_type": "Pkwy",
+        "street_pre_directional_text": null,
+        "street_post_directional_text": null,
+        "unit_identifier": null,
+        "city_name": "PALM BEACH GARDENS",
+        "state_code": "FL",
+        "postal_code": "33410",
+        "plus_four_postal_code": null,
+        "county_name": "Palm Beach",
+        "country_code": "US",
+        "latitude": null,
+        "longitude": null,
+        "route_number": null
+      },
+      "relationships": {},
+      "required": [
+        "city_name",
+        "country_code",
+        "county_name",
+        "postal_code",
+        "state_code",
+        "street_name",
+        "street_number",
+        "street_suffix_type"
+      ]
+    },
+    {
+      "type": "location",
+      "container_name": "location",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "Parcel and legal location of a property as recorded by the county: township, range, section, block and lot. Moved here from the former address class; it is linked from normalized_address.",
+      "properties": {
         "township": {
           "type": [
             "string",
@@ -5489,49 +3551,16 @@
           ],
           "comment": "A specific parcel or unit of land within a subdivision or plat, identified by a unique lot number or code assigned during the subdivision platting process.",
           "optional": true
-        },
-        "unnormalized_address": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The original, unprocessed address as it appears in source data, preserving the raw format and any inconsistencies.",
-          "minLength": 1,
-          "optional": true
         }
       },
       "example": {
-        "street_number": "2558",
-        "street_name": "GARDENS",
-        "street_suffix_type": "Pkwy",
-        "street_pre_directional_text": null,
-        "street_post_directional_text": null,
-        "unit_identifier": null,
-        "city_name": "PALM BEACH GARDENS",
-        "state_code": "FL",
-        "postal_code": "33410",
-        "plus_four_postal_code": null,
-        "county_name": "Palm Beach",
-        "country_code": "US",
-        "latitude": null,
-        "longitude": null,
         "township": null,
         "range": null,
         "section": null,
-        "block": null
+        "block": "3",
+        "lot": "14"
       },
-      "relationships": {},
-      "required": [
-        "city_name",
-        "country_code",
-        "county_name",
-        "postal_code",
-        "postal_code",
-        "state_code",
-        "street_name",
-        "street_number",
-        "street_suffix_type"
-      ]
+      "required": []
     },
     {
       "type": "parcel",
@@ -6977,7 +5006,7 @@
         },
         "has_mailing_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "An address describes a physical location described in terms of street address, city, state, region, province, country and other geo-location references."
         }
@@ -7211,7 +5240,7 @@
         },
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Optionally links the location to a normalized address when the address match is deterministic."
         },
@@ -12331,7 +10360,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -13361,7 +11390,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -15414,14 +13443,6 @@
           "comment": "The address of the property securing the loan, copied as the security instrument writes it.",
           "minLength": 1
         },
-        "legal_description_as_written": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The legal description of the property securing the loan, copied as the security instrument writes it.",
-          "minLength": 1
-        },
         "condominium_rider_indicator": {
           "type": [
             "boolean",
@@ -15459,7 +13480,6 @@
         "interest_rate_type": "Fixed",
         "trustee_name": null,
         "property_address_as_written": "2558 Gardens Parkway, Palm Beach Gardens, Florida 33410",
-        "legal_description_as_written": "LOT 14, BLOCK 3, GARDENS PARK PLAT NO. 2, ACCORDING TO THE PLAT THEREOF, AS RECORDED IN PLAT BOOK 58, PAGE 112, OF THE PUBLIC RECORDS OF PALM BEACH COUNTY, FLORIDA",
         "condominium_rider_indicator": false,
         "planned_unit_development_rider_indicator": true
       }
@@ -20658,7 +18678,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -21016,7 +19036,7 @@
         },
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "The address ID of the property the customer is having."
         },
@@ -21372,7 +19392,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -21555,7 +19575,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -25003,7 +23023,7 @@
           "retained": 232
         },
         "labels": {
-          "address": {
+          "normalized_address": {
             "entities": [
               "baguqeera6tr2fsrifje5kjlneqkl6eoncrzziroe7djywvzojn4qimpy37oa",
               "baguqeeralbdwtgbfyrsjhdxv3un4fns2ou5emdew6rrtyuqftmioz742o23a"
@@ -25040,13 +23060,6 @@
               "street_suffix_type": [
                 null,
                 215
-              ],
-              "unnormalized_address": [
-                [
-                  240,
-                  241
-                ],
-                null
               ]
             }
           },
@@ -26218,8 +24231,8 @@
       "classes": [
         "property",
         "property_seed",
-        "unnormalized_address",
-        "address",
+        "normalized_address",
+        "location",
         "company",
         "license",
         "business_location",
@@ -26263,21 +24276,18 @@
   "data_groups": [
     {
       "label": "Seed",
-      "deprecated_relationships": [
-        "property_seed"
-      ],
       "relationships": [
         {
           "type": "relationship",
           "from": "property_seed",
-          "to": "unnormalized_address",
+          "to": "normalized_address",
           "relationship_type": "property_seed"
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "parcel",
-          "relationship_type": "address_has_parcel"
+          "relationship_type": "normalized_address_has_parcel"
         },
         {
           "type": "relationship",
@@ -26292,7 +24302,9 @@
           "relationship_type": "source_http_request_has_source_document"
         }
       ],
-      "required": [],
+      "required": [
+        "property_seed"
+      ],
       "example": {
         "label": "Seed",
         "relationships": {
@@ -26327,11 +24339,11 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name (also blocks raw unnormalized_address-only addresses)",
+              "description": "Every property address must have a non-null street_name",
               "properties": {
                 "to": {
                   "properties": {
@@ -26543,13 +24555,13 @@
         {
           "type": "relationship",
           "from": "person",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "person_has_mailing_address"
         },
         {
           "type": "relationship",
           "from": "company",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "company_has_mailing_address"
         },
         {
@@ -26584,9 +24596,15 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "geometry",
-          "relationship_type": "address_has_geometry"
+          "relationship_type": "normalized_address_has_geometry"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "location",
+          "relationship_type": "normalized_address_has_location"
         },
         {
           "type": "relationship",
@@ -26614,9 +24632,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -26704,6 +24722,12 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "person",
           "to": "work",
           "relationship_type": "person_has_work"
@@ -26722,9 +24746,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -26812,6 +24836,12 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -26855,7 +24885,7 @@
         "person_has_source_http_request",
         "property_has_source_http_request",
         "company_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "tax_has_source_http_request",
         "tax_jurisdiction_has_source_http_request",
         "tax_exemption_has_source_http_request",
@@ -26873,7 +24903,7 @@
         "person_has_work",
         "property_has_work",
         "company_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "tax_has_work",
         "tax_jurisdiction_has_work",
         "tax_exemption_has_work",
@@ -26890,7 +24920,9 @@
         "geometry_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "location_has_source_http_request",
+        "location_has_work"
       ],
       "example": {
         "label": "County",
@@ -26957,7 +24989,8 @@
         }
       },
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ]
     },
     {
@@ -26968,6 +25001,132 @@
           "from": "parcel",
           "to": "file",
           "relationship_type": "parcel_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -26995,6 +25154,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27014,7 +25197,8 @@
       ],
       "required": [
         "parcel_has_file",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "parcel_has_file",
@@ -27024,7 +25208,11 @@
         "file_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "property_has_source_http_request",
+        "property_has_work"
       ]
     },
     {
@@ -27065,6 +25253,132 @@
           "from": "property",
           "to": "file",
           "relationship_type": "property_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -27152,6 +25466,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27171,7 +25497,8 @@
       ],
       "required": [
         "property_has_layout",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_layout",
@@ -27196,7 +25523,9 @@
         "file_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -27219,6 +25548,132 @@
           "from": "homeowners_association",
           "to": "company",
           "relationship_type": "homeowners_association_has_company"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -27270,6 +25725,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27290,7 +25757,8 @@
       "required": [
         "property_has_homeowners_association",
         "property_has_hoa_policy",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27303,7 +25771,9 @@
         "company_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -27320,6 +25790,132 @@
           "from": "homeowners_association",
           "to": "company",
           "relationship_type": "homeowners_association_has_property_management"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -27359,6 +25955,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27377,7 +25985,8 @@
         }
       ],
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27388,7 +25997,9 @@
         "homeowners_association_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -27415,7 +26026,7 @@
         {
           "type": "relationship",
           "from": "loan",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "loan_has_address"
         },
         {
@@ -27456,9 +26067,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -27492,9 +26103,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -27516,7 +26127,8 @@
         }
       ],
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "loan_has_address"
       ],
       "one_to_many_relationships": [
         "parcel_has_loan",
@@ -27528,13 +26140,13 @@
         "person_has_source_http_request",
         "company_has_source_http_request",
         "deed_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "parcel_has_work",
         "loan_has_work",
         "person_has_work",
         "company_has_work",
         "deed_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
         "work_has_source_document"
@@ -27548,6 +26160,132 @@
           "from": "property",
           "to": "property_ranking_overall",
           "relationship_type": "property_has_ranking"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -27575,6 +26313,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27594,7 +26344,8 @@
       ],
       "required": [
         "property_has_ranking",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27603,7 +26354,9 @@
         "property_ranking_overall_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -27696,7 +26449,7 @@
         {
           "type": "relationship",
           "from": "property_improvement",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "property_improvement_has_address"
         },
         {
@@ -27773,9 +26526,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -27851,9 +26604,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -27875,7 +26628,8 @@
         }
       ],
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_improvement_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_property_improvement",
@@ -27900,7 +26654,7 @@
         "utility_has_source_http_request",
         "inspection_has_source_http_request",
         "file_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "property_has_work",
         "property_improvement_has_work",
         "parcel_has_work",
@@ -27913,7 +26667,7 @@
         "utility_has_work",
         "inspection_has_work",
         "file_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
         "work_has_source_document"
@@ -27927,6 +26681,132 @@
           "from": "property",
           "to": "environment_characteristics",
           "relationship_type": "property_has_environment_characteristics"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -27954,6 +26834,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27973,7 +26865,8 @@
       ],
       "required": [
         "property_has_environment_characteristics",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27982,7 +26875,9 @@
         "environment_characteristics_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -27993,6 +26888,132 @@
           "from": "property",
           "to": "safety_security",
           "relationship_type": "property_has_safety_security"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -28020,6 +27041,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28039,7 +27072,8 @@
       ],
       "required": [
         "property_has_safety_security",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -28048,7 +27082,9 @@
         "safety_security_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -28059,6 +27095,132 @@
           "from": "property",
           "to": "transportation_access",
           "relationship_type": "property_has_transportation_access"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -28086,6 +27248,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28105,7 +27279,8 @@
       ],
       "required": [
         "property_has_transportation_access",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -28114,7 +27289,9 @@
         "transportation_access_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -28125,6 +27302,132 @@
           "from": "property",
           "to": "school",
           "relationship_type": "property_has_school"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -28152,6 +27455,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28171,7 +27486,8 @@
       ],
       "required": [
         "property_has_school",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_school",
@@ -28181,7 +27497,9 @@
         "school_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -28222,6 +27540,132 @@
           "from": "tax",
           "to": "tax_authority",
           "relationship_type": "tax_has_authority"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -28285,6 +27729,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28306,7 +27762,8 @@
         "property_has_tax",
         "property_has_file",
         "tax_has_file",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_tax",
@@ -28324,7 +27781,9 @@
         "tax_exemption_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -28347,6 +27806,132 @@
           "from": "sales_history",
           "to": "file",
           "relationship_type": "sales_history_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "relationship",
@@ -28386,6 +27971,18 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28405,7 +28002,8 @@
       ],
       "required": [
         "property_has_file",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_file",
@@ -28417,7 +28015,9 @@
         "file_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work"
       ]
     },
     {
@@ -28432,7 +28032,7 @@
         {
           "type": "relationship",
           "from": "business_location",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "business_location_has_address"
         },
         {
@@ -28461,9 +28061,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -28491,9 +28091,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -28528,19 +28128,20 @@
       ],
       "required": [
         "business_location_has_geometry",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "business_location_has_address"
       ],
       "one_to_many_relationships": [
         "business_location_has_company",
         "business_location_has_parcel",
         "business_location_has_source_http_request",
         "geometry_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "company_has_source_http_request",
         "parcel_has_source_http_request",
         "business_location_has_work",
         "geometry_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "company_has_work",
         "parcel_has_work",
         "work_has_source_http_request",
@@ -28554,7 +28155,7 @@
         {
           "type": "relationship",
           "from": "listing_observation",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "listing_observation_has_address"
         },
         {
@@ -28572,7 +28173,7 @@
         {
           "type": "relationship",
           "from": "sale_availability_assessment",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "sale_availability_assessment_has_address"
         },
         {
@@ -28595,9 +28196,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -28625,9 +28226,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -28677,12 +28278,12 @@
         "listing_observation_has_file",
         "sale_availability_assessment_has_listing_observation",
         "listing_observation_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "file_has_source_http_request",
         "property_has_source_http_request",
         "sale_availability_assessment_has_source_http_request",
         "listing_observation_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "file_has_work",
         "property_has_work",
         "sale_availability_assessment_has_work",

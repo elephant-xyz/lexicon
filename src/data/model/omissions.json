@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:74428819cb28d9583ffe3274de1f649e8fbd6f1f4b7668eb00c8bd9ff76fefc6"
+    "digest": "sha256:79e9c3568ca5db5aae17cc9bb3877f63553becf82b263313443d4ff87cb7d41c"
   },
   "decisions": [
     {
@@ -24,7 +24,6 @@
     {
       "kind": "baseLabelsNotRedeclared",
       "labels": [
-        "address",
         "company",
         "payment",
         "person"
@@ -45,6 +44,55 @@
       "kind": "dataGroupEndpointConflict",
       "rule": "when one relationship_type declares several endpoint pairs, keep the single pair named <from>_has_<to>; otherwise fail",
       "reason": "A Persist edge label has one endpoint pair. The other pairs are source defects and are listed in omittedRelationships."
+    },
+    {
+      "kind": "retiredEndpointRelationship",
+      "installedLabel": "home_sell_tracking__has_address",
+      "installedEndpoints": "home_sell_tracking -> address",
+      "candidateLabel": "home_sell_tracking__has_address__normalized_address",
+      "candidateEndpoints": "home_sell_tracking -> normalized_address"
+    },
+    {
+      "kind": "retiredEndpointRelationship",
+      "installedLabel": "communication__has_mailing_address",
+      "installedEndpoints": "communication -> address",
+      "candidateLabel": "communication__has_mailing_address__normalized_address",
+      "candidateEndpoints": "communication -> normalized_address"
+    },
+    {
+      "kind": "retiredEndpointRelationship",
+      "installedLabel": "business_location__has_address",
+      "installedEndpoints": "business_location -> address",
+      "candidateLabel": "business_location__has_address__normalized_address",
+      "candidateEndpoints": "business_location -> normalized_address"
+    },
+    {
+      "kind": "retiredEndpointRelationship",
+      "installedLabel": "health_metric__has_address",
+      "installedEndpoints": "health_metric -> address",
+      "candidateLabel": "health_metric__has_address__normalized_address",
+      "candidateEndpoints": "health_metric -> normalized_address"
+    },
+    {
+      "kind": "retiredEndpointRelationship",
+      "installedLabel": "lead__has_address",
+      "installedEndpoints": "lead -> address",
+      "candidateLabel": "lead__has_address__normalized_address",
+      "candidateEndpoints": "lead -> normalized_address"
+    },
+    {
+      "kind": "retiredEndpointRelationship",
+      "installedLabel": "listing_observation_has_address",
+      "installedEndpoints": "listing_observation -> address",
+      "candidateLabel": "listing_observation_has_address__normalized_address",
+      "candidateEndpoints": "listing_observation -> normalized_address"
+    },
+    {
+      "kind": "retiredEndpointRelationship",
+      "installedLabel": "sale_availability_assessment_has_address",
+      "installedEndpoints": "sale_availability_assessment -> address",
+      "candidateLabel": "sale_availability_assessment_has_address__normalized_address",
+      "candidateEndpoints": "sale_availability_assessment -> normalized_address"
     },
     {
       "kind": "installedPersistCompatibility",
@@ -1727,11 +1775,6 @@
       "reason": "unsupported type object"
     },
     {
-      "class": "unnormalized_address",
-      "property": "entry_http_request",
-      "reason": "unsupported type object"
-    },
-    {
       "class": "geometry",
       "property": "polygon",
       "reason": "array items type \"object\" is not a scalar"
@@ -1862,20 +1905,20 @@
       "from": "property_seed",
       "name": "property_seed",
       "targets": [
-        "unnormalized_address"
+        "normalized_address"
       ],
       "reason": "label collides with the vertex property_seed"
     }
   ],
   "counts": {
-    "vertices": 215,
+    "vertices": 216,
     "classRelationships": 427,
-    "dataGroupRelationships": 145,
+    "dataGroupRelationships": 148,
     "relationshipsOmitted": 11,
-    "definitions": 788,
+    "definitions": 800,
     "typeMappings": 214,
     "normalizations": 3,
     "droppedConstraints": 32,
-    "droppedProperties": 15
+    "droppedProperties": 14
   }
 }
