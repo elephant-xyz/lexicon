@@ -63,7 +63,7 @@ describe('matchHint', () => {
 
   it('names the property, value or description the class matched through', () => {
     expect(hintFor('zip', 'normalized_address')).toBe('plus_four_postal_code (description)');
-    expect(hintFor('gzip', 'source_document')).toBe('content_encoding: gzip');
+    expect(hintFor('tar.gz', 'source_document')).toBe('content_encoding: tar.gz');
     expect(hintFor('owner', 'property')).toBe('ownership_estate_type');
     expect(hintFor('parcel', 'geometry')).toBe('Description');
   });

@@ -822,7 +822,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:f0eb8e8c641c564d1a967653ccff958418a810f44f4ba135fff3150a32f99b33"
+        "digest": "sha256:daeed716440e2f474baca2bf5c307567f2d9141040a0d16a29446b05bcf7622e"
       }
     ],
     "topVertex": {
@@ -17093,19 +17093,16 @@
           },
           "content": {
             "type": "string",
-            "minLength": 1,
-            "comment": "CID string for tar.gz, inline text for identity, base64 for gzip or zstd.",
+            "comment": "CID of the UnixFS tar.gz file. Omit or set to null for archive scope.",
+            "format": "cid",
             "nullable": true
           },
           "content_encoding": {
             "type": "string",
             "enum": [
-              "identity",
-              "gzip",
-              "zstd",
               "tar.gz"
             ],
-            "comment": "For individual captures, tar.gz links to a gzip-compressed tar file containing one source. Inline encodings are identity (UTF-8), gzip and zstd (base64 of compressed bytes). Omit or set to null for archive scope.",
+            "comment": "Use tar.gz for individual captures. Each gzip-compressed tar archive contains one source file. Omit or set to null for archive scope.",
             "nullable": true
           },
           "content_type": {
@@ -17119,7 +17116,7 @@
               "text/plain",
               "application/pdf"
             ],
-            "comment": "MIME type of the original source. A PDF requires individual scope and tar.gz, gzip or zstd encoding.",
+            "comment": "MIME type of the original source. A PDF requires individual scope.",
             "required": true
           },
           "name": {
@@ -17147,7 +17144,7 @@
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "Source captured by a source_http_request. Individual captures link to a single-file tar.gz in the data group's CAR or carry an inline payload. Shared county-level bulk dumps use an IPFS archive URI.",
+        "description": "Source captured by a source_http_request. Individual captures link to a single-file tar.gz in the data group's CAR. Shared county-level bulk dumps use an IPFS archive URI.",
         "allOf": [
           {
             "if": {
@@ -17167,33 +17164,15 @@
               ],
               "properties": {
                 "content_encoding": {
-                  "type": "string"
+                  "const": "tar.gz"
+                },
+                "content": {
+                  "type": "string",
+                  "format": "cid",
+                  "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$"
                 },
                 "archive_ipfs_url": {
                   "type": "null"
-                }
-              },
-              "if": {
-                "properties": {
-                  "content_encoding": {
-                    "const": "tar.gz"
-                  }
-                }
-              },
-              "then": {
-                "properties": {
-                  "content": {
-                    "type": "string",
-                    "format": "cid",
-                    "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$"
-                  }
-                }
-              },
-              "else": {
-                "properties": {
-                  "content": {
-                    "type": "string"
-                  }
                 }
               }
             }
@@ -17238,20 +17217,9 @@
               ]
             },
             "then": {
-              "required": [
-                "scope",
-                "content_encoding"
-              ],
               "properties": {
                 "scope": {
                   "const": "individual"
-                },
-                "content_encoding": {
-                  "enum": [
-                    "gzip",
-                    "zstd",
-                    "tar.gz"
-                  ]
                 }
               }
             }

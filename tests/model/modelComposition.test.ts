@@ -122,9 +122,13 @@ describe('Model composition of the Elephant lexicon', () => {
     );
   });
 
-  it('preserves source content in Persist as inline text or a tar.gz CID string', () => {
+  it('projects an individual source into Persist as a tar.gz CID string', () => {
     const body = definitions.get('source_document')!.body;
-    expect(body.properties!.content).toMatchObject({ type: 'string', nullable: true });
+    expect(body.properties!.content).toMatchObject({
+      type: 'string',
+      format: 'cid',
+      nullable: true,
+    });
     const ajv = new Ajv({ strict: false });
     ajv.addFormat('cid', isValidCid);
     const validate = ajv.compile({
@@ -142,7 +146,18 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(validate(capture), JSON.stringify(validate.errors)).toBe(true);
     expect(validate({ ...capture, content: 'not-a-cid' })).toBe(false);
     expect(validate({ ...capture, content: { '/': capture.content } })).toBe(false);
-    expect(validate({ ...capture, content_encoding: 'identity', content: '<html>' })).toBe(true);
+    for (const content_encoding of ['identity', 'gzip', 'zstd']) {
+      expect(validate({ ...capture, content_encoding })).toBe(false);
+    }
+    expect(
+      validate({
+        ...capture,
+        scope: 'archive',
+        archive_ipfs_url: 'ipfs://' + capture.content,
+        content: null,
+        content_encoding: null,
+      })
+    ).toBe(true);
   });
 
   it('uses Contract 1.1 without truncating definitions', () => {
@@ -261,10 +276,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:5be1a332a2cb8f6fcc7c6bd870740f6eef25dc1baa2252f85d76f0cbb7c6e318',
-      sourceByteLength: 1222210,
-      candidateDigest: 'sha256:9bddc98d3d2383d4586b548e0f21817157c98050ae81346caf012ab7e37fde23',
-      plannedReleaseId: 'rel-9bddc98d3d2383d4',
+      sourceDigest: 'sha256:80924631a72de81d0e207aa865c4c5531fdba37234dbf1d6b9314939fccba27a',
+      sourceByteLength: 1221237,
+      candidateDigest: 'sha256:c41ac8f7e386f85fbff25eb2132ea35c6a228da52f99098143ab476c71454589',
+      plannedReleaseId: 'rel-c41ac8f7e386f85f',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

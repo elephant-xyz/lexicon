@@ -19,7 +19,7 @@ The County example links to the following relationship.
 ```json
 {
   "from": { "/": "bafkreiclzax4zpwtus6cip5hunqke5xt27h2yexhalu2zczvcn7km5if6m" },
-  "to": { "/": "bafkreia65u62jwlql3mvsn3k3jvhbjoznkatsrteqpdlxw32r3xww5rpqi" }
+  "to": { "/": "bafkreiguannuyuqcmxizdkj7njn6nptim2bgoooh7j3s64gjkpk7qps6eu" }
 }
 ```
 
@@ -49,8 +49,9 @@ Parcel, legal-location and coordinate fields (`township`, `range`, `section`, `b
 ## Carrying a source document in a CAR
 
 For a single capture, set `scope` to `individual` and keep the original MIME type.
-With `content_encoding` set to `tar.gz`, `content` is an IPLD link to the UnixFS
-file containing one gzip-compressed tar archive. For example, a mortgage PDF uses
+Set `content_encoding` to `tar.gz` and supply a single IPLD link in `content`.
+The link points to the UnixFS file containing the gzip-compressed tar archive.
+For example, a mortgage PDF uses
 
 ```json
 {
@@ -66,9 +67,12 @@ The CAR must include the linked file and all its chunks. The schema checks the l
 Readers verify the archive contains a single file and restore its original bytes.
 The capture name identifies its role independently of the filename in the archive.
 
-Inline captures remain valid. Use a string containing UTF-8 text for `identity` or
-standard base64 of the compressed bytes for `gzip` and `zstd`. PDFs require
-`individual` scope and a compressed encoding. Shared county dumps continue to use
+This schema rejects inline `identity`, `gzip` and `zstd` captures. To migrate an
+existing capture, recover its original bytes and store them as the archive's single
+file. Hash the archive and replace the old content with the link to its UnixFS root.
+The document and each data group that references it will have new CIDs.
+
+PDFs require `individual` scope. Shared county dumps continue to use
 `scope: "archive"` and `archive_ipfs_url`, with `content` and `content_encoding` absent or null.
 
 Persist Contract 1.1 accepts scalar content. When mapping a linked capture into Persist,
