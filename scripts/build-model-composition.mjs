@@ -18,7 +18,7 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:79e9c3568ca5db5aae17cc9bb3877f63553becf82b263313443d4ff87cb7d41c';
+  'sha256:2d5997c33a59acf21c069dcc12f6c9ebc51a40e9d44ec1674032617a1485cd75';
 export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =
@@ -32,7 +32,7 @@ export const GOVERNANCE_BASE_RELEASE_ID = 'rel-30b456730cd6ee29';
 export const DOCUMENT_ARTIFACT_ID = 'elephant-lexicon-contract-1-1-compatibility';
 const BASE_LABELS = new Set(['person', 'company', 'payment']);
 // Classes removed from the lexicon (replaced by normalized_address) that installed Persist edges still name.
-const RETIRED_LABELS = new Set(['address', 'unnormalized_address']);
+const RETIRED_LABELS = new Set(['address']);
 const RETIRED_EDGE_SUFFIX = '__normalized_address';
 const MAX_DEFINITIONS = 2000;
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;

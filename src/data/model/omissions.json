@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:79e9c3568ca5db5aae17cc9bb3877f63553becf82b263313443d4ff87cb7d41c"
+    "digest": "sha256:2d5997c33a59acf21c069dcc12f6c9ebc51a40e9d44ec1674032617a1485cd75"
   },
   "decisions": [
     {
@@ -102,19 +102,19 @@
   ],
   "duplicateChoices": {
     "product_api": {
-      "classIndex": 146,
+      "classIndex": 147,
       "bodySha256": "sha256:a9f0f18651fed381a5e128e3779c6ff3a9f786b77b4c09ab3ce90facc981b8c7",
-      "reason": "Keeps property and relationship comments. The other body, class index 173, removes those comments and sets container_name to relationships."
-    },
-    "product_configuration": {
-      "classIndex": 148,
-      "bodySha256": "sha256:9e6b5f466b4de848efde28047d9672b148f8c0f09f49d50290e4f98414e668f6",
       "reason": "Keeps property and relationship comments. The other body, class index 174, removes those comments and sets container_name to relationships."
     },
+    "product_configuration": {
+      "classIndex": 149,
+      "bodySha256": "sha256:9e6b5f466b4de848efde28047d9672b148f8c0f09f49d50290e4f98414e668f6",
+      "reason": "Keeps property and relationship comments. The other body, class index 175, removes those comments and sets container_name to relationships."
+    },
     "ticket": {
-      "classIndex": 213,
+      "classIndex": 214,
       "bodySha256": "sha256:8a872d7b69a1bc5b19789eaa9e711f29260ae9e85a320feed883e200cca8be6f",
-      "reason": "Keeps property and relationship comments. The other body, class index 214, removes those comments and sets container_name to tickets."
+      "reason": "Keeps property and relationship comments. The other body, class index 215, removes those comments and sets container_name to tickets."
     }
   },
   "omittedDocumentKeys": [
@@ -1780,6 +1780,11 @@
       "reason": "array items type \"object\" is not a scalar"
     },
     {
+      "class": "unnormalized_address",
+      "property": "entry_http_request",
+      "reason": "unsupported type object"
+    },
+    {
       "class": "business_location",
       "property": "source_provenance",
       "reason": "array items type \"object\" is not a scalar"
@@ -1905,20 +1910,20 @@
       "from": "property_seed",
       "name": "property_seed",
       "targets": [
-        "normalized_address"
+        "unnormalized_address"
       ],
       "reason": "label collides with the vertex property_seed"
     }
   ],
   "counts": {
-    "vertices": 216,
+    "vertices": 217,
     "classRelationships": 427,
-    "dataGroupRelationships": 148,
+    "dataGroupRelationships": 149,
     "relationshipsOmitted": 11,
-    "definitions": 800,
+    "definitions": 801,
     "typeMappings": 214,
     "normalizations": 3,
     "droppedConstraints": 32,
-    "droppedProperties": 14
+    "droppedProperties": 15
   }
 }

@@ -894,5 +894,17 @@
   "location": {
     "ipfsCid": "",
     "type": "class"
+  },
+  "unnormalized_address": {
+    "ipfsCid": "",
+    "type": "class"
+  },
+  "unnormalized_address_example": {
+    "ipfsCid": "",
+    "type": "class"
+  },
+  "property_seed_to_unnormalized_address": {
+    "ipfsCid": "",
+    "type": "relationship"
   }
 }

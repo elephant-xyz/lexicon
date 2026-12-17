@@ -73,6 +73,7 @@ describe('searchService on real lexicon data', () => {
     const loanResults = searchClasses(blockchainClasses, 'loan');
     expect(loanResults[0]?.type).toBe('loan');
     expect(loanResults.some(cls => cls.type === 'normalized_address')).toBe(false);
+    expect(loanResults.some(cls => cls.type === 'unnormalized_address')).toBe(false);
 
     // "owner" previously put address #1 because of county_name="Towner"
     const ownerResults = searchClasses(blockchainClasses, 'owner');
@@ -90,7 +91,7 @@ describe('searchService on real lexicon data', () => {
     expect(parclResults[0]?.type).toBe('parcel');
 
     const adressResults = searchClasses(blockchainClasses, 'adress');
-    expect(adressResults[0]?.type).toBe('normalized_address');
+    expect(adressResults[0]?.type).toMatch(/normalized_address/);
   });
 
   it('supports 2-character queries and ignores 1-character or short-token noise queries', () => {

@@ -7,14 +7,33 @@ const PARCEL_FIELDS = ['township', 'range', 'section', 'block', 'lot'];
 const find = (type: string) => lexicon.classes.find(candidate => candidate.type === type) as any;
 
 describe('normalized_address and location classes', () => {
-  it('removes the address and unnormalized_address classes everywhere', () => {
+  it('removes the address class but keeps unnormalized_address live', () => {
     const blockchain = lexicon.tags.find(tag => tag.name === 'blockchain')!.classes;
-    for (const removed of ['address', 'unnormalized_address']) {
-      expect(find(removed), removed).toBeUndefined();
-      expect(blockchain, removed).not.toContain(removed);
-      expect(JSON.stringify(lexicon.data_groups), removed).not.toContain(`"${removed}"`);
-    }
-    expect(blockchain).toEqual(expect.arrayContaining(['normalized_address', 'location']));
+    expect(find('address')).toBeUndefined();
+    expect(blockchain).not.toContain('address');
+    expect(JSON.stringify(lexicon.data_groups)).not.toContain('"address"');
+    expect(find('unnormalized_address')?.is_deprecated).toBe(false);
+    expect(blockchain).toEqual(
+      expect.arrayContaining(['normalized_address', 'location', 'unnormalized_address'])
+    );
+  });
+
+  it('keeps the Seed link to unnormalized_address deprecated and optional, beside the required normalized link', () => {
+    const seed = lexicon.data_groups.find(group => group.label === 'Seed') as any;
+    expect(seed.relationships).toContainEqual({
+      type: 'relationship',
+      from: 'property_seed',
+      to: 'unnormalized_address',
+      relationship_type: 'property_seed',
+    });
+    expect(seed.relationships).toContainEqual({
+      type: 'relationship',
+      from: 'property_seed',
+      to: 'normalized_address',
+      relationship_type: 'property_seed_has_address',
+    });
+    expect(seed.deprecated_relationships).toEqual(['property_seed']);
+    expect(seed.required).toEqual(['property_seed_has_address']);
   });
 
   it('is a plain object schema with the street fields and no parcel or raw-string fields', () => {
