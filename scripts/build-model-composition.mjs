@@ -18,7 +18,7 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:74428819cb28d9583ffe3274de1f649e8fbd6f1f4b7668eb00c8bd9ff76fefc6';
+  'sha256:451f1c614498adfc121a94271b981984e0b4490f560623bf920ab2f749c6d1e2';
 export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =
@@ -30,7 +30,10 @@ export const COMPILED_DIGEST = null;
 export const DEPENDENCY_LOCK_DIGEST = null;
 export const GOVERNANCE_BASE_RELEASE_ID = 'rel-30b456730cd6ee29';
 export const DOCUMENT_ARTIFACT_ID = 'elephant-lexicon-contract-1-1-compatibility';
-const BASE_LABELS = new Set(['person', 'company', 'address', 'payment']);
+const BASE_LABELS = new Set(['person', 'company', 'payment']);
+// Classes removed from the lexicon (replaced by normalized_address) that installed Persist edges still name.
+const RETIRED_LABELS = new Set(['address']);
+const RETIRED_EDGE_SUFFIX = '__normalized_address';
 const MAX_DEFINITIONS = 2000;
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const CONSTRAINT_KEYWORDS = new Set([
@@ -155,6 +158,28 @@ export function buildModelComposition({ lexicon, choices, runtime = {}, compatib
     }
     labels.set(relationship.definitionId, 'relationship');
     emitted.push(relationship);
+  }
+  // An installed edge keeps its label and endpoints, so an edge that now ends at normalized_address
+  // is emitted under a new label and the installed one stays as a deprecated definition.
+  const installedEdges = new Map(
+    (compatibilityBaseline?.edges ?? []).map(edge => [edge.type, edge])
+  );
+  for (const relationship of emitted) {
+    const installed = installedEdges.get(relationship.definitionId);
+    if (
+      installed &&
+      (RETIRED_LABELS.has(installed.from) || RETIRED_LABELS.has(installed.to)) &&
+      (installed.from !== relationship.from || installed.to !== relationship.to)
+    ) {
+      omissions.decisions.push({
+        kind: 'retiredEndpointRelationship',
+        installedLabel: installed.type,
+        installedEndpoints: `${installed.from} -> ${installed.to}`,
+        candidateLabel: relationship.definitionId + RETIRED_EDGE_SUFFIX,
+        candidateEndpoints: `${relationship.from} -> ${relationship.to}`,
+      });
+      relationship.definitionId += RETIRED_EDGE_SUFFIX;
+    }
   }
   emitted.sort((left, right) => left.definitionId.localeCompare(right.definitionId));
 
@@ -559,6 +584,26 @@ function applyCompatibilityBaseline(definitions, baseline, omissions) {
   definitions.splice(0, definitions.length, ...vertexDefs, ...relDefs);
 
   for (const edge of baseline.edges) {
+    if (!byId.has(edge.type) && (RETIRED_LABELS.has(edge.from) || RETIRED_LABELS.has(edge.to))) {
+      const placeholder = {
+        definitionId: edge.type,
+        body: {
+          schemaVersion: CONTRACT_VERSION,
+          kind: 'relationship',
+          name: edge.type,
+          source: { sourceAlias: 'elephant-lexicon', collection: 'edges', type: edge.type },
+          properties: {},
+          required: [],
+          from: { scope: 'local', definitionId: edge.from },
+          to: { scope: 'local', definitionId: edge.to },
+          cardinality: 'unspecified',
+          isDeprecated: true,
+          deprecatedReason: `Installed edge kept for Persist compatibility; ${edge.from} -> ${edge.to} is replaced by normalized_address.`,
+        },
+      };
+      definitions.push(placeholder);
+      byId.set(edge.type, placeholder);
+    }
     const definition = byId.get(edge.type);
     if (definition?.body.kind !== 'relationship') {
       fail(`installed relationship ${edge.type} is missing or changes kind`);

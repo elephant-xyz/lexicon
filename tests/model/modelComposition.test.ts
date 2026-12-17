@@ -133,15 +133,17 @@ describe('Model composition of the Elephant lexicon', () => {
   });
 
   it('emits Sale Availability data-group relationships with their Transform keys', () => {
-    expect(relationship('listing_observation_has_address')).toMatchObject({
+    expect(relationship('listing_observation_has_address__normalized_address')).toMatchObject({
       from: 'listing_observation',
-      to: 'address',
+      to: 'normalized_address',
     });
     expect(relationship('listing_observation_has_file')).toMatchObject({ to: 'file' });
     expect(relationship('listing_observation_has_property')).toMatchObject({ to: 'property' });
-    expect(relationship('sale_availability_assessment_has_address')).toMatchObject({
+    expect(
+      relationship('sale_availability_assessment_has_address__normalized_address')
+    ).toMatchObject({
       from: 'sale_availability_assessment',
-      to: 'address',
+      to: 'normalized_address',
     });
     expect(relationship('sale_availability_assessment_has_listing_observation')).toMatchObject({
       to: 'listing_observation',
@@ -161,7 +163,10 @@ describe('Model composition of the Elephant lexicon', () => {
         ).toBe(true);
       }
     }
-    expect(relationship('property_has_address')).toMatchObject({ from: 'property', to: 'address' });
+    expect(relationship('property_has_address')).toMatchObject({
+      from: 'property',
+      to: 'normalized_address',
+    });
     expect(relationship('property_has_tax')).toMatchObject({ from: 'property', to: 'tax' });
     expect(relationship('person_has_property')).toEqual({
       from: 'person',
@@ -188,7 +193,7 @@ describe('Model composition of the Elephant lexicon', () => {
       built.omissions.omittedRelationships.map(item => `${item.from}__${item.name}`)
     );
     for (const classObject of sources.lexicon.classes) {
-      if (['person', 'company', 'address'].includes(classObject.type)) continue;
+      if (['person', 'company'].includes(classObject.type)) continue;
       for (const [name, spec] of Object.entries(classObject.relationships ?? {})) {
         const targets = [...new Set(spec.targets ?? [])];
         const ids =
@@ -210,15 +215,17 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.candidate).toEqual({
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
-      vertices: 216,
-      relationships: 572,
+      vertices: 218,
+      relationships: 582,
     });
     expect(built.compatibility.delta.addedVertices).toEqual([
+      'location',
+      'normalized_address',
       'source_document',
       'source_http_request',
       'work',
     ]);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(280);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(290);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -230,10 +237,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:c237497d47669ec5a75dd7dbd5c686fd65193ba64e0e582bcf142a2f2cc6e5dc',
-      sourceByteLength: 1152194,
-      candidateDigest: 'sha256:ea357a401cd82b4b72b6b7d7c860b59419c9cf229ec6c8b4112c6f729f23d5de',
-      plannedReleaseId: 'rel-ea357a401cd82b4b',
+      sourceDigest: 'sha256:7b7a2fd468aebc8033b9e83e3a00af9f9cf4850ab0bab15433e20b6c79940ae3',
+      sourceByteLength: 1222106,
+      candidateDigest: 'sha256:a92722d2c5723b794f2034f8758c8295c55614a33fffeeddf701ab5647db13fe',
+      plannedReleaseId: 'rel-a92722d2c5723b79',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

@@ -357,59 +357,6 @@ export function generateJSONSchemaForClass(lexiconClass) {
     properties[propName] = propertySchema;
   }
 
-  if (lexiconClass.type === 'address' && properties.unnormalized_address) {
-    const {
-      unnormalized_address,
-      street_name,
-      street_number,
-      street_pre_directional_text,
-      street_post_directional_text,
-      street_suffix_type,
-      ...commonProperties
-    } = properties;
-
-    const unnormalizedRequiredFields = ['unnormalized_address'];
-
-    const structuredRequiredFields = allRequiredFields.filter(
-      field => field !== 'unnormalized_address'
-    );
-
-    const schema = {
-      $schema: 'https://json-schema.org/draft-07/schema#',
-      type: 'object',
-      title: lexiconClass.type,
-      description: `JSON Schema for ${lexiconClass.type} class in Elephant Lexicon`,
-      oneOf: [
-        {
-          type: 'object',
-          properties: {
-            ...commonProperties,
-            unnormalized_address,
-          },
-          required: unnormalizedRequiredFields,
-          additionalProperties: false,
-          description: 'Address with unnormalized format',
-        },
-        {
-          type: 'object',
-          properties: {
-            ...commonProperties,
-            street_name,
-            street_number,
-            street_pre_directional_text,
-            street_post_directional_text,
-            street_suffix_type,
-          },
-          required: structuredRequiredFields,
-          additionalProperties: false,
-          description: 'Address with structured fields',
-        },
-      ],
-    };
-
-    return schema;
-  }
-
   const baseSchema = {
     $schema: 'https://json-schema.org/draft-07/schema#',
     type: 'object',

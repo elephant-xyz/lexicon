@@ -124,6 +124,7 @@ describe('mortgage PDFs as source documents', () => {
     const relationships = {
       source_http_request_has_source_document: [CID],
       loan_has_source_http_request: [CID],
+      loan_has_address: [CID],
     };
     expect(validate({ label: 'Mortgage', relationships }), JSON.stringify(validate.errors)).toBe(
       true

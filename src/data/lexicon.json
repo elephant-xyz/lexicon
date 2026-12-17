@@ -904,7 +904,7 @@
         },
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "The address ID of the property the customer is selling."
         }
@@ -1175,6 +1175,89 @@
         }
       },
       "relationships": {}
+    },
+    {
+      "type": "geometry",
+      "container_name": "geometries",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "Represents geographical coordinate data including single points and polygonal boundaries for properties and parcels.",
+      "properties": {
+        "latitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90,
+          "comment": "Latitude coordinate of a single point location, ranging from -90° (South Pole) to +90° (North Pole).",
+          "optional": true
+        },
+        "longitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -180,
+          "maximum": 180,
+          "comment": "Longitude coordinate of a single point location, ranging from -180° to +180°.",
+          "optional": true
+        },
+        "polygon": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90,
+                "comment": "Latitude coordinate of a polygon vertex point."
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "comment": "Longitude coordinate of a polygon vertex point."
+              }
+            },
+            "additionalProperties": false
+          },
+          "comment": "An array of coordinate points defining a closed polygon boundary. Requires at least 3 points to form a valid polygon.",
+          "optional": true
+        }
+      },
+      "example": {
+        "latitude": 26.84683,
+        "longitude": -80.08921,
+        "polygon": [
+          {
+            "latitude": 26.84695,
+            "longitude": -80.08938
+          },
+          {
+            "latitude": 26.84695,
+            "longitude": -80.08904
+          },
+          {
+            "latitude": 26.84671,
+            "longitude": -80.08904
+          },
+          {
+            "latitude": 26.84671,
+            "longitude": -80.08938
+          },
+          {
+            "latitude": 26.84695,
+            "longitude": -80.08938
+          }
+        ]
+      }
     },
     {
       "type": "unnormalized_address",
@@ -3152,97 +3235,14 @@
       }
     },
     {
-      "type": "geometry",
-      "container_name": "geometries",
-      "is_deprecated": false,
-      "deprecated_properties": {},
-      "description": "Represents geographical coordinate data including single points and polygonal boundaries for properties and parcels.",
-      "properties": {
-        "latitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "minimum": -90,
-          "maximum": 90,
-          "comment": "Latitude coordinate of a single point location, ranging from -90° (South Pole) to +90° (North Pole).",
-          "optional": true
-        },
-        "longitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "minimum": -180,
-          "maximum": 180,
-          "comment": "Longitude coordinate of a single point location, ranging from -180° to +180°.",
-          "optional": true
-        },
-        "polygon": {
-          "type": "array",
-          "minItems": 3,
-          "items": {
-            "type": "object",
-            "required": [
-              "latitude",
-              "longitude"
-            ],
-            "properties": {
-              "latitude": {
-                "type": "number",
-                "minimum": -90,
-                "maximum": 90,
-                "comment": "Latitude coordinate of a polygon vertex point."
-              },
-              "longitude": {
-                "type": "number",
-                "minimum": -180,
-                "maximum": 180,
-                "comment": "Longitude coordinate of a polygon vertex point."
-              }
-            },
-            "additionalProperties": false
-          },
-          "comment": "An array of coordinate points defining a closed polygon boundary. Requires at least 3 points to form a valid polygon.",
-          "optional": true
-        }
-      },
-      "example": {
-        "latitude": 26.84683,
-        "longitude": -80.08921,
-        "polygon": [
-          {
-            "latitude": 26.84695,
-            "longitude": -80.08938
-          },
-          {
-            "latitude": 26.84695,
-            "longitude": -80.08904
-          },
-          {
-            "latitude": 26.84671,
-            "longitude": -80.08904
-          },
-          {
-            "latitude": 26.84671,
-            "longitude": -80.08938
-          },
-          {
-            "latitude": 26.84695,
-            "longitude": -80.08938
-          }
-        ]
-      }
-    },
-    {
-      "type": "address",
-      "container_name": "addresses",
+      "type": "normalized_address",
+      "container_name": "normalized_address",
       "is_deprecated": false,
       "deprecated_properties": {
         "longitude": true,
         "latitude": true
       },
-      "description": "Represents a physical or mailing address with comprehensive location details including street information, postal codes and geographic identifiers.",
+      "description": "A normalized street address split into standardized components (street number, name, suffix, directionals, unit, route number, city, state, postal code, county and country). Parcel, legal-location and coordinate fields live on the location class.",
       "properties": {
         "city_name": {
           "type": [
@@ -5119,22 +5119,6 @@
           "comment": "County name refers to the name of the county in which the address is located.",
           "optional": true
         },
-        "latitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole.",
-          "optional": true
-        },
-        "longitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°.",
-          "optional": true
-        },
         "municipality_name": {
           "type": [
             "string",
@@ -5449,7 +5433,42 @@
           ],
           "comment": "A route number is a unique identifier assigned to a specific transportation route, such as a road, highway, or public transit line. It is used to distinguish one route from another and is often displayed on signs or maps.",
           "minLength": 1
-        },
+        }
+      },
+      "example": {
+        "street_number": "2558",
+        "street_name": "GARDENS",
+        "street_suffix_type": "Pkwy",
+        "street_pre_directional_text": null,
+        "street_post_directional_text": null,
+        "unit_identifier": null,
+        "city_name": "PALM BEACH GARDENS",
+        "state_code": "FL",
+        "postal_code": "33410",
+        "plus_four_postal_code": null,
+        "county_name": "Palm Beach",
+        "country_code": "US",
+        "route_number": null
+      },
+      "relationships": {},
+      "required": [
+        "city_name",
+        "country_code",
+        "county_name",
+        "postal_code",
+        "state_code",
+        "street_name",
+        "street_number",
+        "street_suffix_type"
+      ]
+    },
+    {
+      "type": "location",
+      "container_name": "location",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "Parcel, legal and geographic location of a property: township, range, section, block, lot and latitude/longitude. Moved here from the former address class; a property links to it with property_has_location.",
+      "properties": {
         "township": {
           "type": [
             "string",
@@ -5490,48 +5509,33 @@
           "comment": "A specific parcel or unit of land within a subdivision or plat, identified by a unique lot number or code assigned during the subdivision platting process.",
           "optional": true
         },
-        "unnormalized_address": {
+        "latitude": {
           "type": [
-            "string",
+            "number",
             "null"
           ],
-          "comment": "The original, unprocessed address as it appears in source data, preserving the raw format and any inconsistencies.",
-          "minLength": 1,
+          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole.",
+          "optional": true
+        },
+        "longitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°.",
           "optional": true
         }
       },
       "example": {
-        "street_number": "2558",
-        "street_name": "GARDENS",
-        "street_suffix_type": "Pkwy",
-        "street_pre_directional_text": null,
-        "street_post_directional_text": null,
-        "unit_identifier": null,
-        "city_name": "PALM BEACH GARDENS",
-        "state_code": "FL",
-        "postal_code": "33410",
-        "plus_four_postal_code": null,
-        "county_name": "Palm Beach",
-        "country_code": "US",
-        "latitude": null,
-        "longitude": null,
         "township": null,
         "range": null,
         "section": null,
-        "block": null
+        "block": "3",
+        "lot": "14",
+        "latitude": null,
+        "longitude": null
       },
-      "relationships": {},
-      "required": [
-        "city_name",
-        "country_code",
-        "county_name",
-        "postal_code",
-        "postal_code",
-        "state_code",
-        "street_name",
-        "street_number",
-        "street_suffix_type"
-      ]
+      "required": []
     },
     {
       "type": "parcel",
@@ -6977,7 +6981,7 @@
         },
         "has_mailing_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "An address describes a physical location described in terms of street address, city, state, region, province, country and other geo-location references."
         }
@@ -7211,7 +7215,7 @@
         },
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Optionally links the location to a normalized address when the address match is deterministic."
         },
@@ -12331,7 +12335,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -13361,7 +13365,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -15414,14 +15418,6 @@
           "comment": "The address of the property securing the loan, copied as the security instrument writes it.",
           "minLength": 1
         },
-        "legal_description_as_written": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "The legal description of the property securing the loan, copied as the security instrument writes it.",
-          "minLength": 1
-        },
         "condominium_rider_indicator": {
           "type": [
             "boolean",
@@ -15459,7 +15455,6 @@
         "interest_rate_type": "Fixed",
         "trustee_name": null,
         "property_address_as_written": "2558 Gardens Parkway, Palm Beach Gardens, Florida 33410",
-        "legal_description_as_written": "LOT 14, BLOCK 3, GARDENS PARK PLAT NO. 2, ACCORDING TO THE PLAT THEREOF, AS RECORDED IN PLAT BOOK 58, PAGE 112, OF THE PUBLIC RECORDS OF PALM BEACH COUNTY, FLORIDA",
         "condominium_rider_indicator": false,
         "planned_unit_development_rider_indicator": true
       }
@@ -20658,7 +20653,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -21016,7 +21011,7 @@
         },
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "The address ID of the property the customer is having."
         },
@@ -21372,7 +21367,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -21555,7 +21550,7 @@
       "relationships": {
         "has_address": {
           "targets": [
-            "address"
+            "normalized_address"
           ],
           "comment": "Indicates a specific location or postal information."
         },
@@ -25003,7 +24998,7 @@
           "retained": 232
         },
         "labels": {
-          "address": {
+          "normalized_address": {
             "entities": [
               "baguqeera6tr2fsrifje5kjlneqkl6eoncrzziroe7djywvzojn4qimpy37oa",
               "baguqeeralbdwtgbfyrsjhdxv3un4fns2ou5emdew6rrtyuqftmioz742o23a"
@@ -25040,13 +25035,6 @@
               "street_suffix_type": [
                 null,
                 215
-              ],
-              "unnormalized_address": [
-                [
-                  240,
-                  241
-                ],
-                null
               ]
             }
           },
@@ -26219,7 +26207,8 @@
         "property",
         "property_seed",
         "unnormalized_address",
-        "address",
+        "normalized_address",
+        "location",
         "company",
         "license",
         "business_location",
@@ -26275,9 +26264,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "parcel",
-          "relationship_type": "address_has_parcel"
+          "relationship_type": "normalized_address_has_parcel"
         },
         {
           "type": "relationship",
@@ -26327,11 +26316,11 @@
         {
           "type": "relationship",
           "from": "property",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name (also blocks raw unnormalized_address-only addresses)",
+              "description": "Every property address must have a non-null street_name",
               "properties": {
                 "to": {
                   "properties": {
@@ -26453,6 +26442,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "tax",
           "relationship_type": "property_has_tax"
         },
@@ -26543,13 +26538,13 @@
         {
           "type": "relationship",
           "from": "person",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "person_has_mailing_address"
         },
         {
           "type": "relationship",
           "from": "company",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "company_has_mailing_address"
         },
         {
@@ -26584,9 +26579,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "geometry",
-          "relationship_type": "address_has_geometry"
+          "relationship_type": "normalized_address_has_geometry"
         },
         {
           "type": "relationship",
@@ -26614,9 +26609,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -26704,6 +26699,12 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "person",
           "to": "work",
           "relationship_type": "person_has_work"
@@ -26722,9 +26723,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -26812,6 +26813,12 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -26855,7 +26862,7 @@
         "person_has_source_http_request",
         "property_has_source_http_request",
         "company_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "tax_has_source_http_request",
         "tax_jurisdiction_has_source_http_request",
         "tax_exemption_has_source_http_request",
@@ -26873,7 +26880,7 @@
         "person_has_work",
         "property_has_work",
         "company_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "tax_has_work",
         "tax_jurisdiction_has_work",
         "tax_exemption_has_work",
@@ -26890,7 +26897,9 @@
         "geometry_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "location_has_source_http_request",
+        "location_has_work"
       ],
       "example": {
         "label": "County",
@@ -26953,11 +26962,16 @@
             {
               "/": "bafkreiggekfqq6voiwqbdwb3qgd5exvcii6sdxnlqxh6qq6wskvh2ttb2q"
             }
-          ]
+          ],
+          "property_has_location": {
+            "/": "bafkreidylw5jrlio4asadqqenoy3wk6azxjvwp437e7565to7h4f5ddphy"
+          }
         }
       },
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ]
     },
     {
@@ -26968,6 +26982,138 @@
           "from": "parcel",
           "to": "file",
           "relationship_type": "parcel_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -26995,6 +27141,42 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "source_http_request",
+          "relationship_type": "property_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "work",
+          "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27014,7 +27196,9 @@
       ],
       "required": [
         "parcel_has_file",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "parcel_has_file",
@@ -27024,7 +27208,13 @@
         "file_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "property_has_source_http_request",
+        "property_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27065,6 +27255,138 @@
           "from": "property",
           "to": "file",
           "relationship_type": "property_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -27152,6 +27474,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27171,7 +27517,9 @@
       ],
       "required": [
         "property_has_layout",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_layout",
@@ -27196,7 +27544,11 @@
         "file_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27219,6 +27571,138 @@
           "from": "homeowners_association",
           "to": "company",
           "relationship_type": "homeowners_association_has_company"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -27270,6 +27754,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27290,7 +27798,9 @@
       "required": [
         "property_has_homeowners_association",
         "property_has_hoa_policy",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27303,7 +27813,11 @@
         "company_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27320,6 +27834,138 @@
           "from": "homeowners_association",
           "to": "company",
           "relationship_type": "homeowners_association_has_property_management"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -27359,6 +28005,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27377,7 +28047,9 @@
         }
       ],
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27388,7 +28060,11 @@
         "homeowners_association_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27415,7 +28091,7 @@
         {
           "type": "relationship",
           "from": "loan",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "loan_has_address"
         },
         {
@@ -27456,9 +28132,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -27492,9 +28168,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -27516,7 +28192,8 @@
         }
       ],
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "loan_has_address"
       ],
       "one_to_many_relationships": [
         "parcel_has_loan",
@@ -27528,13 +28205,13 @@
         "person_has_source_http_request",
         "company_has_source_http_request",
         "deed_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "parcel_has_work",
         "loan_has_work",
         "person_has_work",
         "company_has_work",
         "deed_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
         "work_has_source_document"
@@ -27548,6 +28225,138 @@
           "from": "property",
           "to": "property_ranking_overall",
           "relationship_type": "property_has_ranking"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -27575,6 +28384,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27594,7 +28427,9 @@
       ],
       "required": [
         "property_has_ranking",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27603,7 +28438,11 @@
         "property_ranking_overall_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27696,7 +28535,7 @@
         {
           "type": "relationship",
           "from": "property_improvement",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "property_improvement_has_address"
         },
         {
@@ -27773,9 +28612,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -27851,9 +28690,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -27875,7 +28714,8 @@
         }
       ],
       "required": [
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_improvement_has_address"
       ],
       "one_to_many_relationships": [
         "property_has_property_improvement",
@@ -27900,7 +28740,7 @@
         "utility_has_source_http_request",
         "inspection_has_source_http_request",
         "file_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "property_has_work",
         "property_improvement_has_work",
         "parcel_has_work",
@@ -27913,7 +28753,7 @@
         "utility_has_work",
         "inspection_has_work",
         "file_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
         "work_has_source_document"
@@ -27927,6 +28767,138 @@
           "from": "property",
           "to": "environment_characteristics",
           "relationship_type": "property_has_environment_characteristics"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -27954,6 +28926,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -27973,7 +28969,9 @@
       ],
       "required": [
         "property_has_environment_characteristics",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27982,7 +28980,11 @@
         "environment_characteristics_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27993,6 +28995,138 @@
           "from": "property",
           "to": "safety_security",
           "relationship_type": "property_has_safety_security"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -28020,6 +29154,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28039,7 +29197,9 @@
       ],
       "required": [
         "property_has_safety_security",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -28048,7 +29208,11 @@
         "safety_security_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28059,6 +29223,138 @@
           "from": "property",
           "to": "transportation_access",
           "relationship_type": "property_has_transportation_access"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -28086,6 +29382,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28105,7 +29425,9 @@
       ],
       "required": [
         "property_has_transportation_access",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -28114,7 +29436,11 @@
         "transportation_access_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28125,6 +29451,138 @@
           "from": "property",
           "to": "school",
           "relationship_type": "property_has_school"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -28152,6 +29610,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28171,7 +29653,9 @@
       ],
       "required": [
         "property_has_school",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_school",
@@ -28181,7 +29665,11 @@
         "school_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28222,6 +29710,138 @@
           "from": "tax",
           "to": "tax_authority",
           "relationship_type": "tax_has_authority"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -28285,6 +29905,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28306,7 +29950,9 @@
         "property_has_tax",
         "property_has_file",
         "tax_has_file",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_tax",
@@ -28324,7 +29970,11 @@
         "tax_exemption_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28347,6 +29997,138 @@
           "from": "sales_history",
           "to": "file",
           "relationship_type": "sales_history_has_file"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "normalized_address",
+          "relationship_type": "property_has_address",
+          "allOf": [
+            {
+              "description": "Every property address must have a non-null street_name",
+              "properties": {
+                "to": {
+                  "properties": {
+                    "street_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "street_name"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "Non-LandParcel properties must have a non-null street_number",
+              "if": {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "property_type": {
+                        "const": "LandParcel"
+                      }
+                    },
+                    "required": [
+                      "property_type"
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "street_number": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "street_number"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "Units, condos, co-ops, timeshares, apartments, and lofts must have a non-null unit_identifier",
+              "if": {
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "property_type": {
+                            "const": "Unit"
+                          }
+                        },
+                        "required": [
+                          "property_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "ownership_estate_type": {
+                            "enum": [
+                              "Condominium",
+                              "Cooperative",
+                              "Timeshare",
+                              "NonWarrantableCondo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "ownership_estate_type"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "structure_form": {
+                            "enum": [
+                              "ApartmentUnit",
+                              "Loft"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "structure_form"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "to": {
+                    "properties": {
+                      "unit_identifier": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "unit_identifier"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
         },
         {
           "type": "relationship",
@@ -28386,6 +30168,30 @@
         },
         {
           "type": "relationship",
+          "from": "normalized_address",
+          "to": "source_http_request",
+          "relationship_type": "normalized_address_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
+          "from": "normalized_address",
+          "to": "work",
+          "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
+        },
+        {
+          "type": "relationship",
           "from": "work",
           "to": "source_http_request",
           "relationship_type": "work_has_source_http_request"
@@ -28405,7 +30211,9 @@
       ],
       "required": [
         "property_has_file",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_file",
@@ -28417,7 +30225,11 @@
         "file_has_work",
         "work_has_source_http_request",
         "source_http_request_has_source_document",
-        "work_has_source_document"
+        "work_has_source_document",
+        "normalized_address_has_source_http_request",
+        "normalized_address_has_work",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28432,7 +30244,7 @@
         {
           "type": "relationship",
           "from": "business_location",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "business_location_has_address"
         },
         {
@@ -28461,9 +30273,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -28491,9 +30303,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -28528,19 +30340,20 @@
       ],
       "required": [
         "business_location_has_geometry",
-        "source_http_request_has_source_document"
+        "source_http_request_has_source_document",
+        "business_location_has_address"
       ],
       "one_to_many_relationships": [
         "business_location_has_company",
         "business_location_has_parcel",
         "business_location_has_source_http_request",
         "geometry_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "company_has_source_http_request",
         "parcel_has_source_http_request",
         "business_location_has_work",
         "geometry_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "company_has_work",
         "parcel_has_work",
         "work_has_source_http_request",
@@ -28554,7 +30367,7 @@
         {
           "type": "relationship",
           "from": "listing_observation",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "listing_observation_has_address"
         },
         {
@@ -28572,7 +30385,7 @@
         {
           "type": "relationship",
           "from": "sale_availability_assessment",
-          "to": "address",
+          "to": "normalized_address",
           "relationship_type": "sale_availability_assessment_has_address"
         },
         {
@@ -28595,9 +30408,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "source_http_request",
-          "relationship_type": "address_has_source_http_request"
+          "relationship_type": "normalized_address_has_source_http_request"
         },
         {
           "type": "relationship",
@@ -28625,9 +30438,9 @@
         },
         {
           "type": "relationship",
-          "from": "address",
+          "from": "normalized_address",
           "to": "work",
-          "relationship_type": "address_has_work"
+          "relationship_type": "normalized_address_has_work"
         },
         {
           "type": "relationship",
@@ -28677,12 +30490,12 @@
         "listing_observation_has_file",
         "sale_availability_assessment_has_listing_observation",
         "listing_observation_has_source_http_request",
-        "address_has_source_http_request",
+        "normalized_address_has_source_http_request",
         "file_has_source_http_request",
         "property_has_source_http_request",
         "sale_availability_assessment_has_source_http_request",
         "listing_observation_has_work",
-        "address_has_work",
+        "normalized_address_has_work",
         "file_has_work",
         "property_has_work",
         "sale_availability_assessment_has_work",

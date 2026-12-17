@@ -161,20 +161,22 @@ describe('scripts/publish-ipfs.mjs', () => {
     );
     expect(salesHistory.properties.relationships.required).toEqual([
       'property_has_file',
+      'property_has_address',
+      'property_has_location',
       'source_http_request_has_source_document',
     ]);
 
-    // County data group links through property_to_address to the updated address schema
+    // County data group links through property_to_normalized_address to the normalized_address schema
     const countySchema = JSON.parse(pinned.get(manifest.County.ipfsCid)!);
     const addrRelCid = countySchema.properties.relationships.properties.property_has_address.cid;
-    expect(addrRelCid).toBe(manifest.property_to_address.ipfsCid);
+    expect(addrRelCid).toBe(manifest.property_to_normalized_address.ipfsCid);
     const addrRelSchema = JSON.parse(pinned.get(addrRelCid)!);
-    expect(addrRelSchema.properties.to.cid).toBe(manifest.address.ipfsCid);
+    expect(addrRelSchema.properties.to.cid).toBe(manifest.normalized_address.ipfsCid);
     expect(Array.isArray(addrRelSchema.else?.allOf)).toBe(true);
     expect(addrRelSchema.else?.allOf).toHaveLength(3);
-    const addrSchema = JSON.parse(pinned.get(manifest.address.ipfsCid)!);
-    expect(addrSchema.oneOf[0].properties.county_name.enum).toContain('Cobb');
-    expect(addrSchema.oneOf[0].properties.county_name.enum).toContain('Pima');
+    const addrSchema = JSON.parse(pinned.get(manifest.normalized_address.ipfsCid)!);
+    expect(addrSchema.properties.county_name.enum).toContain('Cobb');
+    expect(addrSchema.properties.county_name.enum).toContain('Pima');
   });
 
   it('allows only Seed to omit source links and validates published links and examples', async () => {
@@ -1069,6 +1071,8 @@ describe('scripts/publish-ipfs.mjs', () => {
         relationships: {
           property_has_file: [{ '/': cidV1Raw('file') }],
           property_has_sales_history: { '/': cidV1Raw('sale') },
+          property_has_address: { '/': cidV1Raw('address') },
+          property_has_location: { '/': cidV1Raw('location') },
           source_http_request_has_source_document: [
             { '/': manifest.relationship_source_http_request_has_source_document_example.ipfsCid },
           ],

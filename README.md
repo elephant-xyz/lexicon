@@ -36,6 +36,16 @@ entity or verify the bytes behind a document's external `archive_ipfs_url`.
 Upgrade consumers to resolve both object and legacy string schema placeholders before
 publishing this catalog.
 
+## Attaching a normalized address to a data group
+
+Every group except Seed requires one link to a `normalized_address`: `loan_has_address` in Mortgage, `property_improvement_has_address`, `business_location_has_address`
+and `listing_observation_has_address` where those classes lead the group, and
+`property_has_address` everywhere else. The `address` class is gone; `unnormalized_address` stays.
+Parcel, legal-location and coordinate fields (`township`, `range`, `section`, `block`, `lot`,
+`latitude`, `longitude`) live on `location`. A property reaches it with
+`property_has_location`, a single link like `property_has_address`, which every group that requires
+`property_has_address` also requires.
+
 ## Carrying a PDF as a source document
 
 A `source_document` can carry a PDF: `content_type` `application/pdf`, `scope` `individual`,

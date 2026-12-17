@@ -72,7 +72,7 @@ describe('AllClassesViewer URL state', () => {
   });
 
   it('leads back to the list when a query is typed on an entry page, as a new history entry', async () => {
-    renderAt('/class/address');
+    renderAt('/class/normalized_address');
 
     fireEvent.change(searchInput(), { target: { value: 't' } });
     await waitFor(() => expect(url()).toBe('/?q=t'));
@@ -82,7 +82,7 @@ describe('AllClassesViewer URL state', () => {
     await waitFor(() => expect(url()).toBe('/?q=tax'));
 
     fireEvent.click(screen.getByText('probe back'));
-    await waitFor(() => expect(url()).toBe('/class/address'));
+    await waitFor(() => expect(url()).toBe('/class/normalized_address'));
     expect(searchInput()).toHaveValue('');
   });
 
@@ -91,10 +91,10 @@ describe('AllClassesViewer URL state', () => {
 
     // By text content: the match is wrapped in a <mark>, which jsdom reads as a separate word
     fireEvent.click(
-      screen.getAllByRole('link').find(link => link.textContent === 'unnormalized_address')!
+      screen.getAllByRole('link').find(link => link.textContent === 'normalized_address')!
     );
 
-    await waitFor(() => expect(url()).toBe('/class/unnormalized_address?q=address'));
+    await waitFor(() => expect(url()).toBe('/class/normalized_address?q=address'));
     expect(searchInput()).toHaveValue('address');
   });
 
@@ -102,7 +102,7 @@ describe('AllClassesViewer URL state', () => {
     renderAt('/?q=zip');
 
     const results = screen.getAllByRole('link').filter(link => link.closest('#lexicon-nav'));
-    expect(results[0]).toHaveTextContent(/^address/);
+    expect(results[0]).toHaveTextContent(/^normalized_address/);
     expect(results[0].querySelector('[data-slot="match-hint"]')).toHaveTextContent(
       'plus_four_postal_code (description)'
     );
@@ -117,9 +117,11 @@ describe('AllClassesViewer URL state', () => {
     const main = document.getElementById('main-content');
     expect(main).not.toHaveFocus();
 
-    fireEvent.click(screen.getAllByRole('link').find(link => link.textContent === 'address')!);
+    fireEvent.click(
+      screen.getAllByRole('link').find(link => link.textContent === 'normalized_address')!
+    );
 
-    await waitFor(() => expect(url()).toBe('/class/address'));
+    await waitFor(() => expect(url()).toBe('/class/normalized_address'));
     expect(main).toHaveFocus();
   });
 
@@ -137,7 +139,7 @@ describe('AllClassesViewer URL state', () => {
 
     expect(searchInput()).toHaveValue('address');
     expect(
-      screen.getAllByRole('link').some(link => link.textContent === 'unnormalized_address')
+      screen.getAllByRole('link').some(link => link.textContent === 'normalized_address')
     ).toBe(true);
   });
 });
