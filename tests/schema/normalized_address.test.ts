@@ -3,6 +3,7 @@ import lexicon from '../../src/data/lexicon.json';
 import { generateJSONSchemaForClass } from '../../vite-plugins/json-schema-generator';
 
 const PARCEL_FIELDS = ['township', 'range', 'section', 'block', 'lot'];
+const LOCATION_FIELDS = [...PARCEL_FIELDS, 'latitude', 'longitude', 'route_number'];
 
 const find = (type: string) => lexicon.classes.find(candidate => candidate.type === type) as any;
 
@@ -48,25 +49,46 @@ describe('normalized_address and location classes', () => {
       expect(schema.required, field).toContain(field);
     }
     expect(schema.properties).toHaveProperty('county_name');
-    for (const moved of [...PARCEL_FIELDS, 'unnormalized_address']) {
+    for (const moved of [...LOCATION_FIELDS, 'unnormalized_address']) {
       expect(schema.properties, moved).not.toHaveProperty(moved);
     }
     expect(new Set(schema.required).size).toBe(schema.required.length);
   });
 
-  it('keeps the parcel and legal-location fields on location', () => {
+  it('keeps the parcel, legal-location, route and coordinate fields on location', () => {
     const schema = generateJSONSchemaForClass(find('location')) as any;
-    expect(Object.keys(schema.properties).sort()).toEqual([...PARCEL_FIELDS].sort());
+    expect(Object.keys(schema.properties).sort()).toEqual([...LOCATION_FIELDS].sort());
   });
 
-  it('links normalized_address to location in the County group', () => {
-    const county = lexicon.data_groups.find(group => group.label === 'County')!;
-    expect(county.relationships).toContainEqual({
-      type: 'relationship',
-      from: 'normalized_address',
-      to: 'location',
-      relationship_type: 'normalized_address_has_location',
-    });
+  it('attaches location to property, not to normalized_address', () => {
+    for (const group of lexicon.data_groups as any[]) {
+      expect(
+        group.relationships.some(
+          (rel: any) => rel.from === 'normalized_address' && rel.to === 'location'
+        ),
+        group.label
+      ).toBe(false);
+      const hasAddress = (group.required ?? []).includes('property_has_address');
+      const hasLocation = group.relationships.some(
+        (rel: any) => rel.relationship_type === 'property_has_location'
+      );
+      expect(hasLocation, group.label).toBe(hasAddress);
+      if (!hasAddress) continue;
+      expect(group.required, group.label).toContain('property_has_location');
+      expect(group.one_to_many_relationships, group.label).toEqual(
+        expect.arrayContaining([
+          'property_has_location',
+          'location_has_source_http_request',
+          'location_has_work',
+        ])
+      );
+      expect(group.relationships, group.label).toContainEqual({
+        type: 'relationship',
+        from: 'property',
+        to: 'location',
+        relationship_type: 'property_has_location',
+      });
+    }
   });
 });
 

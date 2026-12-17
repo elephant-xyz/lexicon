@@ -41,8 +41,9 @@ publishing this catalog.
 Every group except Seed requires one link to a `normalized_address`: `loan_has_address` in Mortgage, `property_improvement_has_address`, `business_location_has_address`
 and `listing_observation_has_address` where those classes lead the group, and
 `property_has_address` everywhere else. The `address` class is gone; `unnormalized_address` stays.
-Parcel and legal-location fields (`township`, `range`, `section`, `block`, `lot`) live on `location`,
-which County links from `normalized_address` with `normalized_address_has_location`.
+Parcel, legal-location, route and coordinate fields (`township`, `range`, `section`, `block`, `lot`,
+`route_number`, `latitude`, `longitude`) live on `location`. A property reaches it with
+`property_has_location`, which every group that requires `property_has_address` also requires.
 
 ## Carrying a PDF as a source document
 

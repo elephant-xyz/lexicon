@@ -839,10 +839,6 @@
     "ipfsCid": "",
     "type": "relationship"
   },
-  "normalized_address_to_location": {
-    "ipfsCid": "",
-    "type": "relationship"
-  },
   "normalized_address_to_source_http_request": {
     "ipfsCid": "",
     "type": "relationship"
@@ -900,6 +896,10 @@
     "type": "class"
   },
   "property_seed_to_unnormalized_address": {
+    "ipfsCid": "",
+    "type": "relationship"
+  },
+  "property_to_location": {
     "ipfsCid": "",
     "type": "relationship"
   }

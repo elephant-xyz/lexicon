@@ -3242,7 +3242,7 @@
         "longitude": true,
         "latitude": true
       },
-      "description": "A normalized street address split into standardized components (street number, name, suffix, directionals, unit, city, state, postal code, county and country). Parcel and legal-location fields (township, range, section, block, lot) live on the location class.",
+      "description": "A normalized street address split into standardized components (street number, name, suffix, directionals, unit, city, state, postal code, county and country). Parcel, legal-location and coordinate fields live on the location class.",
       "properties": {
         "city_name": {
           "type": [
@@ -5119,22 +5119,6 @@
           "comment": "County name refers to the name of the county in which the address is located.",
           "optional": true
         },
-        "latitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole.",
-          "optional": true
-        },
-        "longitude": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°.",
-          "optional": true
-        },
         "municipality_name": {
           "type": [
             "string",
@@ -5441,14 +5425,6 @@
           ],
           "minLength": 1,
           "comment": "A unit identifier is a reference to the specific unit, suite, apartment, or other secondary identifier associated with an address. It is used to differentiate individual units within a larger building or complex."
-        },
-        "route_number": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "comment": "A route number is a unique identifier assigned to a specific transportation route, such as a road, highway, or public transit line. It is used to distinguish one route from another and is often displayed on signs or maps.",
-          "minLength": 1
         }
       },
       "example": {
@@ -5463,10 +5439,7 @@
         "postal_code": "33410",
         "plus_four_postal_code": null,
         "county_name": "Palm Beach",
-        "country_code": "US",
-        "latitude": null,
-        "longitude": null,
-        "route_number": null
+        "country_code": "US"
       },
       "relationships": {},
       "required": [
@@ -5485,7 +5458,7 @@
       "container_name": "location",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "Parcel and legal location of a property as recorded by the county: township, range, section, block and lot. Moved here from the former address class; it is linked from normalized_address.",
+      "description": "Parcel, legal and geographic location of a property: township, range, section, block, lot, route number and latitude/longitude. Moved here from the former address class; a property links to it with property_has_location.",
       "properties": {
         "township": {
           "type": [
@@ -5526,6 +5499,30 @@
           ],
           "comment": "A specific parcel or unit of land within a subdivision or plat, identified by a unique lot number or code assigned during the subdivision platting process.",
           "optional": true
+        },
+        "latitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "comment": "Latitude is a coordinate that specifies the north-south position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -90° at the South Pole to +90° at the North Pole.",
+          "optional": true
+        },
+        "longitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "comment": "Longitude is a coordinate that specifies the east-west position of a point on the Earth's surface. It is an angular measurement, usually expressed in degrees, with values ranging from -180° to +180°.",
+          "optional": true
+        },
+        "route_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "A route number is a unique identifier assigned to a specific transportation route, such as a road, highway, or public transit line. It is used to distinguish one route from another and is often displayed on signs or maps.",
+          "minLength": 1
         }
       },
       "example": {
@@ -5533,7 +5530,10 @@
         "range": null,
         "section": null,
         "block": "3",
-        "lot": "14"
+        "lot": "14",
+        "latitude": null,
+        "longitude": null,
+        "route_number": null
       },
       "required": []
     },
@@ -26442,6 +26442,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "tax",
           "relationship_type": "property_has_tax"
         },
@@ -26576,12 +26582,6 @@
           "from": "normalized_address",
           "to": "geometry",
           "relationship_type": "normalized_address_has_geometry"
-        },
-        {
-          "type": "relationship",
-          "from": "normalized_address",
-          "to": "location",
-          "relationship_type": "normalized_address_has_location"
         },
         {
           "type": "relationship",
@@ -26899,7 +26899,8 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "location_has_source_http_request",
-        "location_has_work"
+        "location_has_work",
+        "property_has_location"
       ],
       "example": {
         "label": "County",
@@ -26962,12 +26963,18 @@
             {
               "/": "bafkreiggekfqq6voiwqbdwb3qgd5exvcii6sdxnlqxh6qq6wskvh2ttb2q"
             }
+          ],
+          "property_has_location": [
+            {
+              "/": "bafkreidylw5jrlio4asadqqenoy3wk6azxjvwp437e7565to7h4f5ddphy"
+            }
           ]
         }
       },
       "required": [
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ]
     },
     {
@@ -27107,6 +27114,12 @@
         },
         {
           "type": "relationship",
+          "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
           "from": "parcel",
           "to": "source_http_request",
           "relationship_type": "parcel_has_source_http_request"
@@ -27149,9 +27162,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "property",
           "to": "work",
           "relationship_type": "property_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -27175,7 +27200,8 @@
       "required": [
         "parcel_has_file",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "parcel_has_file",
@@ -27189,7 +27215,10 @@
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
         "property_has_source_http_request",
-        "property_has_work"
+        "property_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27360,6 +27389,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -27449,9 +27484,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -27475,7 +27522,8 @@
       "required": [
         "property_has_layout",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_layout",
@@ -27502,7 +27550,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27655,6 +27706,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -27708,9 +27765,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -27735,7 +27804,8 @@
         "property_has_homeowners_association",
         "property_has_hoa_policy",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27750,7 +27820,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -27897,6 +27970,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -27938,9 +28017,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -27963,7 +28054,8 @@
       ],
       "required": [
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -27976,7 +28068,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28267,6 +28362,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -28296,9 +28397,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -28322,7 +28435,8 @@
       "required": [
         "property_has_ranking",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -28333,7 +28447,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28788,6 +28905,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -28817,9 +28940,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -28843,7 +28978,8 @@
       "required": [
         "property_has_environment_characteristics",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -28854,7 +28990,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -28995,6 +29134,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -29024,9 +29169,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -29050,7 +29207,8 @@
       "required": [
         "property_has_safety_security",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -29061,7 +29219,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -29202,6 +29363,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -29231,9 +29398,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -29257,7 +29436,8 @@
       "required": [
         "property_has_transportation_access",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_source_http_request",
@@ -29268,7 +29448,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -29409,6 +29592,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -29438,9 +29627,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -29464,7 +29665,8 @@
       "required": [
         "property_has_school",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_school",
@@ -29476,7 +29678,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -29647,6 +29852,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -29712,9 +29923,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -29740,7 +29963,8 @@
         "property_has_file",
         "tax_has_file",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_tax",
@@ -29760,7 +29984,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {
@@ -29913,6 +30140,12 @@
         {
           "type": "relationship",
           "from": "property",
+          "to": "location",
+          "relationship_type": "property_has_location"
+        },
+        {
+          "type": "relationship",
+          "from": "property",
           "to": "source_http_request",
           "relationship_type": "property_has_source_http_request"
         },
@@ -29954,9 +30187,21 @@
         },
         {
           "type": "relationship",
+          "from": "location",
+          "to": "source_http_request",
+          "relationship_type": "location_has_source_http_request"
+        },
+        {
+          "type": "relationship",
           "from": "normalized_address",
           "to": "work",
           "relationship_type": "normalized_address_has_work"
+        },
+        {
+          "type": "relationship",
+          "from": "location",
+          "to": "work",
+          "relationship_type": "location_has_work"
         },
         {
           "type": "relationship",
@@ -29980,7 +30225,8 @@
       "required": [
         "property_has_file",
         "source_http_request_has_source_document",
-        "property_has_address"
+        "property_has_address",
+        "property_has_location"
       ],
       "one_to_many_relationships": [
         "property_has_file",
@@ -29994,7 +30240,10 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "normalized_address_has_source_http_request",
-        "normalized_address_has_work"
+        "normalized_address_has_work",
+        "property_has_location",
+        "location_has_source_http_request",
+        "location_has_work"
       ]
     },
     {

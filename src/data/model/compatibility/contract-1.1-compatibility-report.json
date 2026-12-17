@@ -104,7 +104,6 @@
       "lot_has_source_http_request",
       "lot_has_work",
       "normalized_address_has_geometry",
-      "normalized_address_has_location",
       "normalized_address_has_parcel",
       "normalized_address_has_source_http_request",
       "normalized_address_has_work",
@@ -166,6 +165,7 @@
       "property_has_hoa_policy",
       "property_has_homeowners_association",
       "property_has_layout",
+      "property_has_location",
       "property_has_lot",
       "property_has_parcel",
       "property_has_property_improvement",
@@ -335,10 +335,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:5ec46dd78a014d9fc48f16a293a21d7b9b9a0b0a95fec21078cf81a480d1b190",
-    "sourceByteLength": 1221631,
-    "candidateDigest": "sha256:9167ef5954d260b28ab2c6fe256ebb76aa16662248eef2558eb9ad198ec77e04",
-    "plannedReleaseId": "rel-9167ef5954d260b2",
+    "sourceDigest": "sha256:3f0ff69fd6bf8e339f2a0131abfc6a016a59206f52a181e77ed929e7db830b6f",
+    "sourceByteLength": 1222106,
+    "candidateDigest": "sha256:bfd41f16bf1e46b91dee1adc3ee2902bfa875e39c4eb8d8b24da2139d2b2af59",
+    "plannedReleaseId": "rel-bfd41f16bf1e46b9",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -349,15 +349,15 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:5ec46dd78a014d9fc48f16a293a21d7b9b9a0b0a95fec21078cf81a480d1b190",
+      "sourceDigest": "sha256:3f0ff69fd6bf8e339f2a0131abfc6a016a59206f52a181e77ed929e7db830b6f",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:5ec46dd78a014d9fc48f16a293a21d7b9b9a0b0a95fec21078cf81a480d1b190",
-          "byteLength": 1221631,
+          "digest": "sha256:3f0ff69fd6bf8e339f2a0131abfc6a016a59206f52a181e77ed929e7db830b6f",
+          "byteLength": 1222106,
           "governsExecutionOnly": false
         }
       ],
