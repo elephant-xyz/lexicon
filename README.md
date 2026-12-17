@@ -46,13 +46,36 @@ Parcel, legal-location and coordinate fields (`township`, `range`, `section`, `b
 `property_has_location`, a single link like `property_has_address`, which every group that requires
 `property_has_address` also requires.
 
-## Carrying a PDF as a source document
+## Carrying a source document in a CAR
 
-A `source_document` can carry a PDF: `content_type` `application/pdf`, `scope` `individual`,
-and `content` set to the standard base64 of the gzip- (or zstd-) compressed raw bytes, with
-`content_encoding` `gzip` (or `zstd`). `identity` is refused for a PDF, and so is `archive`
-scope. The PDF then sits inside the data group's CAR like any other captured source, and links
-to its entity through the request that captured it, for example
+For a single capture, set `scope` to `individual` and keep the original MIME type.
+With `content_encoding` set to `tar.gz`, `content` is an IPLD link to the UnixFS
+file containing one gzip-compressed tar archive. For example, a mortgage PDF uses
+
+```json
+{
+  "name": "document",
+  "scope": "individual",
+  "content_type": "application/pdf",
+  "content_encoding": "tar.gz",
+  "content": { "/": "bafybeiarp6briejogf4v3odbs3zypuz45fdz3i452oglemjaf4mzbz4f4a" }
+}
+```
+
+The CAR must include the linked file and all its chunks. The schema checks the link.
+Readers verify the archive contains a single file and restore its original bytes.
+The capture name identifies its role independently of the filename in the archive.
+
+Inline captures remain valid. Use a string containing UTF-8 text for `identity` or
+standard base64 of the compressed bytes for `gzip` and `zstd`. PDFs require
+`individual` scope and a compressed encoding. Shared county dumps continue to use
+`scope: "archive"` and `archive_ipfs_url`, with `content` and `content_encoding` absent or null.
+
+Persist Contract 1.1 accepts scalar content. When mapping a linked capture into Persist,
+use the CID string at `content["/"]` as `content` and keep `content_encoding` set to `tar.gz`.
+When reconstructing DAG-JSON, wrap that CID in the single-key link shown above.
+
+A loan reaches its PDF through
 `loan_has_source_http_request` → `source_http_request_has_source_document`.
 
 The Mortgage group carries its documents this way and no longer has `file`: `loan_has_file`,

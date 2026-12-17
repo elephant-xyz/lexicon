@@ -4,10 +4,19 @@ import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import lexiconJson from '../../src/data/lexicon.json';
 import { generateJSONSchemaForClass } from '../../vite-plugins/json-schema-generator';
+import { isValidCid } from '../../vite-plugins/json-schema-generator/cid.mjs';
 import type { LexiconData } from '../../src/types/lexicon';
 
 const lexicon = lexiconJson as unknown as LexiconData;
 const SAMPLE_ARCHIVE_URI = 'ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi';
+
+const linked = {
+  name: 'page',
+  scope: 'individual',
+  content_type: 'text/html',
+  content_encoding: 'tar.gz',
+  content: { '/': 'bafkreihbhlzyu5v2sdhxthky2qewcuo4rkcufq7ctmgy3fdztjpciu7x5m' },
+};
 
 function compileSourceDocumentValidator() {
   const cls = lexicon.classes.find(candidate => candidate.type === 'source_document');
@@ -16,6 +25,7 @@ function compileSourceDocumentValidator() {
   const schema = generateJSONSchemaForClass(cls!);
   const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false });
   addFormats(ajv);
+  ajv.addFormat('cid', isValidCid);
   ajv.addFormat('ipfs_uri', value => /^ipfs:\/\/[A-Za-z0-9]{46,64}$/.test(value));
 
   return { cls: cls!, schema, validate: ajv.compile(schema) };
@@ -46,6 +56,34 @@ describe('source_document class and data-group wiring', () => {
       'utf8'
     );
     expect(decoded).toContain('<!doctype html>');
+  });
+
+  it('accepts a tar.gz file linked from an individual capture', () => {
+    const { validate } = compileSourceDocumentValidator();
+    expect(validate(linked), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it('requires exactly one valid IPLD link for tar.gz and keeps inline encodings string-only', () => {
+    const { validate } = compileSourceDocumentValidator();
+    const cid = linked.content['/'];
+    for (const content of [
+      cid,
+      'ipfs://' + cid,
+      {},
+      { '/': 'bad-cid' },
+      { '/': cid.slice(0, -1) },
+      { '/': cid, filename: 'page.html' },
+      { '/': './page.html.tar.gz' },
+    ]) {
+      expect(validate({ ...linked, content }), JSON.stringify(content)).toBe(false);
+    }
+    for (const content_encoding of ['identity', 'gzip', 'zstd']) {
+      expect(validate({ ...linked, content_encoding }), content_encoding).toBe(false);
+    }
+    expect(validate({ ...linked, archive_ipfs_url: SAMPLE_ARCHIVE_URI })).toBe(false);
+    expect(validate({ ...linked, scope: 'archive', archive_ipfs_url: SAMPLE_ARCHIVE_URI })).toBe(
+      false
+    );
   });
 
   it('validates individual captures and rejects archive_ipfs_url on individual scope', () => {

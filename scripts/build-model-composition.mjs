@@ -18,7 +18,7 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:451f1c614498adfc121a94271b981984e0b4490f560623bf920ab2f749c6d1e2';
+  'sha256:f0eb8e8c641c564d1a967653ccff958418a810f44f4ba135fff3150a32f99b33';
 export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =
@@ -427,6 +427,25 @@ function selectClasses(classes, choiceDocument) {
 }
 
 function buildVertex(classObject, omissions) {
+  // Contract 1.1 has no object-valued properties. Project a tar.gz link to its CID
+  // so that mapping the new union does not lose inline content and its constraints.
+  if (classObject.type === 'source_document') {
+    classObject = structuredClone(classObject);
+    const content = classObject.properties.content;
+    content.type = ['string', 'null'];
+    content.comment = 'CID string for tar.gz, inline text for identity, base64 for gzip or zstd.';
+    const individual = classObject.allOf.find(
+      rule => rule.if.properties.scope?.const === 'individual'
+    ).then;
+    const linked = individual.then.properties;
+    linked.content = linked.content.properties['/'];
+    omissions.typeMappings.push({
+      class: classObject.type,
+      property: 'content',
+      from: 'tar.gz IPLD link',
+      to: 'string/cid',
+    });
+  }
   const properties = {};
   const required = [];
   const requiredNames = new Set(classObject.required ?? []);

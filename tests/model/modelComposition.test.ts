@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import Ajv from 'ajv/dist/ajv.js';
 import addFormats from 'ajv-formats';
 import { describe, expect, it } from 'vitest';
+import { isValidCid } from '../../vite-plugins/json-schema-generator/cid.mjs';
 
 import {
   ACTIVE_EXTENSION_DIGEST,
@@ -121,6 +122,29 @@ describe('Model composition of the Elephant lexicon', () => {
     );
   });
 
+  it('preserves source content in Persist as inline text or a tar.gz CID string', () => {
+    const body = definitions.get('source_document')!.body;
+    expect(body.properties!.content).toMatchObject({ type: 'string', nullable: true });
+    const ajv = new Ajv({ strict: false });
+    ajv.addFormat('cid', isValidCid);
+    const validate = ajv.compile({
+      type: 'object',
+      properties: { content: body.properties!.content },
+      allOf: body.allOf,
+    });
+    const capture = {
+      name: 'page',
+      scope: 'individual',
+      content_type: 'text/html',
+      content_encoding: 'tar.gz',
+      content: 'bafkreihbhlzyu5v2sdhxthky2qewcuo4rkcufq7ctmgy3fdztjpciu7x5m',
+    };
+    expect(validate(capture), JSON.stringify(validate.errors)).toBe(true);
+    expect(validate({ ...capture, content: 'not-a-cid' })).toBe(false);
+    expect(validate({ ...capture, content: { '/': capture.content } })).toBe(false);
+    expect(validate({ ...capture, content_encoding: 'identity', content: '<html>' })).toBe(true);
+  });
+
   it('uses Contract 1.1 without truncating definitions', () => {
     expect(built.composition.manifest.contractVersion).toBe('1.1');
     expect(built.composition.definitions.every(item => item.body.schemaVersion === '1.1')).toBe(
@@ -237,10 +261,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:7b7a2fd468aebc8033b9e83e3a00af9f9cf4850ab0bab15433e20b6c79940ae3',
-      sourceByteLength: 1222106,
-      candidateDigest: 'sha256:a92722d2c5723b794f2034f8758c8295c55614a33fffeeddf701ab5647db13fe',
-      plannedReleaseId: 'rel-a92722d2c5723b79',
+      sourceDigest: 'sha256:5be1a332a2cb8f6fcc7c6bd870740f6eef25dc1baa2252f85d76f0cbb7c6e318',
+      sourceByteLength: 1222210,
+      candidateDigest: 'sha256:9bddc98d3d2383d4586b548e0f21817157c98050ae81346caf012ab7e37fde23',
+      plannedReleaseId: 'rel-9bddc98d3d2383d4',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

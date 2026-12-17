@@ -7,12 +7,12 @@ import {
   generateJSONSchemaForClass,
   generateJSONSchemaForDataGroup,
 } from '../../vite-plugins/json-schema-generator';
+import { isValidCid } from '../../vite-plugins/json-schema-generator/cid.mjs';
 import type { LexiconData } from '../../src/types/lexicon';
 
 const lexicon = lexiconJson as unknown as LexiconData;
 
-// A minimal, well-formed one-page PDF. Mortgage documents travel the same way: their raw bytes,
-// gzipped, then base64, embedded in the data group's archive instead of a separately pinned file.
+// A one-page PDF exercises the legacy inline gzip and base64 encoding.
 const PDF_BYTES = Buffer.from(
   '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n' +
     '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
@@ -27,7 +27,7 @@ function ajv() {
   const instance = new Ajv({ allErrors: true, strict: false, validateSchema: false });
   addFormats(instance);
   instance.addFormat('ipfs_uri', value => /^ipfs:\/\/[A-Za-z0-9]{46,64}$/.test(value));
-  instance.addFormat('cid', () => true);
+  instance.addFormat('cid', isValidCid);
   return instance;
 }
 
@@ -73,6 +73,18 @@ describe('mortgage PDFs as source documents', () => {
     expect(validate({ ...document, content_encoding: 'zstd' })).toBe(true);
     // The payload is the PDF itself, byte for byte.
     expect(gunzipSync(Buffer.from(document.content, 'base64')).equals(PDF_BYTES)).toBe(true);
+  });
+
+  it('accepts one linked tar.gz for an individual PDF', () => {
+    const validate = sourceDocumentValidator();
+    const document = {
+      name: 'document',
+      scope: 'individual',
+      content_type: 'application/pdf',
+      content_encoding: 'tar.gz',
+      content: { '/': 'bafybeiarp6briejogf4v3odbs3zypuz45fdz3i452oglemjaf4mzbz4f4a' },
+    };
+    expect(validate(document), JSON.stringify(validate.errors)).toBe(true);
   });
 
   it('rejects a PDF sent as raw text, without an encoding, or as a shared archive', () => {
