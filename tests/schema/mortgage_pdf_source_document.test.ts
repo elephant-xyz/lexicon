@@ -1,4 +1,4 @@
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { gzipSync, zstdCompressSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
@@ -7,12 +7,12 @@ import {
   generateJSONSchemaForClass,
   generateJSONSchemaForDataGroup,
 } from '../../vite-plugins/json-schema-generator';
+import { isValidCid } from '../../vite-plugins/json-schema-generator/cid.mjs';
 import type { LexiconData } from '../../src/types/lexicon';
 
 const lexicon = lexiconJson as unknown as LexiconData;
 
-// A minimal, well-formed one-page PDF. Mortgage documents travel the same way: their raw bytes,
-// gzipped, then base64, embedded in the data group's archive instead of a separately pinned file.
+// A one-page PDF exercises the legacy inline encodings.
 const PDF_BYTES = Buffer.from(
   '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n' +
     '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
@@ -20,14 +20,13 @@ const PDF_BYTES = Buffer.from(
     'trailer<</Root 1 0 R>>\n%%EOF\n',
   'latin1'
 );
-const PDF_CONTENT = gzipSync(PDF_BYTES).toString('base64');
 const CID = { '/': 'bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi' };
 
 function ajv() {
   const instance = new Ajv({ allErrors: true, strict: false, validateSchema: false });
   addFormats(instance);
   instance.addFormat('ipfs_uri', value => /^ipfs:\/\/[A-Za-z0-9]{46,64}$/.test(value));
-  instance.addFormat('cid', () => true);
+  instance.addFormat('cid', isValidCid);
   return instance;
 }
 
@@ -60,19 +59,32 @@ function mortgageValidator() {
 }
 
 describe('mortgage PDFs as source documents', () => {
-  it('accepts a PDF source_document whose content is base64 of the gzipped raw bytes', () => {
+  it.each([
+    ['gzip', gzipSync(PDF_BYTES).toString('base64')],
+    ['zstd', zstdCompressSync(PDF_BYTES).toString('base64')],
+  ])('rejects an inline %s PDF', (content_encoding, content) => {
+    const validate = sourceDocumentValidator();
+    expect(
+      validate({
+        name: 'deed-of-trust.pdf',
+        scope: 'individual',
+        content_type: 'application/pdf',
+        content_encoding,
+        content,
+      })
+    ).toBe(false);
+  });
+
+  it('accepts one linked tar.gz for an individual PDF', () => {
     const validate = sourceDocumentValidator();
     const document = {
-      name: 'deed-of-trust-2024-0012345.pdf',
+      name: 'document',
       scope: 'individual',
       content_type: 'application/pdf',
-      content_encoding: 'gzip',
-      content: PDF_CONTENT,
+      content_encoding: 'tar.gz',
+      content: { '/': 'bafybeiarp6briejogf4v3odbs3zypuz45fdz3i452oglemjaf4mzbz4f4a' },
     };
     expect(validate(document), JSON.stringify(validate.errors)).toBe(true);
-    expect(validate({ ...document, content_encoding: 'zstd' })).toBe(true);
-    // The payload is the PDF itself, byte for byte.
-    expect(gunzipSync(Buffer.from(document.content, 'base64')).equals(PDF_BYTES)).toBe(true);
   });
 
   it('rejects a PDF sent as raw text, without an encoding, or as a shared archive', () => {
@@ -81,7 +93,7 @@ describe('mortgage PDFs as source documents', () => {
       name: 'deed-of-trust.pdf',
       scope: 'individual',
       content_type: 'application/pdf',
-      content: PDF_CONTENT,
+      content: PDF_BYTES.toString('latin1'),
     };
     expect(validate({ ...base, content_encoding: 'identity' })).toBe(false);
     expect(validate(base)).toBe(false);
@@ -93,19 +105,6 @@ describe('mortgage PDFs as source documents', () => {
         archive_ipfs_url: 'ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi',
       })
     ).toBe(false);
-  });
-
-  it('keeps identity encoding for text types', () => {
-    const validate = sourceDocumentValidator();
-    expect(
-      validate({
-        name: 'input.json',
-        scope: 'individual',
-        content_type: 'application/json',
-        content_encoding: 'identity',
-        content: '{"a":1}',
-      })
-    ).toBe(true);
   });
 
   it('drops file from Mortgage: no loan_has_file, file_has_source_http_request or file_has_work', () => {

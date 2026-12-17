@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import Ajv from 'ajv/dist/ajv.js';
 import addFormats from 'ajv-formats';
 import { describe, expect, it } from 'vitest';
+import { isValidCid } from '../../vite-plugins/json-schema-generator/cid.mjs';
 
 import {
   ACTIVE_EXTENSION_DIGEST,
@@ -121,6 +122,44 @@ describe('Model composition of the Elephant lexicon', () => {
     );
   });
 
+  it('projects an individual source into Persist as a tar.gz CID string', () => {
+    const body = definitions.get('source_document')!.body;
+    expect(body.properties!.content).toMatchObject({
+      type: 'string',
+      format: 'cid',
+      nullable: true,
+    });
+    const ajv = new Ajv({ strict: false });
+    ajv.addFormat('cid', isValidCid);
+    const validate = ajv.compile({
+      type: 'object',
+      properties: { content: body.properties!.content },
+      allOf: body.allOf,
+    });
+    const capture = {
+      name: 'page',
+      scope: 'individual',
+      content_type: 'text/html',
+      content_encoding: 'tar.gz',
+      content: 'bafkreihbhlzyu5v2sdhxthky2qewcuo4rkcufq7ctmgy3fdztjpciu7x5m',
+    };
+    expect(validate(capture), JSON.stringify(validate.errors)).toBe(true);
+    expect(validate({ ...capture, content: 'not-a-cid' })).toBe(false);
+    expect(validate({ ...capture, content: { '/': capture.content } })).toBe(false);
+    for (const content_encoding of ['identity', 'gzip', 'zstd']) {
+      expect(validate({ ...capture, content_encoding })).toBe(false);
+    }
+    expect(
+      validate({
+        ...capture,
+        scope: 'archive',
+        archive_ipfs_url: 'ipfs://' + capture.content,
+        content: null,
+        content_encoding: null,
+      })
+    ).toBe(true);
+  });
+
   it('uses Contract 1.1 without truncating definitions', () => {
     expect(built.composition.manifest.contractVersion).toBe('1.1');
     expect(built.composition.definitions.every(item => item.body.schemaVersion === '1.1')).toBe(
@@ -237,10 +276,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:7b7a2fd468aebc8033b9e83e3a00af9f9cf4850ab0bab15433e20b6c79940ae3',
-      sourceByteLength: 1222106,
-      candidateDigest: 'sha256:a92722d2c5723b794f2034f8758c8295c55614a33fffeeddf701ab5647db13fe',
-      plannedReleaseId: 'rel-a92722d2c5723b79',
+      sourceDigest: 'sha256:80924631a72de81d0e207aa865c4c5531fdba37234dbf1d6b9314939fccba27a',
+      sourceByteLength: 1221237,
+      candidateDigest: 'sha256:c41ac8f7e386f85fbff25eb2132ea35c6a228da52f99098143ab476c71454589',
+      plannedReleaseId: 'rel-c41ac8f7e386f85f',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

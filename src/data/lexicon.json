@@ -16260,7 +16260,7 @@
             "/": "bafkreiclzax4zpwtus6cip5hunqke5xt27h2yexhalu2zczvcn7km5if6m"
           },
           "to": {
-            "/": "bafkreia65u62jwlql3mvsn3k3jvhbjoznkatsrteqpdlxw32r3xww5rpqi"
+            "/": "bafkreiguannuyuqcmxizdkj7njn6nptim2bgoooh7j3s64gjkpk7qps6eu"
           },
           "type": "source_http_request_has_source_document"
         }
@@ -26035,7 +26035,7 @@
       "container_name": "source_documents",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "Captured raw source payload (HTML, JSON, CSV/TSV, XML, plain text or PDF) retrieved by a source_http_request. Individual per-parcel captures embed the payload inline inside the packed data group; shared county-level bulk dumps reference a single IPFS archive URI instead.",
+      "description": "Source captured by a source_http_request. Individual captures link to a single-file tar.gz in the data group's CAR. Shared county-level bulk dumps use an IPFS archive URI.",
       "properties": {
         "name": {
           "type": "string",
@@ -26048,7 +26048,7 @@
             "individual",
             "archive"
           ],
-          "comment": "\"individual\" for a per-parcel inline capture (requires content and content_encoding; archive_ipfs_url must be omitted or null); \"archive\" for a shared county-level bulk dump on IPFS (requires archive_ipfs_url; content and content_encoding must be omitted or null)."
+          "comment": "Use \"individual\" for a single capture with content and content_encoding. Use \"archive\" for a shared county-level dump with archive_ipfs_url."
         },
         "content_type": {
           "type": "string",
@@ -26061,7 +26061,7 @@
             "text/plain",
             "application/pdf"
           ],
-          "comment": "MIME type of the uncompressed source payload. A PDF (application/pdf) is a binary payload: it must be an individual capture with content_encoding gzip or zstd."
+          "comment": "MIME type of the original source. A PDF requires individual scope."
         },
         "content_encoding": {
           "type": [
@@ -26069,22 +26069,19 @@
             "null"
           ],
           "enum": [
-            "identity",
-            "gzip",
-            "zstd",
+            "tar.gz",
             null
           ],
           "optional": true,
-          "comment": "Encoding of content when scope is \"individual\": \"identity\" for raw UTF-8 text, \"gzip\" or \"zstd\" for standard base64 of the gzip- or zstd-compressed raw bytes (binary allowed, so a PDF can be embedded). Must be gzip or zstd when content_type is application/pdf. Must be omitted or null when scope is \"archive\"."
+          "comment": "Use tar.gz for individual captures. Each gzip-compressed tar archive contains one source file. Omit or set to null for archive scope."
         },
         "content": {
           "type": [
-            "string",
+            "object",
             "null"
           ],
-          "minLength": 1,
           "optional": true,
-          "comment": "Inline payload when scope is \"individual\": the raw UTF-8 text for identity; for gzip or zstd, standard base64 of the compressed raw bytes of the source, which may be binary (a PDF's bytes). Must be omitted or null when scope is \"archive\"."
+          "comment": "IPLD link to the UnixFS tar.gz file for an individual capture. Omit or set to null for archive scope."
         },
         "archive_ipfs_url": {
           "type": [
@@ -26120,11 +26117,22 @@
               "content_encoding"
             ],
             "properties": {
-              "content": {
-                "type": "string"
-              },
               "content_encoding": {
-                "type": "string"
+                "const": "tar.gz"
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "/": {
+                    "type": "string",
+                    "format": "cid",
+                    "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$"
+                  }
+                },
+                "required": [
+                  "/"
+                ],
+                "additionalProperties": false
               },
               "archive_ipfs_url": {
                 "type": "null"
@@ -26172,19 +26180,9 @@
             ]
           },
           "then": {
-            "required": [
-              "scope",
-              "content_encoding"
-            ],
             "properties": {
               "scope": {
                 "const": "individual"
-              },
-              "content_encoding": {
-                "enum": [
-                  "gzip",
-                  "zstd"
-                ]
               }
             }
           }
@@ -26195,8 +26193,10 @@
         "name": "property-detail",
         "scope": "individual",
         "content_type": "text/html",
-        "content_encoding": "gzip",
-        "content": "H4sIAAAAAAAA/7NRTMlPLqksSFXIKMnNsbOBkEn5KZV2NrmJmXl2NiWJSTmpdjYlRXY2JSl2hkbGCr6Onn4KwSE2+iUpdjb6IAl9qCJ9iBZ9iH59sGEAvmTELWIAAAA="
+        "content_encoding": "tar.gz",
+        "content": {
+          "/": "bafkreiciprtbigr3sgpwq3cjyotgka2mzexx7ya4u3tyjdmix3yty6aodu"
+        }
       }
     }
   ],
@@ -26960,7 +26960,7 @@
           "sales_history_has_company": null,
           "source_http_request_has_source_document": [
             {
-              "/": "bafkreiggekfqq6voiwqbdwb3qgd5exvcii6sdxnlqxh6qq6wskvh2ttb2q"
+              "/": "bafkreie3bnwticjiuedg2wp5a7l7gwgea5exog2yubrsltodlvmy4a3lxm"
             }
           ],
           "property_has_location": {

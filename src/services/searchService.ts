@@ -594,7 +594,7 @@ export function topScore(results: Array<{ _searchMatches?: SearchMatch[] }>): nu
 
 /**
  * Where a class's best match is, for the line under its name in the result list:
- * "plus_four_postal_code (description)", "content_encoding: gzip". Nothing when the
+ * "plus_four_postal_code (description)", "content_encoding: tar.gz". Nothing when the
  * name itself is the best match.
  */
 export function matchHint(matches: SearchMatch[] = []): string | undefined {

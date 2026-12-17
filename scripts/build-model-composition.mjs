@@ -18,7 +18,7 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:451f1c614498adfc121a94271b981984e0b4490f560623bf920ab2f749c6d1e2';
+  'sha256:daeed716440e2f474baca2bf5c307567f2d9141040a0d16a29446b05bcf7622e';
 export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =
@@ -427,6 +427,24 @@ function selectClasses(classes, choiceDocument) {
 }
 
 function buildVertex(classObject, omissions) {
+  // Contract 1.1 stores the CID string of an IPLD link as a scalar.
+  if (classObject.type === 'source_document') {
+    classObject = structuredClone(classObject);
+    const content = classObject.properties.content;
+    content.type = ['string', 'null'];
+    content.format = 'cid';
+    content.comment = 'CID of the UnixFS tar.gz file. Omit or set to null for archive scope.';
+    const individual = classObject.allOf.find(
+      rule => rule.if.properties.scope?.const === 'individual'
+    ).then.properties;
+    individual.content = individual.content.properties['/'];
+    omissions.typeMappings.push({
+      class: classObject.type,
+      property: 'content',
+      from: 'tar.gz IPLD link',
+      to: 'string/cid',
+    });
+  }
   const properties = {};
   const required = [];
   const requiredNames = new Set(classObject.required ?? []);
