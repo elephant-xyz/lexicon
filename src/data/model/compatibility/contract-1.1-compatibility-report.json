@@ -13,7 +13,7 @@
     "baseReleaseId": "model-shared-base-v2.0.0",
     "baseReleaseDigest": "sha256:c8309ebae693d026ec33f0f862639eb85b61f77cfc166c499e5ead4655f56f41",
     "vertices": 218,
-    "relationships": 583
+    "relationships": 582
   },
   "delta": {
     "addedVertices": [
@@ -193,7 +193,6 @@
       "property_ranking_overall_has_source_http_request",
       "property_ranking_overall_has_work",
       "property_seed__has_property",
-      "property_seed_has_address",
       "property_unit__has_expense",
       "qualification__has_document",
       "qualification__has_income",
@@ -336,10 +335,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:7ddd764f75ab8e62995464d9498e312af1e52f48698d03456282035c0c3ad69c",
-    "sourceByteLength": 1222373,
-    "candidateDigest": "sha256:dbcfb8bf7907080b12218d2e8adfacf5c1838553f38a74ce9756959920909891",
-    "plannedReleaseId": "rel-dbcfb8bf7907080b",
+    "sourceDigest": "sha256:5ec46dd78a014d9fc48f16a293a21d7b9b9a0b0a95fec21078cf81a480d1b190",
+    "sourceByteLength": 1221631,
+    "candidateDigest": "sha256:9167ef5954d260b28ab2c6fe256ebb76aa16662248eef2558eb9ad198ec77e04",
+    "plannedReleaseId": "rel-9167ef5954d260b2",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -350,15 +349,15 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:7ddd764f75ab8e62995464d9498e312af1e52f48698d03456282035c0c3ad69c",
+      "sourceDigest": "sha256:5ec46dd78a014d9fc48f16a293a21d7b9b9a0b0a95fec21078cf81a480d1b190",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:7ddd764f75ab8e62995464d9498e312af1e52f48698d03456282035c0c3ad69c",
-          "byteLength": 1222373,
+          "digest": "sha256:5ec46dd78a014d9fc48f16a293a21d7b9b9a0b0a95fec21078cf81a480d1b190",
+          "byteLength": 1221631,
           "governsExecutionOnly": false
         }
       ],

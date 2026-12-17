@@ -819,10 +819,6 @@
     "ipfsCid": "",
     "type": "dataGroup"
   },
-  "property_seed_to_normalized_address": {
-    "ipfsCid": "",
-    "type": "relationship"
-  },
   "normalized_address_to_parcel": {
     "ipfsCid": "",
     "type": "relationship"

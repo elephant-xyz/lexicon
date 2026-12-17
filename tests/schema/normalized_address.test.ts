@@ -18,7 +18,7 @@ describe('normalized_address and location classes', () => {
     );
   });
 
-  it('keeps the Seed link to unnormalized_address deprecated and optional, beside the required normalized link', () => {
+  it('leaves Seed as on main: a deprecated, optional property_seed link to unnormalized_address', () => {
     const seed = lexicon.data_groups.find(group => group.label === 'Seed') as any;
     expect(seed.relationships).toContainEqual({
       type: 'relationship',
@@ -26,14 +26,8 @@ describe('normalized_address and location classes', () => {
       to: 'unnormalized_address',
       relationship_type: 'property_seed',
     });
-    expect(seed.relationships).toContainEqual({
-      type: 'relationship',
-      from: 'property_seed',
-      to: 'normalized_address',
-      relationship_type: 'property_seed_has_address',
-    });
     expect(seed.deprecated_relationships).toEqual(['property_seed']);
-    expect(seed.required).toEqual(['property_seed_has_address']);
+    expect(seed.required).toEqual([]);
   });
 
   it('is a plain object schema with the street fields and no parcel or raw-string fields', () => {
@@ -79,8 +73,9 @@ describe('normalized_address and location classes', () => {
 describe('data group audit', () => {
   const groups = lexicon.data_groups as any[];
 
-  it('requires a link to normalized_address in every data group, Seed included', () => {
+  it('requires a link to normalized_address in every data group except Seed', () => {
     for (const group of groups) {
+      if (group.label === 'Seed') continue;
       const links = group.relationships.filter(
         (rel: any) => rel.to === 'normalized_address' && rel.from !== 'normalized_address'
       );
