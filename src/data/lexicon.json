@@ -26899,8 +26899,7 @@
         "source_http_request_has_source_document",
         "work_has_source_document",
         "location_has_source_http_request",
-        "location_has_work",
-        "property_has_location"
+        "location_has_work"
       ],
       "example": {
         "label": "County",
@@ -26964,11 +26963,9 @@
               "/": "bafkreiggekfqq6voiwqbdwb3qgd5exvcii6sdxnlqxh6qq6wskvh2ttb2q"
             }
           ],
-          "property_has_location": [
-            {
-              "/": "bafkreidylw5jrlio4asadqqenoy3wk6azxjvwp437e7565to7h4f5ddphy"
-            }
-          ]
+          "property_has_location": {
+            "/": "bafkreidylw5jrlio4asadqqenoy3wk6azxjvwp437e7565to7h4f5ddphy"
+          }
         }
       },
       "required": [
@@ -27216,7 +27213,6 @@
         "normalized_address_has_work",
         "property_has_source_http_request",
         "property_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -27551,7 +27547,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -27821,7 +27816,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -28069,7 +28063,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -28448,7 +28441,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -28991,7 +28983,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -29220,7 +29211,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -29449,7 +29439,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -29679,7 +29668,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -29985,7 +29973,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]
@@ -30241,7 +30228,6 @@
         "work_has_source_document",
         "normalized_address_has_source_http_request",
         "normalized_address_has_work",
-        "property_has_location",
         "location_has_source_http_request",
         "location_has_work"
       ]

@@ -1072,7 +1072,7 @@ describe('scripts/publish-ipfs.mjs', () => {
           property_has_file: [{ '/': cidV1Raw('file') }],
           property_has_sales_history: { '/': cidV1Raw('sale') },
           property_has_address: { '/': cidV1Raw('address') },
-          property_has_location: [{ '/': cidV1Raw('location') }],
+          property_has_location: { '/': cidV1Raw('location') },
           source_http_request_has_source_document: [
             { '/': manifest.relationship_source_http_request_has_source_document_example.ipfsCid },
           ],

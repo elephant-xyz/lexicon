@@ -76,12 +76,9 @@ describe('normalized_address and location classes', () => {
       if (!hasAddress) continue;
       expect(group.required, group.label).toContain('property_has_location');
       expect(group.one_to_many_relationships, group.label).toEqual(
-        expect.arrayContaining([
-          'property_has_location',
-          'location_has_source_http_request',
-          'location_has_work',
-        ])
+        expect.arrayContaining(['location_has_source_http_request', 'location_has_work'])
       );
+      expect(group.one_to_many_relationships, group.label).not.toContain('property_has_location');
       expect(group.relationships, group.label).toContainEqual({
         type: 'relationship',
         from: 'property',

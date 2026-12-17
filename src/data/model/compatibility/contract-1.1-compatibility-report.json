@@ -335,10 +335,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:3f0ff69fd6bf8e339f2a0131abfc6a016a59206f52a181e77ed929e7db830b6f",
+    "sourceDigest": "sha256:8924b28ca10d8e3dca40f56afda1452850ed36ff0b4350e7d40617df2f594b4a",
     "sourceByteLength": 1222106,
-    "candidateDigest": "sha256:bfd41f16bf1e46b91dee1adc3ee2902bfa875e39c4eb8d8b24da2139d2b2af59",
-    "plannedReleaseId": "rel-bfd41f16bf1e46b9",
+    "candidateDigest": "sha256:96cf443060fe0434acfb87bc1436e35eaa9da6368a6d0d61430f9cf98291c87e",
+    "plannedReleaseId": "rel-96cf443060fe0434",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -349,14 +349,14 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:3f0ff69fd6bf8e339f2a0131abfc6a016a59206f52a181e77ed929e7db830b6f",
+      "sourceDigest": "sha256:8924b28ca10d8e3dca40f56afda1452850ed36ff0b4350e7d40617df2f594b4a",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:3f0ff69fd6bf8e339f2a0131abfc6a016a59206f52a181e77ed929e7db830b6f",
+          "digest": "sha256:8924b28ca10d8e3dca40f56afda1452850ed36ff0b4350e7d40617df2f594b4a",
           "byteLength": 1222106,
           "governsExecutionOnly": false
         }
