@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import Ajv from 'ajv';
 import lexicon from '../../src/data/lexicon.json';
 import { generateJSONSchemaForClass } from '../../vite-plugins/json-schema-generator';
 
@@ -87,6 +88,57 @@ describe('normalized_address and location classes', () => {
         relationship_type: 'property_has_location',
       });
     }
+  });
+});
+
+describe('normalized_address.street_name pattern', () => {
+  const schema = generateJSONSchemaForClass(find('normalized_address')) as any;
+  const ajv = new Ajv({ strict: false, logger: false });
+  const validStreetName = ajv.compile(schema.properties.street_name);
+
+  // Real street names whose middle or leading initials are N, S, E or W.
+  it.each([
+    'JOSEPH E LOWERY',
+    'BENJAMIN E MAYS',
+    'HAMILTON E HOLMES',
+    'CESAR E CHAVEZ',
+    'JOHN W CARPENTER',
+    'ROBERT E LEE',
+    'HARRY S TRUMAN',
+    'W W M DAVIS',
+    'E R S BAILEY',
+    'MAIN',
+    'WEST',
+    'NEWTON',
+    "O'NEIL",
+    'MARTIN LUTHER KING JR',
+  ])('accepts %s', name => {
+    expect(validStreetName(name)).toBe(true);
+  });
+
+  // A lone direction that belongs in street_pre_directional_text or street_post_directional_text.
+  it.each([
+    'N',
+    'E',
+    'S',
+    'W',
+    'NE',
+    'SW',
+    'N MAIN',
+    'E LOWERY',
+    'N-MAIN',
+    'MAIN N',
+    'MAIN ST NE',
+    'OLD NW MILL',
+    'N E 2ND',
+    'S W 8TH',
+    'W W',
+  ])('refuses %s', name => {
+    expect(validStreetName(name)).toBe(false);
+  });
+
+  it('still allows null', () => {
+    expect(validStreetName(null)).toBe(true);
   });
 });
 

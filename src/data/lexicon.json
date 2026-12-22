@@ -5159,9 +5159,9 @@
             "string",
             "null"
           ],
-          "pattern": "^(?!.*(\\b(E|N|NE|NW|S|SE|SW|W)\\b)).*$",
+          "pattern": "^(?!.*\\b(?:NE|NW|SE|SW)\\b)(?!(?:E|N|S|W)\\b(?! [A-Z]\\b))(?!(?:N|S) (?:E|W)\\b)(?!.*\\b(?:E|N|S|W)$).*$",
           "minLength": 1,
-          "comment": "A street name that doesn't contain directional abbreviations"
+          "comment": "A street name without its directionals: NE, NW, SE and SW never appear, and a lone N, S, E or W may not be the first or last word, so it belongs in street_pre_directional_text or street_post_directional_text. A single letter inside a longer name is a middle initial (JOSEPH E LOWERY, HARRY S TRUMAN), and a name may start with a run of initials (W W M DAVIS, E R S BAILEY) unless they read as a split directional (N E, N W, S E, S W)"
         },
         "street_post_directional_text": {
           "enum": [
