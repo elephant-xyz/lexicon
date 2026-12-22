@@ -822,7 +822,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:daeed716440e2f474baca2bf5c307567f2d9141040a0d16a29446b05bcf7622e"
+        "digest": "sha256:7fa045a2d90969656d3301eae83948f9715ae6422b81f54cfd9631076dd0c2b4"
       }
     ],
     "topVertex": {
@@ -13613,8 +13613,8 @@
           "street_name": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^(?!.*(\\b(E|N|NE|NW|S|SE|SW|W)\\b)).*$",
-            "comment": "A street name that doesn't contain directional abbreviations",
+            "pattern": "^(?!.*\\b(?:NE|NW|SE|SW)\\b)(?!(?:E|N|S|W)\\b(?! [A-Z]\\b))(?!(?:N|S) (?:E|W)\\b)(?!.*\\b(?:E|N|S|W)$).*$",
+            "comment": "A street name without its directionals: NE, NW, SE and SW never appear, and a lone N, S, E or W may not be the first or last word, so it belongs in street_pre_directional_text or street_post_directional_text. A single letter inside a longer name is a middle initial (JOSEPH E LOWERY, HARRY S TRUMAN), and a name may start with a run of initials (W W M DAVIS, E R S BAILEY) unless they read as a split directional (N E, N W, S E, S W)",
             "required": true,
             "nullable": true
           },

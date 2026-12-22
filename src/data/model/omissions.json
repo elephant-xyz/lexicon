@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:daeed716440e2f474baca2bf5c307567f2d9141040a0d16a29446b05bcf7622e"
+    "digest": "sha256:7fa045a2d90969656d3301eae83948f9715ae6422b81f54cfd9631076dd0c2b4"
   },
   "decisions": [
     {
