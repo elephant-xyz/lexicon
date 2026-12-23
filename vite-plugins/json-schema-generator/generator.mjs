@@ -509,7 +509,7 @@ export function generateJSONSchemaForDataGroup(
   const needsSource = dataGroup.label !== 'Seed' && dataGroup.source_link !== false;
   if (
     dataGroup.source_link === false &&
-    dataGroup.relationships.some(rel => rel.relationship_type === SOURCE_LINK)
+    (dataGroup.relationships ?? []).some(rel => rel.relationship_type === SOURCE_LINK)
   ) {
     throw new Error(
       `Data group "${dataGroup.label}" has source_link: false but defines "${SOURCE_LINK}"`
@@ -521,7 +521,9 @@ export function generateJSONSchemaForDataGroup(
 
   // Check the emitted property as well as its declaration. An untagged endpoint can drop a link.
   const source = relationshipProperties[SOURCE_LINK];
-  const declaration = dataGroup.relationships.find(rel => rel.relationship_type === SOURCE_LINK);
+  const declaration = (dataGroup.relationships ?? []).find(
+    rel => rel.relationship_type === SOURCE_LINK
+  );
   if (
     (source || declaration) &&
     (!source?.items ||

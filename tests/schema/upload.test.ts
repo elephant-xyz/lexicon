@@ -11,9 +11,10 @@ import {
 const CLASSES = [
   'data_group_index',
   'data_group_index_shard',
-  'county_tables',
-  'county_table',
-  'county_table_part',
+  'data_group_reference',
+  'tabular_export',
+  'tabular_export_table',
+  'tabular_export_part',
 ];
 const CID = 'bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy';
 
@@ -23,94 +24,126 @@ ajv.addFormat('cid', isValidCid);
 
 const cls = (name: string) => lexicon.classes.find(candidate => candidate.type === name) as any;
 const validator = (name: string) => ajv.compile(generateJSONSchemaForClass(cls(name)));
-const upload = lexicon.data_groups.find(group => group.label === 'Upload') as any;
+const group = (label: string) => lexicon.data_groups.find(item => item.label === label) as any;
+const labels = lexicon.data_groups.map(item => item.label);
 
 describe('upload classes', () => {
-  it('are blockchain classes', () => {
+  it('are blockchain classes with a required block_cid identity', () => {
     const blockchain = lexicon.tags.find(tag => tag.name === 'blockchain')!.classes;
-    for (const name of CLASSES) expect(blockchain, name).toContain(name);
+    for (const name of CLASSES) {
+      expect(blockchain, name).toContain(name);
+      const validate = validator(name);
+      const example = cls(name).example;
+      expect(validate(example), name).toBe(true);
+      const { block_cid: _, ...withoutId } = example;
+      expect(validate(withoutId), name).toBe(false);
+      expect(validate({ ...example, block_cid: 'not-a-cid' }), name).toBe(false);
+    }
   });
 
-  it('pin the index label and version', () => {
+  it('pin the index label and format version as strings', () => {
     const validate = validator('data_group_index');
     const index = cls('data_group_index').example;
-    expect(validate(index)).toBe(true);
     expect(validate({ ...index, label: 'Index' })).toBe(false);
-    expect(validate({ ...index, version: 2 })).toBe(false);
+    expect(validate({ ...index, format_version: '2' })).toBe(false);
+    expect(validate({ ...index, format_version: 3 })).toBe(false);
     expect(validate({ ...index, count: 0 })).toBe(false);
-    expect(validate({ ...index, schema: 'not-a-cid' })).toBe(false);
     // Shards are edges now, not an inline list.
     expect(validate({ ...index, shards: [{ '/': CID }] })).toBe(false);
   });
 
-  it('caps a shard at 5000 data groups', () => {
-    const validate = validator('data_group_index_shard');
-    const group = { '/': CID };
-    expect(validate({ position: 0, groups: Array(5000).fill(group) })).toBe(true);
-    expect(validate({ position: 0, groups: Array(5001).fill(group) })).toBe(false);
-    expect(validate({ position: 0, groups: [] })).toBe(false);
-    expect(validate({ position: 0, groups: [CID] })).toBe(false);
+  it('cap a shard at 5000 data groups through the reference position', () => {
+    expect(cls('data_group_reference').properties.position.maximum).toBe(4999);
+    const validate = validator('data_group_reference');
+    expect(validate({ block_cid: CID, position: 4999 })).toBe(true);
+    expect(validate({ block_cid: CID, position: -1 })).toBe(false);
+    // The class generator does not emit maximum for any class yet (school scores and
+    // geometry bounds included), so only the Model enforces the cap. Pinned here so a
+    // generator fix shows up as a deliberate change.
+    expect(validate({ block_cid: CID, position: 5000 })).toBe(true);
   });
 
-  it('pin the tables label, version and codec', () => {
-    const validate = validator('county_tables');
-    const tables = cls('county_tables').example;
-    expect(validate(tables)).toBe(true);
-    expect(validate({ ...tables, codec: 'gzip' })).toBe(false);
-    expect(validate({ ...tables, version: 1 })).toBe(false);
-    expect(validate({ ...tables, county_root: { '/': CID } })).toBe(false);
-  });
-
-  it('require a link to the part bytes', () => {
-    const validate = validator('county_table_part');
-    const part = cls('county_table_part').example;
-    expect(validate(part)).toBe(true);
-    expect(validate({ ...part, content: CID })).toBe(false);
-    expect(validate({ ...part, bytes: 0 })).toBe(false);
+  it('pin the export label, format version and codec', () => {
+    const validate = validator('tabular_export');
+    const exported = cls('tabular_export').example;
+    expect(validate({ ...exported, codec: 'gzip' })).toBe(false);
+    expect(validate({ ...exported, format_version: '1' })).toBe(false);
+    expect(validate({ ...exported, county_root: { '/': CID } })).toBe(false);
   });
 });
 
-describe('Upload data group', () => {
-  const relationshipCids = Object.fromEntries(
-    upload.relationships.map((rel: any) => [
-      `${rel.from}_to_${rel.to}`,
-      { cid: CID, relationshipType: rel.relationship_type },
-    ])
-  );
-  const labels = lexicon.data_groups.map(group => group.label);
+describe('Upload and Upload Tables data groups', () => {
+  const schemaFor = (label: string) => {
+    const dataGroup = group(label);
+    const relationshipCids = Object.fromEntries(
+      dataGroup.relationships.map((rel: any) => [
+        `${rel.from}_to_${rel.to}`,
+        { cid: CID, relationshipType: rel.relationship_type },
+      ])
+    );
+    return generateJSONSchemaForDataGroup(dataGroup, relationshipCids, labels, { strict: true });
+  };
 
-  it('links the index to its shards and the tables to the index, tables and parts', () => {
-    expect(upload.source_link).toBe(false);
+  it('are the only groups without a source link', () => {
+    const exempt = lexicon.data_groups
+      .filter(item => (item as any).source_link === false)
+      .map(item => item.label);
+    expect(exempt).toEqual(['Upload', 'Upload Tables']);
+  });
+
+  it('Upload requires the index-to-shard and shard-to-data-group edges', () => {
+    const upload = group('Upload');
     expect(upload.relationships.map((rel: any) => rel.relationship_type)).toEqual([
       'data_group_index_has_data_group_index_shard',
-      'county_tables_has_data_group_index',
-      'county_tables_has_county_table',
-      'county_table_has_county_table_part',
+      'data_group_index_shard_has_data_group_reference',
     ]);
-    expect(upload.required).toEqual(['data_group_index_has_data_group_index_shard']);
+    expect(upload.required).toEqual(upload.one_to_many_relationships);
   });
 
-  it('needs no source link and accepts its example', () => {
-    const schema = generateJSONSchemaForDataGroup(upload, relationshipCids, labels, {
-      strict: true,
-    });
+  it('Upload Tables requires its index, tables and parts', () => {
+    const tables = group('Upload Tables');
+    expect(tables.required).toEqual([
+      'tabular_export_has_data_group_index',
+      'tabular_export_has_tabular_export_table',
+      'tabular_export_table_has_tabular_export_part',
+    ]);
+    const schema = schemaFor('Upload Tables');
+    const { tabular_export_has_tabular_export_table: _, ...noTables } =
+      tables.example.relationships;
+    expect(ajv.validate(schema, { ...tables.example, relationships: noTables })).toBe(false);
+  });
+
+  it.each(['Upload', 'Upload Tables'])('%s needs no source link and accepts its example', label => {
+    const schema = schemaFor(label);
     const props = schema.properties.relationships.properties as Record<string, unknown>;
     expect(props.source_http_request_has_source_document).toBeUndefined();
-    expect(ajv.validate(schema, upload.example), ajv.errorsText()).toBe(true);
+    expect(ajv.validate(schema, group(label).example), ajv.errorsText()).toBe(true);
   });
+});
+
+describe('source_link flag in the generator', () => {
+  const county = () => lexicon.data_groups.find(item => item.label === 'County') as any;
 
   it('refuses source_link: false on a group that defines the source link', () => {
-    const county = lexicon.data_groups.find(group => group.label === 'County') as any;
     expect(() =>
-      generateJSONSchemaForDataGroup({ ...county, source_link: false }, {}, labels)
+      generateJSONSchemaForDataGroup({ ...county(), source_link: false }, {}, labels)
     ).toThrow(/source_link: false/);
   });
 
+  it('does not crash on a source_link: false group without relationships', () => {
+    expect(() =>
+      generateJSONSchemaForDataGroup(
+        { label: 'Empty', source_link: false, relationships: undefined } as any,
+        {},
+        labels
+      )
+    ).not.toThrow(TypeError);
+  });
+
   it('still requires the source link on every other non-Seed group', () => {
-    const county = lexicon.data_groups.find(group => group.label === 'County') as any;
     const withoutSource = {
-      ...county,
-      required: county.required.filter(
+      ...county(),
+      required: county().required.filter(
         (name: string) => name !== 'source_http_request_has_source_document'
       ),
     };

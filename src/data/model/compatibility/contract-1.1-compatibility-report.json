@@ -12,20 +12,21 @@
   "candidate": {
     "baseReleaseId": "model-shared-base-v2.0.0",
     "baseReleaseDigest": "sha256:c8309ebae693d026ec33f0f862639eb85b61f77cfc166c499e5ead4655f56f41",
-    "vertices": 223,
-    "relationships": 586
+    "vertices": 224,
+    "relationships": 587
   },
   "delta": {
     "addedVertices": [
-      "county_table",
-      "county_table_part",
-      "county_tables",
       "data_group_index",
       "data_group_index_shard",
+      "data_group_reference",
       "location",
       "normalized_address",
       "source_document",
       "source_http_request",
+      "tabular_export",
+      "tabular_export_part",
+      "tabular_export_table",
       "work"
     ],
     "addedRelationships": [
@@ -53,10 +54,8 @@
       "company_has_work",
       "contractor_has_license",
       "contractor_has_person",
-      "county_table_has_county_table_part",
-      "county_tables_has_county_table",
-      "county_tables_has_data_group_index",
       "data_group_index_has_data_group_index_shard",
+      "data_group_index_shard_has_data_group_reference",
       "data_source__has_employment",
       "deed_has_file",
       "deed_has_source_http_request",
@@ -265,6 +264,9 @@
       "subscription__subscribed_person",
       "subscription__subscribed_person_transaction",
       "subscription_filter__has_graph_entity",
+      "tabular_export_has_data_group_index",
+      "tabular_export_has_tabular_export_table",
+      "tabular_export_table_has_tabular_export_part",
       "task__has_dependency__member",
       "task__has_dependency__task",
       "task__has_dependency__ticket",
@@ -344,10 +346,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b",
-    "sourceByteLength": 1231649,
-    "candidateDigest": "sha256:91b2e7cba6d70935fb03680e444d4da78e61c82322cb03870f29ba12f746283d",
-    "plannedReleaseId": "rel-91b2e7cba6d70935",
+    "sourceDigest": "sha256:f3dc32bffd16f0fac08ae94a7bb27b4c2e918e21e98ae031454d0de210a561b7",
+    "sourceByteLength": 1236492,
+    "candidateDigest": "sha256:7681098593d5f960908a78944f4f59677e38433a3ba604fa3275e2052790a398",
+    "plannedReleaseId": "rel-7681098593d5f960",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -358,15 +360,15 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b",
+      "sourceDigest": "sha256:f3dc32bffd16f0fac08ae94a7bb27b4c2e918e21e98ae031454d0de210a561b7",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b",
-          "byteLength": 1231649,
+          "digest": "sha256:f3dc32bffd16f0fac08ae94a7bb27b4c2e918e21e98ae031454d0de210a561b7",
+          "byteLength": 1236492,
           "governsExecutionOnly": false
         }
       ],

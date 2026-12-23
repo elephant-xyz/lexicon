@@ -254,22 +254,23 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.candidate).toEqual({
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
-      vertices: 223,
-      relationships: 586,
+      vertices: 224,
+      relationships: 587,
     });
     expect(built.compatibility.delta.addedVertices).toEqual([
-      'county_table',
-      'county_table_part',
-      'county_tables',
       'data_group_index',
       'data_group_index_shard',
+      'data_group_reference',
       'location',
       'normalized_address',
       'source_document',
       'source_http_request',
+      'tabular_export',
+      'tabular_export_part',
+      'tabular_export_table',
       'work',
     ]);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(294);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(295);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -281,10 +282,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b',
-      sourceByteLength: 1231649,
-      candidateDigest: 'sha256:91b2e7cba6d70935fb03680e444d4da78e61c82322cb03870f29ba12f746283d',
-      plannedReleaseId: 'rel-91b2e7cba6d70935',
+      sourceDigest: 'sha256:f3dc32bffd16f0fac08ae94a7bb27b4c2e918e21e98ae031454d0de210a561b7',
+      sourceByteLength: 1236492,
+      candidateDigest: 'sha256:7681098593d5f960908a78944f4f59677e38433a3ba604fa3275e2052790a398',
+      plannedReleaseId: 'rel-7681098593d5f960',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,
@@ -381,5 +382,46 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(() => buildModelComposition({ ...sources, lexicon })).toThrow(
       /property_document_link has conflicting endpoints/
     );
+  });
+
+  it('keeps every upload property, a block_cid identity and pinned format versions', () => {
+    const upload = [
+      'data_group_index',
+      'data_group_index_shard',
+      'data_group_reference',
+      'tabular_export',
+      'tabular_export_table',
+      'tabular_export_part',
+    ];
+    const dropped = (built.omissions as any).droppedProperties.concat(
+      (built.omissions as any).droppedConstraints
+    );
+    for (const type of upload) {
+      expect(
+        dropped.filter((item: any) => item.class === type),
+        type
+      ).toEqual([]);
+      // contentHash identity: block_cid keeps two uploads from merging into one vertex.
+      expect(properties(type).block_cid, type).toMatchObject({ type: 'string', required: true });
+    }
+    expect(properties('data_group_index').format_version.enum).toEqual(['3']);
+    expect(properties('tabular_export').format_version.enum).toEqual(['2']);
+    expect(properties('data_group_reference').position.maximum).toBe(4999);
+    expect(relationship('data_group_index_has_data_group_index_shard')).toMatchObject({
+      from: 'data_group_index',
+      to: 'data_group_index_shard',
+    });
+    expect(relationship('data_group_index_shard_has_data_group_reference')).toMatchObject({
+      from: 'data_group_index_shard',
+      to: 'data_group_reference',
+    });
+    expect(relationship('tabular_export_has_data_group_index')).toMatchObject({
+      from: 'tabular_export',
+      to: 'data_group_index',
+    });
+    expect(relationship('tabular_export_table_has_tabular_export_part')).toMatchObject({
+      from: 'tabular_export_table',
+      to: 'tabular_export_part',
+    });
   });
 });

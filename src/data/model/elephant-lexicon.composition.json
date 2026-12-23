@@ -55,9 +55,6 @@
       "contact_relation",
       "contract",
       "correspondence",
-      "county_table",
-      "county_table_part",
-      "county_tables",
       "credit",
       "credit_comment",
       "credit_error_message",
@@ -77,6 +74,7 @@
       "customer_contact",
       "data_group_index",
       "data_group_index_shard",
+      "data_group_reference",
       "data_source",
       "declaration",
       "deed",
@@ -214,6 +212,9 @@
       "subdivision",
       "subscription",
       "subscription_filter",
+      "tabular_export",
+      "tabular_export_part",
+      "tabular_export_table",
       "tag",
       "task",
       "task_member",
@@ -330,9 +331,6 @@
       "correspondence__from_person",
       "correspondence__has_communication_method",
       "correspondence__to_person",
-      "county_table_has_county_table_part",
-      "county_tables_has_county_table",
-      "county_tables_has_data_group_index",
       "credit__has_credit_bureau",
       "credit__has_credit_consumer_referral",
       "credit__has_credit_file",
@@ -396,6 +394,7 @@
       "customer_contact__has_thread",
       "customer_contact__interacted_with_bot",
       "data_group_index_has_data_group_index_shard",
+      "data_group_index_shard_has_data_group_reference",
       "data_source__has_asset",
       "data_source__has_bot",
       "data_source__has_communication",
@@ -759,6 +758,9 @@
       "subscription__subscribed_person",
       "subscription__subscribed_person_transaction",
       "subscription_filter__has_graph_entity",
+      "tabular_export_has_data_group_index",
+      "tabular_export_has_tabular_export_table",
+      "tabular_export_table_has_tabular_export_part",
       "task__has_dependency__member",
       "task__has_dependency__task",
       "task__has_dependency__ticket",
@@ -831,7 +833,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:73a53978de249d6d30514ebca6ababf9eadec654f1e1ba082c03c2d2ad4b4692"
+        "digest": "sha256:994ee53f6df2529ed993ef6ed0ce120f8751a4159b367cfc365e1c824e1bf383"
       }
     ],
     "topVertex": {
@@ -3506,138 +3508,6 @@
       }
     },
     {
-      "definitionId": "county_table",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "vertex",
-        "name": "county_table",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "vertices",
-          "type": "county_table"
-        },
-        "properties": {
-          "name": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "comment": "Table name, unique within its county_tables.",
-            "required": true
-          },
-          "rows": {
-            "type": "integer",
-            "minimum": 0,
-            "comment": "Total rows across all parts.",
-            "required": true
-          }
-        },
-        "required": [
-          "name",
-          "rows"
-        ],
-        "identity": {
-          "strategy": "contentHash"
-        },
-        "indexes": {},
-        "description": "One table of a county_tables export, such as parcel or sales_history. Its parts are linked by county_table_has_county_table_part."
-      }
-    },
-    {
-      "definitionId": "county_table_part",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "vertex",
-        "name": "county_table_part",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "vertices",
-          "type": "county_table_part"
-        },
-        "properties": {
-          "bytes": {
-            "type": "integer",
-            "minimum": 1,
-            "comment": "Size of the compressed part, in bytes.",
-            "required": true
-          },
-          "position": {
-            "type": "integer",
-            "minimum": 0,
-            "comment": "Zero-based place of this part in its table; edges carry no order.",
-            "required": true
-          },
-          "rows": {
-            "type": "integer",
-            "minimum": 0,
-            "comment": "Rows in this part.",
-            "required": true
-          }
-        },
-        "required": [
-          "bytes",
-          "position",
-          "rows"
-        ],
-        "identity": {
-          "strategy": "contentHash"
-        },
-        "indexes": {},
-        "description": "One compressed part file of a county_table."
-      }
-    },
-    {
-      "definitionId": "county_tables",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "vertex",
-        "name": "county_tables",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "vertices",
-          "type": "county_tables"
-        },
-        "properties": {
-          "codec": {
-            "type": "string",
-            "enum": [
-              "zstd"
-            ],
-            "comment": "Compression of every part.",
-            "required": true
-          },
-          "label": {
-            "type": "string",
-            "enum": [
-              "CountyTables"
-            ],
-            "comment": "Always CountyTables.",
-            "required": true
-          },
-          "part_size_bytes": {
-            "type": "integer",
-            "minimum": 1,
-            "comment": "Largest size of one part before compression, in bytes.",
-            "required": true
-          },
-          "version": {
-            "type": "integer",
-            "comment": "Tables format version. 2 is this graph form; 1 is the CLI's hand-written root with the tables inline.",
-            "required": true
-          }
-        },
-        "required": [
-          "codec",
-          "label",
-          "part_size_bytes",
-          "version"
-        ],
-        "identity": {
-          "strategy": "contentHash"
-        },
-        "indexes": {},
-        "description": "The root of one exported tables CAR: the county's data as zstd-compressed column tables. Links to the upload it was built from by county_tables_has_data_group_index and to its tables by county_tables_has_county_table. Replaces the CountyTables root that the CLI writes by hand (version 1, tables inline)."
-      }
-    },
-    {
       "definitionId": "credit",
       "body": {
         "schemaVersion": "1.1",
@@ -4965,10 +4835,25 @@
           "type": "data_group_index"
         },
         "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Identity of this index. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
           "count": {
             "type": "integer",
             "minimum": 1,
             "comment": "Number of data groups reachable through the shards.",
+            "required": true
+          },
+          "format_version": {
+            "type": "string",
+            "enum": [
+              "3"
+            ],
+            "comment": "Index format version. 3 is this graph form; 2 is the CLI's hand-written root with the shard links inline. A string so the Model can pin it.",
             "required": true
           },
           "label": {
@@ -4981,27 +4866,24 @@
           },
           "schema": {
             "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
             "comment": "CID of the data group schema that every data group in this upload follows.",
             "format": "cid",
-            "required": true
-          },
-          "version": {
-            "type": "integer",
-            "comment": "Index format version. 3 is this graph form; 2 is the CLI's hand-written root with the shard links inline.",
             "required": true
           }
         },
         "required": [
+          "block_cid",
           "count",
+          "format_version",
           "label",
-          "schema",
-          "version"
+          "schema"
         ],
         "identity": {
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "The root of one uploaded data CAR: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shards inline)."
+        "description": "The root of one upload: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shard links inline)."
       }
     },
     {
@@ -5016,21 +4898,67 @@
           "type": "data_group_index_shard"
         },
         "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Identity of this shard. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
           "position": {
             "type": "integer",
             "minimum": 0,
-            "comment": "Zero-based place of this shard in the index; edges carry no order.",
+            "comment": "Zero-based place of this shard in its index; edges carry no order. Unique within the index.",
             "required": true
           }
         },
         "required": [
+          "block_cid",
           "position"
         ],
         "identity": {
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "One shard of a data_group_index: an ordered list of links to at most 5000 data groups. A data group is not a class, so the links stay in this list rather than becoming edges. Replaces the {\"groups\": [...]} block and the SHARD = 5000 constant in the CLI."
+        "description": "One shard of a data_group_index: a block of at most 5000 data groups, linked by data_group_index_shard_has_data_group_reference. Replaces the {\"groups\": [...]} block of the CLI."
+      }
+    },
+    {
+      "definitionId": "data_group_reference",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "data_group_reference",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "data_group_reference"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the data group document.",
+            "format": "cid",
+            "required": true
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4999,
+            "comment": "Zero-based place of this data group in its shard, so a shard holds at most 5000. Unique within the shard.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "position"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One data group of an upload, by its CID. A data group is a document, not a class, so this vertex stands for it in the graph. Its position caps a shard at 5000 data groups (the CLI's SHARD constant)."
       }
     },
     {
@@ -18499,6 +18427,165 @@
       }
     },
     {
+      "definitionId": "tabular_export",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "tabular_export",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "tabular_export"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Identity of this export. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
+          "codec": {
+            "type": "string",
+            "enum": [
+              "zstd"
+            ],
+            "comment": "Compression of every part.",
+            "required": true
+          },
+          "format_version": {
+            "type": "string",
+            "enum": [
+              "2"
+            ],
+            "comment": "Export format version. 2 is this graph form; 1 is the CLI's hand-written root with the tables inline. A string so the Model can pin it.",
+            "required": true
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "CountyTables"
+            ],
+            "comment": "Always CountyTables, the name the CLI gives this format.",
+            "required": true
+          },
+          "part_size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "comment": "Largest size of one part before compression, in bytes.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "codec",
+          "format_version",
+          "label",
+          "part_size_bytes"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "The root of one tables export: an upload's data as zstd-compressed column tables. Links to the upload it was built from by tabular_export_has_data_group_index and to its tables by tabular_export_has_tabular_export_table, in the Upload Tables data group. Replaces the CountyTables root that the CLI writes by hand (version 1, tables inline)."
+      }
+    },
+    {
+      "definitionId": "tabular_export_part",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "tabular_export_part",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "tabular_export_part"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the compressed part bytes.",
+            "format": "cid",
+            "required": true
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "comment": "Size of the compressed part, in bytes.",
+            "required": true
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "comment": "Zero-based place of this part in its table; edges carry no order. Unique within the table.",
+            "required": true
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "comment": "Rows in this part.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "bytes",
+          "position",
+          "rows"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One compressed part file of a tabular_export_table."
+      }
+    },
+    {
+      "definitionId": "tabular_export_table",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "tabular_export_table",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "tabular_export_table"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Identity of this table. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "comment": "Table name, unique within its export.",
+            "required": true
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "comment": "Total rows across all parts.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "name",
+          "rows"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One table of a tabular_export, such as parcel or sales_history. Its parts are linked by tabular_export_table_has_tabular_export_part."
+      }
+    },
+    {
       "definitionId": "tag",
       "body": {
         "schemaVersion": "1.1",
@@ -22500,81 +22587,6 @@
       }
     },
     {
-      "definitionId": "county_table_has_county_table_part",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "county_table_has_county_table_part",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "county_table_has_county_table_part"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "county_table"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "county_table_part"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (Upload)."
-      }
-    },
-    {
-      "definitionId": "county_tables_has_county_table",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "county_tables_has_county_table",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "county_tables_has_county_table"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "county_tables"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "county_table"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (Upload)."
-      }
-    },
-    {
-      "definitionId": "county_tables_has_data_group_index",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "relationship",
-        "name": "county_tables_has_data_group_index",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "edges",
-          "type": "county_tables_has_data_group_index"
-        },
-        "properties": {},
-        "required": [],
-        "from": {
-          "scope": "local",
-          "definitionId": "county_tables"
-        },
-        "to": {
-          "scope": "local",
-          "definitionId": "data_group_index"
-        },
-        "cardinality": "unspecified",
-        "description": "Elephant data-group relationship (Upload)."
-      }
-    },
-    {
       "definitionId": "credit__has_credit_bureau",
       "body": {
         "schemaVersion": "1.1",
@@ -24161,6 +24173,31 @@
         "to": {
           "scope": "local",
           "definitionId": "data_group_index_shard"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload)."
+      }
+    },
+    {
+      "definitionId": "data_group_index_shard_has_data_group_reference",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "data_group_index_shard_has_data_group_reference",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "data_group_index_shard_has_data_group_reference"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "data_group_index_shard"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "data_group_reference"
         },
         "cardinality": "unspecified",
         "description": "Elephant data-group relationship (Upload)."
@@ -33306,6 +33343,81 @@
         },
         "cardinality": "unspecified",
         "description": "The 'has_graph_entity' property establishes a relationship between an invocation and a specific entity within a graph structure. This link can be used to represent the influence or impact of the invocation on various nodes or entities within a system's graph architecture"
+      }
+    },
+    {
+      "definitionId": "tabular_export_has_data_group_index",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "tabular_export_has_data_group_index",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "tabular_export_has_data_group_index"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "tabular_export"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "data_group_index"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload Tables)."
+      }
+    },
+    {
+      "definitionId": "tabular_export_has_tabular_export_table",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "tabular_export_has_tabular_export_table",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "tabular_export_has_tabular_export_table"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "tabular_export"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "tabular_export_table"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload Tables)."
+      }
+    },
+    {
+      "definitionId": "tabular_export_table_has_tabular_export_part",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "tabular_export_table_has_tabular_export_part",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "tabular_export_table_has_tabular_export_part"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "tabular_export_table"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "tabular_export_part"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload Tables)."
       }
     },
     {
