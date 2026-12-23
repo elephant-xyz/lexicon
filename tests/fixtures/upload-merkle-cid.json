@@ -1,0 +1,140 @@
+{
+  "description": "Test vector for merkle_cid (scripts/upload-merkle-cid.mjs). Children are listed out of order on purpose: the id must not depend on input order. Keys are labels for this file only.",
+  "records": {
+    "ref_a": {
+      "class": "data_group_reference",
+      "record": {
+        "block_cid": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei",
+        "position": 0
+      }
+    },
+    "ref_b": {
+      "class": "data_group_reference",
+      "record": {
+        "block_cid": "bafkreicjnsultzl5dhgsca3dyuwwvkr5idp6jj5wm5umguj2u5msg2buga",
+        "position": 1
+      }
+    },
+    "ref_c": {
+      "class": "data_group_reference",
+      "record": {
+        "block_cid": "bafkreibvy73gyrfbnddqusgz5muwlwtsnikc32qzlov3cmcwc2cojhsuty",
+        "position": 0
+      }
+    },
+    "shard_0": {
+      "class": "data_group_index_shard",
+      "record": {
+        "position": 0
+      },
+      "children": {
+        "data_group_index_shard_has_data_group_reference": [
+          "ref_b",
+          "ref_a"
+        ]
+      }
+    },
+    "shard_1": {
+      "class": "data_group_index_shard",
+      "record": {
+        "position": 1
+      },
+      "children": {
+        "data_group_index_shard_has_data_group_reference": [
+          "ref_c"
+        ]
+      }
+    },
+    "index": {
+      "class": "data_group_index",
+      "record": {
+        "label": "DataGroupIndex",
+        "format_version": "3",
+        "count": 3,
+        "schema": "bafkreifdvot4shlwnxaopvugvs2ig7ap3bddmg433kqxddjlv63bka4mue"
+      },
+      "children": {
+        "data_group_index_has_data_group_index_shard": [
+          "shard_1",
+          "shard_0"
+        ]
+      }
+    },
+    "part_parcel_0": {
+      "class": "tabular_export_part",
+      "record": {
+        "block_cid": "bafkreid3snd7x5ljcs4adug37m5gygwaydglol4x4x22am2kayfaa6ebey",
+        "position": 0,
+        "bytes": 1200,
+        "rows": 2
+      }
+    },
+    "part_parcel_1": {
+      "class": "tabular_export_part",
+      "record": {
+        "block_cid": "bafkreieynnrjjk7rv57al3wjomeu3okfpyomkrsc5fhczjfewva7ophyii",
+        "position": 1,
+        "bytes": 600,
+        "rows": 1
+      }
+    },
+    "part_sales_0": {
+      "class": "tabular_export_part",
+      "record": {
+        "block_cid": "bafkreier5ctbxytyq65jty6p7mllvgjp2jkxciqnbzh45fh7ynx3utz7bu",
+        "position": 0,
+        "bytes": 900,
+        "rows": 4
+      }
+    },
+    "table_parcel": {
+      "class": "tabular_export_table",
+      "record": {
+        "name": "parcel",
+        "rows": 3
+      },
+      "children": {
+        "tabular_export_table_has_tabular_export_part": [
+          "part_parcel_1",
+          "part_parcel_0"
+        ]
+      }
+    },
+    "table_sales": {
+      "class": "tabular_export_table",
+      "record": {
+        "name": "sales_history",
+        "rows": 4
+      },
+      "children": {
+        "tabular_export_table_has_tabular_export_part": [
+          "part_sales_0"
+        ]
+      }
+    },
+    "export": {
+      "class": "tabular_export",
+      "record": {
+        "label": "CountyTables",
+        "format_version": "2",
+        "codec": "zstd",
+        "part_size_bytes": 1048576
+      },
+      "children": {
+        "tabular_export_has_data_group_index": "index",
+        "tabular_export_has_tabular_export_table": [
+          "table_sales",
+          "table_parcel"
+        ]
+      }
+    }
+  },
+  "expected": {
+    "shard_0": "bafkreibdeocxcijnca5a46xmekrrl7gsdkc3yktysxznyiufhejsixplj4",
+    "shard_1": "bafkreibxw2kph265zq7speky46tz3voyz76xob7t66ulkfqoz2sk573hda",
+    "index": "bafkreicmgf7i6zmtfvnxgy77eir63uckunoq45wbxzlrbin7kwvsyfdf44",
+    "table_parcel": "bafkreiadg663fb2ej3kyiokz242op52qqw6jzfgiar573vxj5i63nefo24",
+    "table_sales": "bafkreie4hh65lpllutg26wwu2n52iomnjrqjln3atdbosp4zcrs36xmr5i",
+    "export": "bafkreif67a6zm4zfpj5ptqfhy3st7msm4ixib3aef6euv2ts4boguexgiq"
+  }
+}

@@ -28,16 +28,19 @@ const group = (label: string) => lexicon.data_groups.find(item => item.label ===
 const labels = lexicon.data_groups.map(item => item.label);
 
 describe('upload classes', () => {
-  it('are blockchain classes with a required block_cid identity', () => {
+  it('are blockchain classes with a required id: merkle_cid, or block_cid for real blocks', () => {
     const blockchain = lexicon.tags.find(tag => tag.name === 'blockchain')!.classes;
     for (const name of CLASSES) {
       expect(blockchain, name).toContain(name);
       const validate = validator(name);
       const example = cls(name).example;
       expect(validate(example), name).toBe(true);
-      const { block_cid: _, ...withoutId } = example;
+      const id = ['data_group_reference', 'tabular_export_part'].includes(name)
+        ? 'block_cid'
+        : 'merkle_cid';
+      const { [id]: _, ...withoutId } = example;
       expect(validate(withoutId), name).toBe(false);
-      expect(validate({ ...example, block_cid: 'not-a-cid' }), name).toBe(false);
+      expect(validate({ ...example, [id]: 'not-a-cid' }), name).toBe(false);
     }
   });
 

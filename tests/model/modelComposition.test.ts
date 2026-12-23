@@ -282,10 +282,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:f3dc32bffd16f0fac08ae94a7bb27b4c2e918e21e98ae031454d0de210a561b7',
-      sourceByteLength: 1236492,
-      candidateDigest: 'sha256:7681098593d5f960908a78944f4f59677e38433a3ba604fa3275e2052790a398',
-      plannedReleaseId: 'rel-7681098593d5f960',
+      sourceDigest: 'sha256:9c9e2249c9cce87f11945774ad7e90274413e664c9cc37a926c17bea6368db92',
+      sourceByteLength: 1237090,
+      candidateDigest: 'sha256:25093018217ba71e5bc214e5c3aa5e432f4bef2a1508749d8b88cc84ad8a46f3',
+      plannedReleaseId: 'rel-25093018217ba71e',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,
@@ -384,7 +384,7 @@ describe('Model composition of the Elephant lexicon', () => {
     );
   });
 
-  it('keeps every upload property, a block_cid identity and pinned format versions', () => {
+  it('keeps every upload property, an id property and pinned format versions', () => {
     const upload = [
       'data_group_index',
       'data_group_index_shard',
@@ -401,8 +401,11 @@ describe('Model composition of the Elephant lexicon', () => {
         dropped.filter((item: any) => item.class === type),
         type
       ).toEqual([]);
-      // contentHash identity: block_cid keeps two uploads from merging into one vertex.
-      expect(properties(type).block_cid, type).toMatchObject({ type: 'string', required: true });
+      // contentHash identity: the id keeps two uploads from merging into one vertex.
+      const id = ['data_group_reference', 'tabular_export_part'].includes(type)
+        ? 'block_cid'
+        : 'merkle_cid';
+      expect(properties(type)[id], type).toMatchObject({ type: 'string', required: true });
     }
     expect(properties('data_group_index').format_version.enum).toEqual(['3']);
     expect(properties('tabular_export').format_version.enum).toEqual(['2']);

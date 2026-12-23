@@ -26206,7 +26206,7 @@
       "deprecated_properties": {},
       "description": "The root of one upload: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shard links inline).",
       "required": [
-        "block_cid",
+        "merkle_cid",
         "label",
         "format_version",
         "count",
@@ -26214,18 +26214,18 @@
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafyreigdyrztktxpvjyqghrbuo6oqy2v7zxkzqp2s5bbpwkdgknsxc5pnm",
+        "merkle_cid": "bafkreicmgf7i6zmtfvnxgy77eir63uckunoq45wbxzlrbin7kwvsyfdf44",
         "label": "DataGroupIndex",
         "format_version": "3",
-        "count": 41237,
-        "schema": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+        "count": 3,
+        "schema": "bafkreifdvot4shlwnxaopvugvs2ig7ap3bddmg433kqxddjlv63bka4mue"
       },
       "properties": {
-        "block_cid": {
+        "merkle_cid": {
           "type": "string",
           "format": "cid",
           "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "Identity of this index. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex."
+          "comment": "Computed id of this index: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
         },
         "label": {
           "type": "string",
@@ -26261,20 +26261,20 @@
       "deprecated_properties": {},
       "description": "One shard of a data_group_index: a block of at most 5000 data groups, linked by data_group_index_shard_has_data_group_reference. Replaces the {\"groups\": [...]} block of the CLI.",
       "required": [
-        "block_cid",
+        "merkle_cid",
         "position"
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafyreihpc3vupfos5yqnlakgpjxtyx3smkg26ft7e2jnqf3qkyhromhb64",
+        "merkle_cid": "bafkreibdeocxcijnca5a46xmekrrl7gsdkc3yktysxznyiufhejsixplj4",
         "position": 0
       },
       "properties": {
-        "block_cid": {
+        "merkle_cid": {
           "type": "string",
           "format": "cid",
           "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "Identity of this shard. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex."
+          "comment": "Computed id of this shard: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
         },
         "position": {
           "type": "integer",
@@ -26295,7 +26295,7 @@
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy",
+        "block_cid": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei",
         "position": 0
       },
       "properties": {
@@ -26303,7 +26303,7 @@
           "type": "string",
           "format": "cid",
           "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "CID of the data group document."
+          "comment": "CID of the data group document: a real block, not a computed id."
         },
         "position": {
           "type": "integer",
@@ -26320,7 +26320,7 @@
       "deprecated_properties": {},
       "description": "The root of one tables export: an upload's data as zstd-compressed column tables. Links to the upload it was built from by tabular_export_has_data_group_index and to its tables by tabular_export_has_tabular_export_table, in the Upload Tables data group. Replaces the CountyTables root that the CLI writes by hand (version 1, tables inline).",
       "required": [
-        "block_cid",
+        "merkle_cid",
         "label",
         "format_version",
         "codec",
@@ -26328,18 +26328,18 @@
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafyreigdyrztktxpvjyqghrbuo6oqy2v7zxkzqp2s5bbpwkdgknsxc5pnm",
+        "merkle_cid": "bafkreif67a6zm4zfpj5ptqfhy3st7msm4ixib3aef6euv2ts4boguexgiq",
         "label": "CountyTables",
         "format_version": "2",
         "codec": "zstd",
         "part_size_bytes": 1048576
       },
       "properties": {
-        "block_cid": {
+        "merkle_cid": {
           "type": "string",
           "format": "cid",
           "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "Identity of this export. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex."
+          "comment": "Computed id of this export: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
         },
         "label": {
           "type": "string",
@@ -26376,22 +26376,22 @@
       "deprecated_properties": {},
       "description": "One table of a tabular_export, such as parcel or sales_history. Its parts are linked by tabular_export_table_has_tabular_export_part.",
       "required": [
-        "block_cid",
+        "merkle_cid",
         "name",
         "rows"
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafyreihpc3vupfos5yqnlakgpjxtyx3smkg26ft7e2jnqf3qkyhromhb64",
+        "merkle_cid": "bafkreiadg663fb2ej3kyiokz242op52qqw6jzfgiar573vxj5i63nefo24",
         "name": "parcel",
-        "rows": 41237
+        "rows": 3
       },
       "properties": {
-        "block_cid": {
+        "merkle_cid": {
           "type": "string",
           "format": "cid",
           "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "Identity of this table. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex."
+          "comment": "Computed id of this table: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
         },
         "name": {
           "type": "string",
@@ -26419,17 +26419,17 @@
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy",
+        "block_cid": "bafkreid3snd7x5ljcs4adug37m5gygwaydglol4x4x22am2kayfaa6ebey",
         "position": 0,
-        "bytes": 523188,
-        "rows": 41237
+        "bytes": 1200,
+        "rows": 2
       },
       "properties": {
         "block_cid": {
           "type": "string",
           "format": "cid",
           "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "CID of the compressed part bytes."
+          "comment": "CID of the compressed part bytes: a real block, not a computed id."
         },
         "position": {
           "type": "integer",

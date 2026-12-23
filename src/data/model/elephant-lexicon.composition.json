@@ -833,7 +833,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:994ee53f6df2529ed993ef6ed0ce120f8751a4159b367cfc365e1c824e1bf383"
+        "digest": "sha256:6b70eaeb3a3c9805ad62775b639d7b11e37ac7ba26f713efe48992eca1e76963"
       }
     ],
     "topVertex": {
@@ -4835,13 +4835,6 @@
           "type": "data_group_index"
         },
         "properties": {
-          "block_cid": {
-            "type": "string",
-            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "Identity of this index. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
-            "format": "cid",
-            "required": true
-          },
           "count": {
             "type": "integer",
             "minimum": 1,
@@ -4864,6 +4857,13 @@
             "comment": "Always DataGroupIndex.",
             "required": true
           },
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this index: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
           "schema": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
@@ -4873,10 +4873,10 @@
           }
         },
         "required": [
-          "block_cid",
           "count",
           "format_version",
           "label",
+          "merkle_cid",
           "schema"
         ],
         "identity": {
@@ -4898,10 +4898,10 @@
           "type": "data_group_index_shard"
         },
         "properties": {
-          "block_cid": {
+          "merkle_cid": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "Identity of this shard. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
+            "comment": "Computed id of this shard: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
             "format": "cid",
             "required": true
           },
@@ -4913,7 +4913,7 @@
           }
         },
         "required": [
-          "block_cid",
+          "merkle_cid",
           "position"
         ],
         "identity": {
@@ -4938,7 +4938,7 @@
           "block_cid": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "CID of the data group document.",
+            "comment": "CID of the data group document: a real block, not a computed id.",
             "format": "cid",
             "required": true
           },
@@ -18438,13 +18438,6 @@
           "type": "tabular_export"
         },
         "properties": {
-          "block_cid": {
-            "type": "string",
-            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "Identity of this export. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
-            "format": "cid",
-            "required": true
-          },
           "codec": {
             "type": "string",
             "enum": [
@@ -18469,6 +18462,13 @@
             "comment": "Always CountyTables, the name the CLI gives this format.",
             "required": true
           },
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this export: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
           "part_size_bytes": {
             "type": "integer",
             "minimum": 1,
@@ -18477,10 +18477,10 @@
           }
         },
         "required": [
-          "block_cid",
           "codec",
           "format_version",
           "label",
+          "merkle_cid",
           "part_size_bytes"
         ],
         "identity": {
@@ -18505,7 +18505,7 @@
           "block_cid": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "CID of the compressed part bytes.",
+            "comment": "CID of the compressed part bytes: a real block, not a computed id.",
             "format": "cid",
             "required": true
           },
@@ -18553,10 +18553,10 @@
           "type": "tabular_export_table"
         },
         "properties": {
-          "block_cid": {
+          "merkle_cid": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "Identity of this table. It is a Merkle id: the dag-json CID of this record's other properties plus the ordered block_cid list of its children, so equal content gives the same id and two uploads never merge into one vertex.",
+            "comment": "Computed id of this table: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
             "format": "cid",
             "required": true
           },
@@ -18574,7 +18574,7 @@
           }
         },
         "required": [
-          "block_cid",
+          "merkle_cid",
           "name",
           "rows"
         ],
