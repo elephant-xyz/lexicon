@@ -55,8 +55,8 @@
       "contact_relation",
       "contract",
       "correspondence",
-      "county",
       "county_configuration",
+      "county_reference",
       "credit",
       "credit_comment",
       "credit_error_message",
@@ -335,7 +335,7 @@
       "correspondence__has_communication_method",
       "correspondence__to_person",
       "county_configuration_has_script",
-      "county_has_county_configuration",
+      "county_reference_has_county_configuration",
       "credit__has_credit_bureau",
       "credit__has_credit_consumer_referral",
       "credit__has_credit_file",
@@ -838,7 +838,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:3a2da90623927fb35537a25180ebcda7617ee367c5e0a173f0e0b9099a6a3555"
+        "digest": "sha256:0c38718b5f7c23f5af008d1d11b750021dcd5073f391d57148e94a68a1cddb74"
       }
     ],
     "topVertex": {
@@ -3513,35 +3513,6 @@
       }
     },
     {
-      "definitionId": "county",
-      "body": {
-        "schemaVersion": "1.1",
-        "kind": "vertex",
-        "name": "county",
-        "source": {
-          "sourceAlias": "elephant-lexicon",
-          "collection": "vertices",
-          "type": "county"
-        },
-        "properties": {
-          "county_identifier": {
-            "type": "string",
-            "pattern": "^[0-9]{5}$",
-            "comment": "Five-digit county FIPS code, such as 12071 for Lee County, Florida.",
-            "required": true
-          }
-        },
-        "required": [
-          "county_identifier"
-        ],
-        "identity": {
-          "strategy": "contentHash"
-        },
-        "indexes": {},
-        "description": "A county, by its FIPS code. The anchor a county_configuration is written for."
-      }
-    },
-    {
       "definitionId": "county_configuration",
       "body": {
         "schemaVersion": "1.1",
@@ -3587,7 +3558,36 @@
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "One version of the prepare and transform configuration of a county: the scripts the CLI ran. Uploaded on its own as a Configuration data group; the CID of that data group is what work.configuration and data_group_index.configuration hold. Its scripts are linked by county_configuration_has_script, its county by county_has_county_configuration."
+        "description": "One version of the prepare and transform configuration of a county: the scripts the CLI ran. Uploaded on its own as a Configuration data group; the CID of that data group is what work.configuration and data_group_index.configuration hold. Its scripts are linked by county_configuration_has_script, its county by county_reference_has_county_configuration."
+      }
+    },
+    {
+      "definitionId": "county_reference",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "county_reference",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "county_reference"
+        },
+        "properties": {
+          "county_identifier": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$",
+            "comment": "Five-digit county FIPS code, such as 12071 for Lee County, Florida.",
+            "required": true
+          }
+        },
+        "required": [
+          "county_identifier"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "A county, by its FIPS code: the anchor a county_configuration is written for. Named county_reference so it does not clash with the County data group."
       }
     },
     {
@@ -22744,21 +22744,21 @@
       }
     },
     {
-      "definitionId": "county_has_county_configuration",
+      "definitionId": "county_reference_has_county_configuration",
       "body": {
         "schemaVersion": "1.1",
         "kind": "relationship",
-        "name": "county_has_county_configuration",
+        "name": "county_reference_has_county_configuration",
         "source": {
           "sourceAlias": "elephant-lexicon",
           "collection": "edges",
-          "type": "county_has_county_configuration"
+          "type": "county_reference_has_county_configuration"
         },
         "properties": {},
         "required": [],
         "from": {
           "scope": "local",
-          "definitionId": "county"
+          "definitionId": "county_reference"
         },
         "to": {
           "scope": "local",

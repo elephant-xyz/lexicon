@@ -19,14 +19,14 @@ const validator = (name: string) => ajv.compile(generateJSONSchemaForClass(cls(n
 describe('configuration classes', () => {
   it('are blockchain classes whose examples validate', () => {
     const blockchain = lexicon.tags.find(tag => tag.name === 'blockchain')!.classes;
-    for (const name of ['county', 'county_configuration', 'script']) {
+    for (const name of ['county_reference', 'county_configuration', 'script']) {
       expect(blockchain, name).toContain(name);
       expect(validator(name)(cls(name).example), name).toBe(true);
     }
   });
 
   it('identify a county by its FIPS code', () => {
-    const validate = validator('county');
+    const validate = validator('county_reference');
     expect(validate({ county_identifier: '12071' })).toBe(true);
     expect(validate({ county_identifier: '1207' })).toBe(false);
     expect(validate({ county_identifier: 'Lee' })).toBe(false);
@@ -83,7 +83,7 @@ describe('Configuration data group', () => {
   it('links a county to its configuration and the configuration to its scripts', () => {
     expect(group.source_link).toBe(false);
     expect(group.required).toEqual([
-      'county_has_county_configuration',
+      'county_reference_has_county_configuration',
       'county_configuration_has_script',
     ]);
     expect(group.one_to_many_relationships).toEqual(['county_configuration_has_script']);

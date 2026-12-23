@@ -119,7 +119,7 @@ describe('merkle_cid', () => {
       .filter(group => ['Upload', 'Upload Tables', 'Configuration'].includes(group.label))
       .flatMap(group => group.relationships)
       // A county is not part of a configuration's id: one county has many configurations.
-      .filter(edge => edge.relationship_type !== 'county_has_county_configuration');
+      .filter(edge => edge.relationship_type !== 'county_reference_has_county_configuration');
     for (const [name, rules] of Object.entries(UPLOAD_MERKLE_CHILDREN)) {
       for (const rule of rules) {
         expect(edges, rule.relationship).toContainEqual({

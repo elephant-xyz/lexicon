@@ -17,8 +17,8 @@
   },
   "delta": {
     "addedVertices": [
-      "county",
       "county_configuration",
+      "county_reference",
       "data_group_index",
       "data_group_index_shard",
       "data_group_reference",
@@ -58,7 +58,7 @@
       "contractor_has_license",
       "contractor_has_person",
       "county_configuration_has_script",
-      "county_has_county_configuration",
+      "county_reference_has_county_configuration",
       "data_group_index_has_data_group_index_shard",
       "data_group_index_shard_has_data_group_reference",
       "data_source__has_employment",
@@ -351,10 +351,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:b0e52a8f0065038b2a147c146a8d570d25bb407664e259234052a2a58445f30c",
-    "sourceByteLength": 1243746,
-    "candidateDigest": "sha256:70a0e60a3600d1429056f9a03457a8d4d4fccd7f6de373b2a8d0f964a2d1f785",
-    "plannedReleaseId": "rel-70a0e60a3600d142",
+    "sourceDigest": "sha256:59a646569b96848ae0beb33d1223bbe46e80f8cf60ad1b1fc10b0ad2f57383bb",
+    "sourceByteLength": 1243918,
+    "candidateDigest": "sha256:5943a07971c643724a62a7eae1d9aff4f650d99f364ffb4327ea644b7d770a6f",
+    "plannedReleaseId": "rel-5943a07971c64372",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -365,15 +365,15 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:b0e52a8f0065038b2a147c146a8d570d25bb407664e259234052a2a58445f30c",
+      "sourceDigest": "sha256:59a646569b96848ae0beb33d1223bbe46e80f8cf60ad1b1fc10b0ad2f57383bb",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:b0e52a8f0065038b2a147c146a8d570d25bb407664e259234052a2a58445f30c",
-          "byteLength": 1243746,
+          "digest": "sha256:59a646569b96848ae0beb33d1223bbe46e80f8cf60ad1b1fc10b0ad2f57383bb",
+          "byteLength": 1243918,
           "governsExecutionOnly": false
         }
       ],

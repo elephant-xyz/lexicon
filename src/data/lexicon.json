@@ -26463,11 +26463,11 @@
       }
     },
     {
-      "type": "county",
+      "type": "county_reference",
       "container_name": "configuration",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "A county, by its FIPS code. The anchor a county_configuration is written for.",
+      "description": "A county, by its FIPS code: the anchor a county_configuration is written for. Named county_reference so it does not clash with the County data group.",
       "required": [
         "county_identifier"
       ],
@@ -26488,7 +26488,7 @@
       "container_name": "configuration",
       "is_deprecated": false,
       "deprecated_properties": {},
-      "description": "One version of the prepare and transform configuration of a county: the scripts the CLI ran. Uploaded on its own as a Configuration data group; the CID of that data group is what work.configuration and data_group_index.configuration hold. Its scripts are linked by county_configuration_has_script, its county by county_has_county_configuration.",
+      "description": "One version of the prepare and transform configuration of a county: the scripts the CLI ran. Uploaded on its own as a Configuration data group; the CID of that data group is what work.configuration and data_group_index.configuration hold. Its scripts are linked by county_configuration_has_script, its county by county_reference_has_county_configuration.",
       "required": [
         "merkle_cid",
         "configuration_identifier",
@@ -26611,7 +26611,7 @@
         "tabular_export",
         "tabular_export_table",
         "tabular_export_part",
-        "county",
+        "county_reference",
         "county_configuration",
         "script"
       ]
@@ -30970,9 +30970,9 @@
       "relationships": [
         {
           "type": "relationship",
-          "from": "county",
+          "from": "county_reference",
           "to": "county_configuration",
-          "relationship_type": "county_has_county_configuration"
+          "relationship_type": "county_reference_has_county_configuration"
         },
         {
           "type": "relationship",
@@ -30982,7 +30982,7 @@
         }
       ],
       "required": [
-        "county_has_county_configuration",
+        "county_reference_has_county_configuration",
         "county_configuration_has_script"
       ],
       "one_to_many_relationships": [
@@ -30991,7 +30991,7 @@
       "example": {
         "label": "Configuration",
         "relationships": {
-          "county_has_county_configuration": {
+          "county_reference_has_county_configuration": {
             "/": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei"
           },
           "county_configuration_has_script": [

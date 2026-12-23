@@ -258,8 +258,8 @@ describe('Model composition of the Elephant lexicon', () => {
       relationships: 589,
     });
     expect(built.compatibility.delta.addedVertices).toEqual([
-      'county',
       'county_configuration',
+      'county_reference',
       'data_group_index',
       'data_group_index_shard',
       'data_group_reference',
@@ -285,10 +285,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:b0e52a8f0065038b2a147c146a8d570d25bb407664e259234052a2a58445f30c',
-      sourceByteLength: 1243746,
-      candidateDigest: 'sha256:70a0e60a3600d1429056f9a03457a8d4d4fccd7f6de373b2a8d0f964a2d1f785',
-      plannedReleaseId: 'rel-70a0e60a3600d142',
+      sourceDigest: 'sha256:59a646569b96848ae0beb33d1223bbe46e80f8cf60ad1b1fc10b0ad2f57383bb',
+      sourceByteLength: 1243918,
+      candidateDigest: 'sha256:5943a07971c643724a62a7eae1d9aff4f650d99f364ffb4327ea644b7d770a6f',
+      plannedReleaseId: 'rel-5943a07971c64372',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,
@@ -395,7 +395,7 @@ describe('Model composition of the Elephant lexicon', () => {
       'tabular_export',
       'tabular_export_table',
       'tabular_export_part',
-      'county',
+      'county_reference',
       'county_configuration',
       'script',
     ];
@@ -410,7 +410,7 @@ describe('Model composition of the Elephant lexicon', () => {
       // contentHash identity: the id keeps two uploads from merging into one vertex.
       const id = ['data_group_reference', 'tabular_export_part', 'script'].includes(type)
         ? 'block_cid'
-        : type === 'county'
+        : type === 'county_reference'
           ? 'county_identifier'
           : 'merkle_cid';
       expect(properties(type)[id], type).toMatchObject({ type: 'string', required: true });
@@ -426,8 +426,8 @@ describe('Model composition of the Elephant lexicon', () => {
       from: 'county_configuration',
       to: 'script',
     });
-    expect(relationship('county_has_county_configuration')).toMatchObject({
-      from: 'county',
+    expect(relationship('county_reference_has_county_configuration')).toMatchObject({
+      from: 'county_reference',
       to: 'county_configuration',
     });
     expect(relationship('data_group_index_has_data_group_index_shard')).toMatchObject({
