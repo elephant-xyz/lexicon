@@ -26198,6 +26198,224 @@
           "/": "bafkreiciprtbigr3sgpwq3cjyotgka2mzexx7ya4u3tyjdmix3yty6aodu"
         }
       }
+    },
+    {
+      "type": "data_group_index",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "The root of one uploaded data CAR: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shards inline).",
+      "required": [
+        "label",
+        "version",
+        "count",
+        "schema"
+      ],
+      "relationships": {},
+      "example": {
+        "label": "DataGroupIndex",
+        "version": 3,
+        "count": 41237,
+        "schema": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "enum": [
+            "DataGroupIndex"
+          ],
+          "comment": "Always DataGroupIndex."
+        },
+        "version": {
+          "type": "integer",
+          "enum": [
+            3
+          ],
+          "comment": "Index format version. 3 is this graph form; 2 is the CLI's hand-written root with the shard links inline."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "comment": "Number of data groups reachable through the shards."
+        },
+        "schema": {
+          "type": "string",
+          "format": "cid",
+          "comment": "CID of the data group schema that every data group in this upload follows."
+        }
+      }
+    },
+    {
+      "type": "data_group_index_shard",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One shard of a data_group_index: an ordered list of links to at most 5000 data groups. A data group is not a class, so the links stay in this list rather than becoming edges. Replaces the {\"groups\": [...]} block and the SHARD = 5000 constant in the CLI.",
+      "required": [
+        "position",
+        "groups"
+      ],
+      "relationships": {},
+      "example": {
+        "position": 0,
+        "groups": [
+          {
+            "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+          }
+        ]
+      },
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Zero-based place of this shard in the index; edges carry no order."
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5000,
+          "items": {
+            "type": "object",
+            "properties": {
+              "/": {
+                "type": "string",
+                "format": "cid",
+                "required": true,
+                "comment": "CID of the linked block."
+              }
+            },
+            "comment": "Link to one data group."
+          },
+          "comment": "Links to the data groups in this shard, in order. At most 5000."
+        }
+      }
+    },
+    {
+      "type": "county_tables",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "The root of one exported tables CAR: the county's data as zstd-compressed column tables. Links to the upload it was built from by county_tables_has_data_group_index and to its tables by county_tables_has_county_table. Replaces the CountyTables root that the CLI writes by hand (version 1, tables inline).",
+      "required": [
+        "label",
+        "version",
+        "codec",
+        "part_size_bytes"
+      ],
+      "relationships": {},
+      "example": {
+        "label": "CountyTables",
+        "version": 2,
+        "codec": "zstd",
+        "part_size_bytes": 1048576
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "enum": [
+            "CountyTables"
+          ],
+          "comment": "Always CountyTables."
+        },
+        "version": {
+          "type": "integer",
+          "enum": [
+            2
+          ],
+          "comment": "Tables format version. 2 is this graph form; 1 is the CLI's hand-written root with the tables inline."
+        },
+        "codec": {
+          "type": "string",
+          "enum": [
+            "zstd"
+          ],
+          "comment": "Compression of every part."
+        },
+        "part_size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "comment": "Largest size of one part before compression, in bytes."
+        }
+      }
+    },
+    {
+      "type": "county_table",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One table of a county_tables export, such as parcel or sales_history. Its parts are linked by county_table_has_county_table_part.",
+      "required": [
+        "name",
+        "rows"
+      ],
+      "relationships": {},
+      "example": {
+        "name": "parcel",
+        "rows": 41237
+      },
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "comment": "Table name, unique within its county_tables."
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Total rows across all parts."
+        }
+      }
+    },
+    {
+      "type": "county_table_part",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One compressed part file of a county_table.",
+      "required": [
+        "position",
+        "content",
+        "bytes",
+        "rows"
+      ],
+      "relationships": {},
+      "example": {
+        "position": 0,
+        "content": {
+          "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+        },
+        "bytes": 523188,
+        "rows": 41237
+      },
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Zero-based place of this part in its table; edges carry no order."
+        },
+        "content": {
+          "type": "object",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "required": true,
+              "comment": "CID of the linked block."
+            }
+          },
+          "comment": "Link to the compressed part bytes."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "comment": "Size of the compressed part, in bytes."
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Rows in this part."
+        }
+      }
     }
   ],
   "tags": [
@@ -26245,7 +26463,12 @@
         "geometry",
         "tax_jurisdiction",
         "work",
-        "source_document"
+        "source_document",
+        "data_group_index",
+        "data_group_index_shard",
+        "county_tables",
+        "county_table",
+        "county_table_part"
       ]
     }
   ],
@@ -30503,6 +30726,54 @@
         "source_http_request_has_source_document",
         "work_has_source_document"
       ]
+    },
+    {
+      "label": "Upload",
+      "source_link": false,
+      "relationships": [
+        {
+          "type": "relationship",
+          "from": "data_group_index",
+          "to": "data_group_index_shard",
+          "relationship_type": "data_group_index_has_data_group_index_shard"
+        },
+        {
+          "type": "relationship",
+          "from": "county_tables",
+          "to": "data_group_index",
+          "relationship_type": "county_tables_has_data_group_index"
+        },
+        {
+          "type": "relationship",
+          "from": "county_tables",
+          "to": "county_table",
+          "relationship_type": "county_tables_has_county_table"
+        },
+        {
+          "type": "relationship",
+          "from": "county_table",
+          "to": "county_table_part",
+          "relationship_type": "county_table_has_county_table_part"
+        }
+      ],
+      "required": [
+        "data_group_index_has_data_group_index_shard"
+      ],
+      "one_to_many_relationships": [
+        "data_group_index_has_data_group_index_shard",
+        "county_tables_has_county_table",
+        "county_table_has_county_table_part"
+      ],
+      "example": {
+        "label": "Upload",
+        "relationships": {
+          "data_group_index_has_data_group_index_shard": [
+            {
+              "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+            }
+          ]
+        }
+      }
     }
   ],
   "common_patterns": [

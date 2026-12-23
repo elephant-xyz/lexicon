@@ -245,7 +245,7 @@ describe('Model composition of the Elephant lexicon', () => {
     }
   });
 
-  it('keeps every installed definition and adds source_http_request, work, and source_document plus their relationships', () => {
+  it('keeps every installed definition and adds source_http_request, work, source_document and the upload classes plus their relationships', () => {
     expect(built.compatibility.baseline).toMatchObject({
       digest: ACTIVE_EXTENSION_DIGEST,
       vertices: 213,
@@ -254,17 +254,22 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.candidate).toEqual({
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
-      vertices: 218,
-      relationships: 582,
+      vertices: 223,
+      relationships: 586,
     });
     expect(built.compatibility.delta.addedVertices).toEqual([
+      'county_table',
+      'county_table_part',
+      'county_tables',
+      'data_group_index',
+      'data_group_index_shard',
       'location',
       'normalized_address',
       'source_document',
       'source_http_request',
       'work',
     ]);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(290);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(294);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -276,10 +281,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:9d0d1eb5c823e625f66ead33a2dde1642afa48ff28ee8c1c0a93f8b24ea12f36',
-      sourceByteLength: 1221676,
-      candidateDigest: 'sha256:2a259cbb4a363d97e565e86e4bbe956aad9634c3c31b8feb2bdaab30b427c9c2',
-      plannedReleaseId: 'rel-2a259cbb4a363d97',
+      sourceDigest: 'sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b',
+      sourceByteLength: 1231649,
+      candidateDigest: 'sha256:91b2e7cba6d70935fb03680e444d4da78e61c82322cb03870f29ba12f746283d',
+      plannedReleaseId: 'rel-91b2e7cba6d70935',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,

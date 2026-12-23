@@ -123,9 +123,16 @@ describe('source_document class and data-group wiring', () => {
     expect(validate({ ...linked, captured_at: '2026-12-09T00:00:00Z' })).toBe(false);
   });
 
-  it('requires a request-to-document link in every data group except Seed', () => {
+  it('requires a request-to-document link in every data group except Seed and Upload', () => {
     const source = 'source_http_request_has_source_document';
-    for (const group of lexicon.data_groups) {
+    for (const group of lexicon.data_groups as any[]) {
+      if (group.source_link === false) {
+        expect(
+          group.relationships.map((rel: any) => rel.relationship_type),
+          group.label
+        ).not.toContain(source);
+        continue;
+      }
       expect(group.relationships, group.label).toContainEqual({
         type: 'relationship',
         from: 'source_http_request',
@@ -138,8 +145,8 @@ describe('source_document class and data-group wiring', () => {
   });
 
   it('keeps work-to-document links optional outside Seed', () => {
-    for (const group of lexicon.data_groups) {
-      if (group.label === 'Seed') continue;
+    for (const group of lexicon.data_groups as any[]) {
+      if (group.label === 'Seed' || group.source_link === false) continue;
 
       expect(group.relationships, `${group.label}: work_has_source_document`).toContainEqual({
         type: 'relationship',

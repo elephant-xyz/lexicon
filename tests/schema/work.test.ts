@@ -83,7 +83,7 @@ describe('work class and data-group wiring', () => {
     expect(seed!.relationships.some(rel => rel.from === 'work' || rel.to === 'work')).toBe(false);
 
     for (const group of lexicon.data_groups) {
-      if (group.label === 'Seed') continue;
+      if (group.label === 'Seed' || group.source_link === false) continue;
 
       const entityClasses = new Set<string>();
       for (const rel of group.relationships) {

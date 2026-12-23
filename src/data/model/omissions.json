@@ -3,7 +3,7 @@
     "repository": "https://github.com/elephant-xyz/lexicon",
     "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
     "path": "src/data/lexicon.json",
-    "digest": "sha256:7fa045a2d90969656d3301eae83948f9715ae6422b81f54cfd9631076dd0c2b4"
+    "digest": "sha256:73a53978de249d6d30514ebca6ababf9eadec654f1e1ba082c03c2d2ad4b4692"
   },
   "decisions": [
     {
@@ -1752,6 +1752,18 @@
         "totalDigits": 6
       },
       "reason": "restrictions has no composition property equivalent"
+    },
+    {
+      "class": "data_group_index",
+      "property": "version",
+      "kind": "enum",
+      "reason": "integer properties cannot declare enum"
+    },
+    {
+      "class": "county_tables",
+      "property": "version",
+      "kind": "enum",
+      "reason": "integer properties cannot declare enum"
     }
   ],
   "droppedProperties": [
@@ -1829,6 +1841,16 @@
       "class": "work",
       "property": "shapes",
       "reason": "array items type \"object\" is not a scalar"
+    },
+    {
+      "class": "data_group_index_shard",
+      "property": "groups",
+      "reason": "array items type \"object\" is not a scalar"
+    },
+    {
+      "class": "county_table_part",
+      "property": "content",
+      "reason": "unsupported type object"
     }
   ],
   "omittedRelationships": [
@@ -1922,14 +1944,14 @@
     }
   ],
   "counts": {
-    "vertices": 217,
+    "vertices": 222,
     "classRelationships": 427,
-    "dataGroupRelationships": 148,
+    "dataGroupRelationships": 152,
     "relationshipsOmitted": 11,
-    "definitions": 800,
+    "definitions": 809,
     "typeMappings": 215,
     "normalizations": 3,
-    "droppedConstraints": 32,
-    "droppedProperties": 15
+    "droppedConstraints": 34,
+    "droppedProperties": 17
   }
 }

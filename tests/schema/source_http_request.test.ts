@@ -87,7 +87,7 @@ describe('source_http_request class and model cleanup', () => {
     expect(seed!.relationships.some(rel => rel.to === 'source_http_request')).toBe(false);
 
     for (const group of lexicon.data_groups) {
-      if (group.label === 'Seed') continue;
+      if (group.label === 'Seed' || group.source_link === false) continue;
       const entityClasses = new Set<string>();
       for (const rel of group.relationships) {
         if (rel.from !== 'source_http_request' && rel.from !== 'source_document') {

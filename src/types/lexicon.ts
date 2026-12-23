@@ -87,6 +87,8 @@ export interface DataGroup {
   deprecated_relationships?: string[];
   required?: string[];
   one_to_many_relationships?: string[];
+  /** false for a group that describes no source document (Upload). */
+  source_link?: boolean;
   example?: Record<string, unknown>;
   _searchMatches?: SearchMatch[];
 }

@@ -12,11 +12,16 @@
   "candidate": {
     "baseReleaseId": "model-shared-base-v2.0.0",
     "baseReleaseDigest": "sha256:c8309ebae693d026ec33f0f862639eb85b61f77cfc166c499e5ead4655f56f41",
-    "vertices": 218,
-    "relationships": 582
+    "vertices": 223,
+    "relationships": 586
   },
   "delta": {
     "addedVertices": [
+      "county_table",
+      "county_table_part",
+      "county_tables",
+      "data_group_index",
+      "data_group_index_shard",
       "location",
       "normalized_address",
       "source_document",
@@ -48,6 +53,10 @@
       "company_has_work",
       "contractor_has_license",
       "contractor_has_person",
+      "county_table_has_county_table_part",
+      "county_tables_has_county_table",
+      "county_tables_has_data_group_index",
+      "data_group_index_has_data_group_index_shard",
       "data_source__has_employment",
       "deed_has_file",
       "deed_has_source_http_request",
@@ -335,10 +344,10 @@
   "model": {
     "governanceBaseReleaseId": "rel-30b456730cd6ee29",
     "compilationStatus": "UNVERIFIED_PENDING_RECOMPILE",
-    "sourceDigest": "sha256:9d0d1eb5c823e625f66ead33a2dde1642afa48ff28ee8c1c0a93f8b24ea12f36",
-    "sourceByteLength": 1221676,
-    "candidateDigest": "sha256:2a259cbb4a363d97e565e86e4bbe956aad9634c3c31b8feb2bdaab30b427c9c2",
-    "plannedReleaseId": "rel-2a259cbb4a363d97",
+    "sourceDigest": "sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b",
+    "sourceByteLength": 1231649,
+    "candidateDigest": "sha256:91b2e7cba6d70935fb03680e444d4da78e61c82322cb03870f29ba12f746283d",
+    "plannedReleaseId": "rel-91b2e7cba6d70935",
     "compiledDigest": null,
     "compiledByteLength": null,
     "dependencyLockDigest": null,
@@ -349,15 +358,15 @@
     "request": {
       "vocabularyId": "lexicon",
       "baseReleaseId": "rel-30b456730cd6ee29",
-      "sourceDigest": "sha256:9d0d1eb5c823e625f66ead33a2dde1642afa48ff28ee8c1c0a93f8b24ea12f36",
+      "sourceDigest": "sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b",
       "proposedRevisions": [],
       "artifacts": [
         {
           "artifactId": "elephant-lexicon-contract-1-1-compatibility",
           "fileName": "elephant-lexicon.composition.json",
           "mediaType": "application/json",
-          "digest": "sha256:9d0d1eb5c823e625f66ead33a2dde1642afa48ff28ee8c1c0a93f8b24ea12f36",
-          "byteLength": 1221676,
+          "digest": "sha256:f213e64fed29abdf39e953ebd09e4388606079da71b94526a35fd0b8d507736b",
+          "byteLength": 1231649,
           "governsExecutionOnly": false
         }
       ],
