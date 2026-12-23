@@ -37,9 +37,10 @@ describe('cross-type ranking', () => {
   });
 
   it('ranks an exact data group or pattern name above partial class matches', () => {
-    const county = scores('county');
-    expect(county.groups).toBe(1);
-    expect(county.groups).toBeGreaterThan(county.classes);
+    // "county" is also a class name now, so use a group no class shares a name with.
+    const mortgage = scores('mortgage');
+    expect(mortgage.groups).toBe(1);
+    expect(mortgage.groups).toBeGreaterThan(mortgage.classes);
 
     const currency = scores('currency');
     expect(currency.patterns).toBe(1);

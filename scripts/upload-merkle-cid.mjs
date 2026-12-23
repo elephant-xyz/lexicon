@@ -1,9 +1,10 @@
 /**
- * The merkle_cid of the upload classes, pinned as code.
+ * The merkle_cid of the upload and configuration classes, pinned as code.
  *
- * data_group_index, data_group_index_shard, tabular_export and tabular_export_table carry no block
- * of their own in the graph, so each has a computed id, merkle_cid. (data_group_reference and
- * tabular_export_part name real blocks and carry block_cid instead.) Every producer must compute
+ * data_group_index, data_group_index_shard, tabular_export, tabular_export_table and
+ * county_configuration carry no block of their own in the graph, so each has a computed id,
+ * merkle_cid. (data_group_reference, tabular_export_part and script name real blocks and carry
+ * block_cid instead.) Every producer must compute
  * merkle_cid exactly as `uploadMerkleCid` does; tests/fixtures/upload-merkle-cid.json is the test
  * vector.
  *
@@ -17,10 +18,11 @@
  *   }
  *
  * - A child id is the child's merkle_cid, or its block_cid when the child is a
- *   data_group_reference or a tabular_export_part.
+ *   data_group_reference or a tabular_export_part. A script child is {"block_cid", "path"}, so the
+ *   same file at two paths stays two children.
  * - The children of each relationship are listed in the order given in UPLOAD_MERKLE_CHILDREN:
- *   by `position` (which must run 0, 1, 2, ... with no gap or repeat) or by `name` (which must be
- *   unique), never in the order the producer happened to hold them.
+ *   by `position` (which must run 0, 1, 2, ... with no gap or repeat), or by `name` or `path` (which
+ *   must be unique), never in the order the producer happened to hold them.
  * - Every relationship listed for a class is required; a single link is a string, not a list.
  */
 import { createHash } from 'node:crypto';
@@ -56,6 +58,14 @@ export const UPLOAD_MERKLE_CHILDREN = {
       orderBy: 'name',
     },
   ],
+  county_configuration: [
+    {
+      relationship: 'county_configuration_has_script',
+      target: 'script',
+      many: true,
+      orderBy: 'path',
+    },
+  ],
   tabular_export_table: [
     {
       relationship: 'tabular_export_table_has_tabular_export_part',
@@ -67,7 +77,7 @@ export const UPLOAD_MERKLE_CHILDREN = {
 };
 
 /** Classes that name a real block and are identified by block_cid. */
-export const UPLOAD_BLOCK_CLASSES = ['data_group_reference', 'tabular_export_part'];
+export const UPLOAD_BLOCK_CLASSES = ['data_group_reference', 'tabular_export_part', 'script'];
 
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
 
@@ -98,6 +108,10 @@ function childId(target, child) {
   if (typeof child?.[key] !== 'string') {
     throw new Error(`A ${target} child needs its ${key}`);
   }
+  if (target === 'script') {
+    if (typeof child.path !== 'string') throw new Error('A script child needs its path');
+    return { block_cid: child.block_cid, path: child.path };
+  }
   return child[key];
 }
 
@@ -107,14 +121,14 @@ function ordered(rule, list) {
   }
   const key = rule.orderBy;
   const sorted = [...list].sort((a, b) =>
-    key === 'position' ? a.position - b.position : a.name < b.name ? -1 : a.name > b.name ? 1 : 0
+    key === 'position' ? a.position - b.position : a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0
   );
   sorted.forEach((child, i) => {
     if (key === 'position' && child.position !== i) {
       throw new Error(`${rule.relationship}: positions must run 0..${sorted.length - 1}`);
     }
-    if (key === 'name' && i > 0 && sorted[i - 1].name === child.name) {
-      throw new Error(`${rule.relationship}: name "${child.name}" is repeated`);
+    if (key !== 'position' && i > 0 && sorted[i - 1][key] === child[key]) {
+      throw new Error(`${rule.relationship}: ${key} "${child[key]}" is repeated`);
     }
   });
   return sorted.map(child => childId(rule.target, child));

@@ -51,7 +51,8 @@
         "label": "DataGroupIndex",
         "format_version": "3",
         "count": 3,
-        "schema": "bafkreifdvot4shlwnxaopvugvs2ig7ap3bddmg433kqxddjlv63bka4mue"
+        "schema": "bafkreifdvot4shlwnxaopvugvs2ig7ap3bddmg433kqxddjlv63bka4mue",
+        "configuration": "bafkreieipkfiiprx74nj4ffqg762mn5fgzya37sgbr3her25ykjddtmkzu"
       },
       "children": {
         "data_group_index_has_data_group_index_shard": [
@@ -127,14 +128,43 @@
           "table_parcel"
         ]
       }
+    },
+    "script_transform": {
+      "class": "script",
+      "record": {
+        "block_cid": "bafkreidjbwl7ktrnz5uvgdwmhpvacrps2dtuzbdiebrpmvthd6eainzsbm",
+        "path": "states/FL/Lee/transform.js"
+      }
+    },
+    "script_prepare": {
+      "class": "script",
+      "record": {
+        "block_cid": "bafkreieprgp6e5lv6osabvtrhds7azo7sx6wlcgbuw4xuyzp66a4ivnhvu",
+        "path": "states/FL/Lee/prepare.yaml"
+      }
+    },
+    "configuration": {
+      "class": "county_configuration",
+      "record": {
+        "configuration_identifier": "states/FL/Lee",
+        "configuration_date": "2026-12-23T15:00:00Z",
+        "description": "Lee County prepare and transform"
+      },
+      "children": {
+        "county_configuration_has_script": [
+          "script_transform",
+          "script_prepare"
+        ]
+      }
     }
   },
   "expected": {
     "shard_0": "bafkreibdeocxcijnca5a46xmekrrl7gsdkc3yktysxznyiufhejsixplj4",
     "shard_1": "bafkreibxw2kph265zq7speky46tz3voyz76xob7t66ulkfqoz2sk573hda",
-    "index": "bafkreicmgf7i6zmtfvnxgy77eir63uckunoq45wbxzlrbin7kwvsyfdf44",
+    "index": "bafkreigzxrdg72oqzh7zpvsfe3y5aaf2zfivz4rduwlysnhfuixv5kanfi",
     "table_parcel": "bafkreiadg663fb2ej3kyiokz242op52qqw6jzfgiar573vxj5i63nefo24",
     "table_sales": "bafkreie4hh65lpllutg26wwu2n52iomnjrqjln3atdbosp4zcrs36xmr5i",
-    "export": "bafkreif67a6zm4zfpj5ptqfhy3st7msm4ixib3aef6euv2ts4boguexgiq"
+    "export": "bafkreighum6r2fujyo2ctvudg4erhrpqb3bi3nmobb2nxdkuu6yr2gkjsi",
+    "configuration": "bafkreifmyzc4ulinftf63bm3oq5vs6dfm76bscyr3e43lw5lqd4bu47zpu"
   }
 }

@@ -91,7 +91,7 @@ describe('Upload and Upload Tables data groups', () => {
     const exempt = lexicon.data_groups
       .filter(item => (item as any).source_link === false)
       .map(item => item.label);
-    expect(exempt).toEqual(['Upload', 'Upload Tables']);
+    expect(exempt).toEqual(['Upload', 'Upload Tables', 'Configuration']);
   });
 
   it('Upload requires the index-to-shard and shard-to-data-group edges', () => {

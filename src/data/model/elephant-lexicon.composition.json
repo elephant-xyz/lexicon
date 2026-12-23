@@ -55,6 +55,8 @@
       "contact_relation",
       "contract",
       "correspondence",
+      "county",
+      "county_configuration",
       "credit",
       "credit_comment",
       "credit_error_message",
@@ -193,6 +195,7 @@
       "saved_property",
       "saved_search",
       "school",
+      "script",
       "section",
       "service",
       "session",
@@ -331,6 +334,8 @@
       "correspondence__from_person",
       "correspondence__has_communication_method",
       "correspondence__to_person",
+      "county_configuration_has_script",
+      "county_has_county_configuration",
       "credit__has_credit_bureau",
       "credit__has_credit_consumer_referral",
       "credit__has_credit_file",
@@ -833,7 +838,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:6b70eaeb3a3c9805ad62775b639d7b11e37ac7ba26f713efe48992eca1e76963"
+        "digest": "sha256:3a2da90623927fb35537a25180ebcda7617ee367c5e0a173f0e0b9099a6a3555"
       }
     ],
     "topVertex": {
@@ -3508,6 +3513,84 @@
       }
     },
     {
+      "definitionId": "county",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "county",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "county"
+        },
+        "properties": {
+          "county_identifier": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$",
+            "comment": "Five-digit county FIPS code, such as 12071 for Lee County, Florida.",
+            "required": true
+          }
+        },
+        "required": [
+          "county_identifier"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "A county, by its FIPS code. The anchor a county_configuration is written for."
+      }
+    },
+    {
+      "definitionId": "county_configuration",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "county_configuration",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "county_configuration"
+        },
+        "properties": {
+          "configuration_date": {
+            "type": "string",
+            "comment": "When this version was made: the commit time of the configuration, or the time given to the CLI.",
+            "format": "date-time",
+            "required": true
+          },
+          "configuration_identifier": {
+            "type": "string",
+            "pattern": "^states/[A-Z]{2}/[A-Za-z0-9_.-]+$",
+            "comment": "Where the configuration lives in the configurations repository, such as states/FL/Lee.",
+            "required": true
+          },
+          "description": {
+            "type": "string",
+            "comment": "Free text about this version.",
+            "nullable": true
+          },
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this configuration: the raw CID of the canonical JSON of its class, its other properties and its scripts (path and block_cid, ordered by path), exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block. Changing any script gives a new id.",
+            "format": "cid",
+            "required": true
+          }
+        },
+        "required": [
+          "configuration_date",
+          "configuration_identifier",
+          "merkle_cid"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One version of the prepare and transform configuration of a county: the scripts the CLI ran. Uploaded on its own as a Configuration data group; the CID of that data group is what work.configuration and data_group_index.configuration hold. Its scripts are linked by county_configuration_has_script, its county by county_has_county_configuration."
+      }
+    },
+    {
       "definitionId": "credit",
       "body": {
         "schemaVersion": "1.1",
@@ -4835,6 +4918,12 @@
           "type": "data_group_index"
         },
         "properties": {
+          "configuration": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the Configuration data group (the uploaded county_configuration and its scripts) that produced every data group of this upload. Optional: data produced before configurations were uploaded has none.",
+            "format": "cid"
+          },
           "count": {
             "type": "integer",
             "minimum": 1,
@@ -4883,7 +4972,7 @@
           "strategy": "contentHash"
         },
         "indexes": {},
-        "description": "The root of one upload: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shard links inline)."
+        "description": "The root of one upload: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Its configuration holds the CID of the Configuration data group it was produced with. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shard links inline)."
       }
     },
     {
@@ -16628,6 +16717,44 @@
       }
     },
     {
+      "definitionId": "script",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "script",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "script"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the file's bytes: a real block, not a computed id.",
+            "format": "cid",
+            "required": true
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^/].*[^/]$",
+            "comment": "Path of the file in the configurations repository, unique within its configuration.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "path"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One file of a county_configuration, such as a prepare or transform script."
+      }
+    },
+    {
       "definitionId": "section",
       "body": {
         "schemaVersion": "1.1",
@@ -20197,6 +20324,11 @@
           "type": "work"
         },
         "properties": {
+          "configuration": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the Configuration data group (the uploaded county_configuration and its scripts) that transformed this ledger's source document. Optional: data produced before configurations were uploaded has none."
+          },
           "source_document": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
@@ -22584,6 +22716,56 @@
         },
         "cardinality": "unspecified",
         "description": "The recipient of the correspondence."
+      }
+    },
+    {
+      "definitionId": "county_configuration_has_script",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "county_configuration_has_script",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "county_configuration_has_script"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "county_configuration"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "script"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Configuration)."
+      }
+    },
+    {
+      "definitionId": "county_has_county_configuration",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "county_has_county_configuration",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "county_has_county_configuration"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "county"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "county_configuration"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Configuration)."
       }
     },
     {

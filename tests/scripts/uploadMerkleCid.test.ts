@@ -116,8 +116,10 @@ describe('merkle_cid', () => {
       expect(cls(name).properties.merkle_cid, name).toBeUndefined();
     }
     const edges = lexicon.data_groups
-      .filter(group => group.label === 'Upload' || group.label === 'Upload Tables')
-      .flatMap(group => group.relationships);
+      .filter(group => ['Upload', 'Upload Tables', 'Configuration'].includes(group.label))
+      .flatMap(group => group.relationships)
+      // A county is not part of a configuration's id: one county has many configurations.
+      .filter(edge => edge.relationship_type !== 'county_has_county_configuration');
     for (const [name, rules] of Object.entries(UPLOAD_MERKLE_CHILDREN)) {
       for (const rule of rules) {
         expect(edges, rule.relationship).toContainEqual({
@@ -134,5 +136,6 @@ describe('merkle_cid', () => {
     );
     expect(cls('data_group_index').example.merkle_cid).toBe(expected.index);
     expect(cls('tabular_export').example.merkle_cid).toBe(expected.export);
+    expect(cls('county_configuration').example.merkle_cid).toBe(expected.configuration);
   });
 });

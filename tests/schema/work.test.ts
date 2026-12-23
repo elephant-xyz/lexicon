@@ -18,7 +18,16 @@ describe('work class and data-group wiring', () => {
     const keys = ['version', 'source_document', 'counts', 'labels', 'paths', 'shapes'];
     const schema = generateJSONSchemaForClass(cls!);
     expect(schema.required).toEqual(keys);
-    expect(Object.keys(schema.properties as Record<string, unknown>)).toEqual(keys);
+    // configuration (the CID of the Configuration data group) is optional.
+    expect(Object.keys(schema.properties as Record<string, unknown>)).toEqual([
+      'version',
+      'source_document',
+      'configuration',
+      'counts',
+      'labels',
+      'paths',
+      'shapes',
+    ]);
     expect(schema.additionalProperties).toBe(false);
 
     const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false });
