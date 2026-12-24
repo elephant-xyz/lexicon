@@ -145,9 +145,9 @@ describe('normalized_address.street_name pattern', () => {
 describe('data group audit', () => {
   const groups = lexicon.data_groups as any[];
 
-  it('requires a link to normalized_address in every data group except Seed', () => {
+  it('requires a link to normalized_address in every data group except Seed and Upload', () => {
     for (const group of groups) {
-      if (group.label === 'Seed') continue;
+      if (group.label === 'Seed' || group.source_link === false) continue;
       const links = group.relationships.filter(
         (rel: any) => rel.to === 'normalized_address' && rel.from !== 'normalized_address'
       );

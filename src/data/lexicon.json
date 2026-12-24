@@ -24887,6 +24887,12 @@
           "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
           "comment": "CID of the source_document this ledger describes (the one work_has_source_document links to), so identical ledgers of different documents stay distinct."
         },
+        "configuration": {
+          "type": "string",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "optional": true,
+          "comment": "CID of the Configuration data group (the uploaded county_configuration and its scripts) that transformed this ledger's source document. Optional: data produced before configurations were uploaded has none."
+        },
         "counts": {
           "type": "object",
           "properties": {
@@ -26198,6 +26204,386 @@
           "/": "bafkreiciprtbigr3sgpwq3cjyotgka2mzexx7ya4u3tyjdmix3yty6aodu"
         }
       }
+    },
+    {
+      "type": "data_group_index",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "The root of one upload: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Its configuration holds the CID of the Configuration data group it was produced with. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shard links inline).",
+      "required": [
+        "merkle_cid",
+        "label",
+        "format_version",
+        "count",
+        "schema"
+      ],
+      "relationships": {},
+      "example": {
+        "merkle_cid": "bafkreigzxrdg72oqzh7zpvsfe3y5aaf2zfivz4rduwlysnhfuixv5kanfi",
+        "label": "DataGroupIndex",
+        "format_version": "3",
+        "count": 3,
+        "schema": "bafkreifdvot4shlwnxaopvugvs2ig7ap3bddmg433kqxddjlv63bka4mue",
+        "configuration": "bafkreieipkfiiprx74nj4ffqg762mn5fgzya37sgbr3her25ykjddtmkzu"
+      },
+      "properties": {
+        "merkle_cid": {
+          "type": "string",
+          "format": "cid",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "comment": "Computed id of this index: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "DataGroupIndex"
+          ],
+          "comment": "Always DataGroupIndex."
+        },
+        "format_version": {
+          "type": "string",
+          "enum": [
+            "3"
+          ],
+          "comment": "Index format version. 3 is this graph form; 2 is the CLI's hand-written root with the shard links inline. A string so the Model can pin it."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "comment": "Number of data groups reachable through the shards."
+        },
+        "schema": {
+          "type": "string",
+          "format": "cid",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "comment": "CID of the data group schema that every data group in this upload follows."
+        },
+        "configuration": {
+          "type": "string",
+          "format": "cid",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "optional": true,
+          "comment": "CID of the Configuration data group (the uploaded county_configuration and its scripts) that produced every data group of this upload. Optional: data produced before configurations were uploaded has none."
+        }
+      }
+    },
+    {
+      "type": "data_group_index_shard",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One shard of a data_group_index: a block of at most 5000 data groups, linked by data_group_index_shard_has_data_group_reference. Replaces the {\"groups\": [...]} block of the CLI.",
+      "required": [
+        "merkle_cid",
+        "position"
+      ],
+      "relationships": {},
+      "example": {
+        "merkle_cid": "bafkreibdeocxcijnca5a46xmekrrl7gsdkc3yktysxznyiufhejsixplj4",
+        "position": 0
+      },
+      "properties": {
+        "merkle_cid": {
+          "type": "string",
+          "format": "cid",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "comment": "Computed id of this shard: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Zero-based place of this shard in its index; edges carry no order. Unique within the index."
+        }
+      }
+    },
+    {
+      "type": "data_group_reference",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One data group of an upload, by its CID. A data group is a document, not a class, so this vertex stands for it in the graph. Its position caps a shard at 5000 data groups (the CLI's SHARD constant).",
+      "required": [
+        "block_cid",
+        "position"
+      ],
+      "relationships": {},
+      "example": {
+        "block_cid": {
+          "/": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei"
+        },
+        "position": 0
+      },
+      "properties": {
+        "block_cid": {
+          "type": "object",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false,
+          "comment": "IPLD link to the data group document, a real block. In the CAR it is a link, so pinning the upload pins every data group; the Model stores its CID string."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4999,
+          "comment": "Zero-based place of this data group in its shard, so a shard holds at most 5000. Unique within the shard."
+        }
+      }
+    },
+    {
+      "type": "tabular_export",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "The root of one tables export: an upload's data as zstd-compressed column tables. Links to the upload it was built from by tabular_export_has_data_group_index and to its tables by tabular_export_has_tabular_export_table, in the Upload Tables data group. Replaces the CountyTables root that the CLI writes by hand (version 1, tables inline).",
+      "required": [
+        "merkle_cid",
+        "label",
+        "format_version",
+        "codec",
+        "part_size_bytes"
+      ],
+      "relationships": {},
+      "example": {
+        "merkle_cid": "bafkreighum6r2fujyo2ctvudg4erhrpqb3bi3nmobb2nxdkuu6yr2gkjsi",
+        "label": "CountyTables",
+        "format_version": "2",
+        "codec": "zstd",
+        "part_size_bytes": 1048576
+      },
+      "properties": {
+        "merkle_cid": {
+          "type": "string",
+          "format": "cid",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "comment": "Computed id of this export: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "CountyTables"
+          ],
+          "comment": "Always CountyTables, the name the CLI gives this format."
+        },
+        "format_version": {
+          "type": "string",
+          "enum": [
+            "2"
+          ],
+          "comment": "Export format version. 2 is this graph form; 1 is the CLI's hand-written root with the tables inline. A string so the Model can pin it."
+        },
+        "codec": {
+          "type": "string",
+          "enum": [
+            "zstd"
+          ],
+          "comment": "Compression of every part."
+        },
+        "part_size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "comment": "Largest size of one part before compression, in bytes."
+        }
+      }
+    },
+    {
+      "type": "tabular_export_table",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One table of a tabular_export, such as parcel or sales_history. Its parts are linked by tabular_export_table_has_tabular_export_part.",
+      "required": [
+        "merkle_cid",
+        "name",
+        "rows"
+      ],
+      "relationships": {},
+      "example": {
+        "merkle_cid": "bafkreiadg663fb2ej3kyiokz242op52qqw6jzfgiar573vxj5i63nefo24",
+        "name": "parcel",
+        "rows": 3
+      },
+      "properties": {
+        "merkle_cid": {
+          "type": "string",
+          "format": "cid",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "comment": "Computed id of this table: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "comment": "Table name, unique within its export."
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Total rows across all parts."
+        }
+      }
+    },
+    {
+      "type": "tabular_export_part",
+      "container_name": "upload",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One compressed part file of a tabular_export_table.",
+      "required": [
+        "block_cid",
+        "position",
+        "bytes",
+        "rows"
+      ],
+      "relationships": {},
+      "example": {
+        "block_cid": {
+          "/": "bafkreid3snd7x5ljcs4adug37m5gygwaydglol4x4x22am2kayfaa6ebey"
+        },
+        "position": 0,
+        "bytes": 1200,
+        "rows": 2
+      },
+      "properties": {
+        "block_cid": {
+          "type": "object",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false,
+          "comment": "IPLD link to the compressed part bytes, a real block. The Model stores its CID string."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Zero-based place of this part in its table; edges carry no order. Unique within the table."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "comment": "Size of the compressed part, in bytes."
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "comment": "Rows in this part."
+        }
+      }
+    },
+    {
+      "type": "county_reference",
+      "container_name": "configuration",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "A county, by its FIPS code: the anchor a county_configuration is written for. Named county_reference so it does not clash with the County data group.",
+      "required": [
+        "county_identifier"
+      ],
+      "relationships": {},
+      "example": {
+        "county_identifier": "12071"
+      },
+      "properties": {
+        "county_identifier": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$",
+          "comment": "Five-digit county FIPS code, such as 12071 for Lee County, Florida."
+        }
+      }
+    },
+    {
+      "type": "county_configuration",
+      "container_name": "configuration",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One version of the prepare and transform configuration of a county: the scripts the CLI ran. Uploaded on its own as a Configuration data group; the CID of that data group is what work.configuration and data_group_index.configuration hold. Its scripts are linked by county_configuration_has_script, its county by county_reference_has_county_configuration.",
+      "required": [
+        "merkle_cid",
+        "configuration_identifier",
+        "configuration_date"
+      ],
+      "relationships": {},
+      "example": {
+        "merkle_cid": "bafkreifdpr7weqvjsxuyntqxd6u27rdzrepdmljjc6x6hkts3hfitqefji",
+        "configuration_identifier": "states/FL/Lee",
+        "configuration_date": "2026-12-23T15:00:00Z",
+        "description": "Lee County prepare and transform"
+      },
+      "properties": {
+        "merkle_cid": {
+          "type": "string",
+          "format": "cid",
+          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+          "comment": "Computed id of this configuration: the raw CID of the canonical JSON of its class, its other properties and its scripts (path and block_cid, ordered by path), exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block. Changing any script gives a new id."
+        },
+        "configuration_identifier": {
+          "type": "string",
+          "pattern": "^states/[A-Z]{2}/[A-Za-z0-9_.-]+$",
+          "comment": "Where the configuration lives in the configurations repository, such as states/FL/Lee."
+        },
+        "configuration_date": {
+          "type": "string",
+          "format": "date-time",
+          "comment": "When this version was made: the commit time of the configuration, or the time given to the CLI."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "comment": "Free text about this version.",
+          "optional": true
+        }
+      }
+    },
+    {
+      "type": "script",
+      "container_name": "configuration",
+      "is_deprecated": false,
+      "deprecated_properties": {},
+      "description": "One file of a county_configuration, such as a prepare or transform script.",
+      "required": [
+        "block_cid",
+        "path"
+      ],
+      "relationships": {},
+      "example": {
+        "block_cid": {
+          "/": "bafkreidjbwl7ktrnz5uvgdwmhpvacrps2dtuzbdiebrpmvthd6eainzsbm"
+        },
+        "path": "transforms/county/handler.js"
+      },
+      "properties": {
+        "block_cid": {
+          "type": "object",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false,
+          "comment": "IPLD link to the file, a UnixFS file of its bytes. The Model stores its CID string."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$",
+          "comment": "Path of the file inside the county folder (states/<ST>/<County>/), such as manifest.yaml or transforms/county/handler.js. ASCII; no segment starts with a dot, so no . or .. segments."
+        }
+      }
     }
   ],
   "tags": [
@@ -26245,7 +26631,16 @@
         "geometry",
         "tax_jurisdiction",
         "work",
-        "source_document"
+        "source_document",
+        "data_group_index",
+        "data_group_index_shard",
+        "data_group_reference",
+        "tabular_export",
+        "tabular_export_table",
+        "tabular_export_part",
+        "county_reference",
+        "county_configuration",
+        "script"
       ]
     }
   ],
@@ -30503,6 +30898,136 @@
         "source_http_request_has_source_document",
         "work_has_source_document"
       ]
+    },
+    {
+      "label": "Upload",
+      "source_link": false,
+      "relationships": [
+        {
+          "type": "relationship",
+          "from": "data_group_index",
+          "to": "data_group_index_shard",
+          "relationship_type": "data_group_index_has_data_group_index_shard"
+        },
+        {
+          "type": "relationship",
+          "from": "data_group_index_shard",
+          "to": "data_group_reference",
+          "relationship_type": "data_group_index_shard_has_data_group_reference"
+        }
+      ],
+      "required": [
+        "data_group_index_has_data_group_index_shard",
+        "data_group_index_shard_has_data_group_reference"
+      ],
+      "one_to_many_relationships": [
+        "data_group_index_has_data_group_index_shard",
+        "data_group_index_shard_has_data_group_reference"
+      ],
+      "example": {
+        "label": "Upload",
+        "relationships": {
+          "data_group_index_has_data_group_index_shard": [
+            {
+              "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+            }
+          ],
+          "data_group_index_shard_has_data_group_reference": [
+            {
+              "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Upload Tables",
+      "source_link": false,
+      "relationships": [
+        {
+          "type": "relationship",
+          "from": "tabular_export",
+          "to": "data_group_index",
+          "relationship_type": "tabular_export_has_data_group_index"
+        },
+        {
+          "type": "relationship",
+          "from": "tabular_export",
+          "to": "tabular_export_table",
+          "relationship_type": "tabular_export_has_tabular_export_table"
+        },
+        {
+          "type": "relationship",
+          "from": "tabular_export_table",
+          "to": "tabular_export_part",
+          "relationship_type": "tabular_export_table_has_tabular_export_part"
+        }
+      ],
+      "required": [
+        "tabular_export_has_data_group_index",
+        "tabular_export_has_tabular_export_table",
+        "tabular_export_table_has_tabular_export_part"
+      ],
+      "one_to_many_relationships": [
+        "tabular_export_has_tabular_export_table",
+        "tabular_export_table_has_tabular_export_part"
+      ],
+      "example": {
+        "label": "Upload Tables",
+        "relationships": {
+          "tabular_export_has_data_group_index": {
+            "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+          },
+          "tabular_export_has_tabular_export_table": [
+            {
+              "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+            }
+          ],
+          "tabular_export_table_has_tabular_export_part": [
+            {
+              "/": "bafkreifvrvlob5uulheto2xk7i2nlzwmcktz4azqabwxjin374hx4xlcqy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Configuration",
+      "source_link": false,
+      "relationships": [
+        {
+          "type": "relationship",
+          "from": "county_reference",
+          "to": "county_configuration",
+          "relationship_type": "county_reference_has_county_configuration"
+        },
+        {
+          "type": "relationship",
+          "from": "county_configuration",
+          "to": "script",
+          "relationship_type": "county_configuration_has_script"
+        }
+      ],
+      "required": [
+        "county_reference_has_county_configuration",
+        "county_configuration_has_script"
+      ],
+      "one_to_many_relationships": [
+        "county_configuration_has_script"
+      ],
+      "example": {
+        "label": "Configuration",
+        "relationships": {
+          "county_reference_has_county_configuration": {
+            "/": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei"
+          },
+          "county_configuration_has_script": [
+            {
+              "/": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei"
+            }
+          ]
+        }
+      }
     }
   ],
   "common_patterns": [

@@ -179,7 +179,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     expect(addrSchema.properties.county_name.enum).toContain('Pima');
   });
 
-  it('allows only Seed to omit source links and validates published links and examples', async () => {
+  it('allows only Seed and source_link: false groups to omit source links and validates published links and examples', async () => {
     const lexicon = JSON.parse(await fs.readFile('src/data/lexicon.json', 'utf8'));
     const pinned = new Map<string, string>();
     const { manifest } = await generateAndPinLexicon(lexicon, {
@@ -226,8 +226,14 @@ describe('scripts/publish-ipfs.mjs', () => {
       const key = group.label.replace(/\s+/g, '_');
       const schema = read(key);
       const { properties, required } = schema.properties.relationships;
-      expect(properties[source].items.cid, key).toBe(manifest[linkKey].ipfsCid);
       const validate = ajv.compile(schema);
+      if (group.source_link === false) {
+        // Upload describes no source document: it cannot carry the link at all.
+        expect(properties[source], key).toBeUndefined();
+        if (group.example) expect(validate(read(`${key}_example`)), key).toBe(true);
+        continue;
+      }
+      expect(properties[source].items.cid, key).toBe(manifest[linkKey].ipfsCid);
       const relationships = Object.fromEntries(
         required.map((name: string) => [name, properties[name].items ? [ref] : ref])
       );

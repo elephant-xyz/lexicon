@@ -155,6 +155,9 @@ function mapLexiconTypeToJSONSchema(property) {
         if (property.minItems !== undefined) {
           schema.minItems = property.minItems;
         }
+        if (property.maxItems !== undefined) {
+          schema.maxItems = property.maxItems;
+        }
         break;
       default:
         schema.type = 'string';
@@ -502,13 +505,25 @@ export function generateJSONSchemaForDataGroup(
     }
   }
 
-  if (dataGroup.label !== 'Seed' && !requiredRelationships.includes(SOURCE_LINK)) {
+  // A group with source_link: false (such as Upload) describes no source document.
+  const needsSource = dataGroup.label !== 'Seed' && dataGroup.source_link !== false;
+  if (
+    dataGroup.source_link === false &&
+    (dataGroup.relationships ?? []).some(rel => rel.relationship_type === SOURCE_LINK)
+  ) {
+    throw new Error(
+      `Data group "${dataGroup.label}" has source_link: false but defines "${SOURCE_LINK}"`
+    );
+  }
+  if (needsSource && !requiredRelationships.includes(SOURCE_LINK)) {
     throw new Error(`Data group "${dataGroup.label}" must require "${SOURCE_LINK}"`);
   }
 
   // Check the emitted property as well as its declaration. An untagged endpoint can drop a link.
   const source = relationshipProperties[SOURCE_LINK];
-  const declaration = dataGroup.relationships.find(rel => rel.relationship_type === SOURCE_LINK);
+  const declaration = (dataGroup.relationships ?? []).find(
+    rel => rel.relationship_type === SOURCE_LINK
+  );
   if (
     (source || declaration) &&
     (!source?.items ||

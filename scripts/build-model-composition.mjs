@@ -18,7 +18,7 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:7fa045a2d90969656d3301eae83948f9715ae6422b81f54cfd9631076dd0c2b4';
+  'sha256:1dd460de641238c67810bc5a846f7c2265fec130a93508318c72caefa062dfda';
 export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =
@@ -427,6 +427,7 @@ function selectClasses(classes, choiceDocument) {
 }
 
 function buildVertex(classObject, omissions) {
+  const original = classObject;
   // Contract 1.1 stores the CID string of an IPLD link as a scalar.
   if (classObject.type === 'source_document') {
     classObject = structuredClone(classObject);
@@ -442,6 +443,22 @@ function buildVertex(classObject, omissions) {
       class: classObject.type,
       property: 'content',
       from: 'tar.gz IPLD link',
+      to: 'string/cid',
+    });
+  }
+  // Likewise a property that is only an IPLD link ({"/": cid}, such as block_cid) is stored as
+  // the CID string it names, so the Model keeps it, and it can be the vertex's identity.
+  for (const [name, spec] of Object.entries(classObject.properties ?? {})) {
+    const keys = Object.keys(spec?.properties ?? {});
+    if (spec?.type !== 'object' || keys.length !== 1 || keys[0] !== '/') continue;
+    if (classObject === original) classObject = structuredClone(classObject);
+    const { comment } = spec;
+    classObject.properties[name] = { ...spec.properties['/'], comment };
+    delete classObject.properties[name].required;
+    omissions.typeMappings.push({
+      class: classObject.type,
+      property: name,
+      from: 'IPLD link',
       to: 'string/cid',
     });
   }

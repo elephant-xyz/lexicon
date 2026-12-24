@@ -245,7 +245,7 @@ describe('Model composition of the Elephant lexicon', () => {
     }
   });
 
-  it('keeps every installed definition and adds source_http_request, work, and source_document plus their relationships', () => {
+  it('keeps every installed definition and adds source_http_request, work, source_document, the upload and the configuration classes plus their relationships', () => {
     expect(built.compatibility.baseline).toMatchObject({
       digest: ACTIVE_EXTENSION_DIGEST,
       vertices: 213,
@@ -254,17 +254,26 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.candidate).toEqual({
       baseReleaseId: BASE_RELEASE_ID,
       baseReleaseDigest: BASE_RELEASE_DIGEST,
-      vertices: 218,
-      relationships: 582,
+      vertices: 227,
+      relationships: 589,
     });
     expect(built.compatibility.delta.addedVertices).toEqual([
+      'county_configuration',
+      'county_reference',
+      'data_group_index',
+      'data_group_index_shard',
+      'data_group_reference',
       'location',
       'normalized_address',
+      'script',
       'source_document',
       'source_http_request',
+      'tabular_export',
+      'tabular_export_part',
+      'tabular_export_table',
       'work',
     ]);
-    expect(built.compatibility.delta.addedRelationships).toHaveLength(290);
+    expect(built.compatibility.delta.addedRelationships).toHaveLength(297);
     expect(built.compatibility.delta.removedVertices).toEqual([]);
     expect(built.compatibility.delta.removedRelationships).toEqual([]);
     expect(built.compatibility.delta.changedVertices).toEqual([]);
@@ -276,10 +285,10 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(built.compatibility.model).toMatchObject({
       governanceBaseReleaseId: 'rel-30b456730cd6ee29',
       compilationStatus: 'UNVERIFIED_PENDING_RECOMPILE',
-      sourceDigest: 'sha256:9d0d1eb5c823e625f66ead33a2dde1642afa48ff28ee8c1c0a93f8b24ea12f36',
-      sourceByteLength: 1221676,
-      candidateDigest: 'sha256:2a259cbb4a363d97e565e86e4bbe956aad9634c3c31b8feb2bdaab30b427c9c2',
-      plannedReleaseId: 'rel-2a259cbb4a363d97',
+      sourceDigest: 'sha256:2211868b084614041ff8f1e21fbf79f4d108901ddcbc4d85acf793050569ffbf',
+      sourceByteLength: 1244203,
+      candidateDigest: 'sha256:c9982a5e9ebd8349a97c27381f008a535910a0c2053d171e84cbd7d10de689d0',
+      plannedReleaseId: 'rel-c9982a5e9ebd8349',
       compiledDigest: COMPILED_DIGEST,
       compiledByteLength: null,
       dependencyLockDigest: DEPENDENCY_LOCK_DIGEST,
@@ -376,5 +385,66 @@ describe('Model composition of the Elephant lexicon', () => {
     expect(() => buildModelComposition({ ...sources, lexicon })).toThrow(
       /property_document_link has conflicting endpoints/
     );
+  });
+
+  it('keeps every upload property, an id property and pinned format versions', () => {
+    const upload = [
+      'data_group_index',
+      'data_group_index_shard',
+      'data_group_reference',
+      'tabular_export',
+      'tabular_export_table',
+      'tabular_export_part',
+      'county_reference',
+      'county_configuration',
+      'script',
+    ];
+    const dropped = (built.omissions as any).droppedProperties.concat(
+      (built.omissions as any).droppedConstraints
+    );
+    for (const type of upload) {
+      expect(
+        dropped.filter((item: any) => item.class === type),
+        type
+      ).toEqual([]);
+      // contentHash identity: the id keeps two uploads from merging into one vertex.
+      const id = ['data_group_reference', 'tabular_export_part', 'script'].includes(type)
+        ? 'block_cid'
+        : type === 'county_reference'
+          ? 'county_identifier'
+          : 'merkle_cid';
+      expect(properties(type)[id], type).toMatchObject({ type: 'string', required: true });
+    }
+    expect(properties('data_group_index').format_version.enum).toEqual(['3']);
+    expect(properties('tabular_export').format_version.enum).toEqual(['2']);
+    expect(properties('data_group_reference').position.maximum).toBe(4999);
+    // The configuration hash rides on work and on the index, optional for older data.
+    expect(properties('work').configuration).toMatchObject({ type: 'string' });
+    expect(properties('work').configuration.required).not.toBe(true);
+    expect(properties('data_group_index').configuration.required).not.toBe(true);
+    expect(relationship('county_configuration_has_script')).toMatchObject({
+      from: 'county_configuration',
+      to: 'script',
+    });
+    expect(relationship('county_reference_has_county_configuration')).toMatchObject({
+      from: 'county_reference',
+      to: 'county_configuration',
+    });
+    expect(relationship('data_group_index_has_data_group_index_shard')).toMatchObject({
+      from: 'data_group_index',
+      to: 'data_group_index_shard',
+    });
+    expect(relationship('data_group_index_shard_has_data_group_reference')).toMatchObject({
+      from: 'data_group_index_shard',
+      to: 'data_group_reference',
+    });
+    expect(relationship('tabular_export_has_data_group_index')).toMatchObject({
+      from: 'tabular_export',
+      to: 'data_group_index',
+    });
+    expect(relationship('tabular_export_table_has_tabular_export_part')).toMatchObject({
+      from: 'tabular_export_table',
+      to: 'tabular_export_part',
+    });
   });
 });

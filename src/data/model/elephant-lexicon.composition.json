@@ -55,6 +55,8 @@
       "contact_relation",
       "contract",
       "correspondence",
+      "county_configuration",
+      "county_reference",
       "credit",
       "credit_comment",
       "credit_error_message",
@@ -72,6 +74,9 @@
       "credit_trade_reference",
       "custom_field",
       "customer_contact",
+      "data_group_index",
+      "data_group_index_shard",
+      "data_group_reference",
       "data_source",
       "declaration",
       "deed",
@@ -190,6 +195,7 @@
       "saved_property",
       "saved_search",
       "school",
+      "script",
       "section",
       "service",
       "session",
@@ -209,6 +215,9 @@
       "subdivision",
       "subscription",
       "subscription_filter",
+      "tabular_export",
+      "tabular_export_part",
+      "tabular_export_table",
       "tag",
       "task",
       "task_member",
@@ -325,6 +334,8 @@
       "correspondence__from_person",
       "correspondence__has_communication_method",
       "correspondence__to_person",
+      "county_configuration_has_script",
+      "county_reference_has_county_configuration",
       "credit__has_credit_bureau",
       "credit__has_credit_consumer_referral",
       "credit__has_credit_file",
@@ -387,6 +398,8 @@
       "customer_contact__has_property",
       "customer_contact__has_thread",
       "customer_contact__interacted_with_bot",
+      "data_group_index_has_data_group_index_shard",
+      "data_group_index_shard_has_data_group_reference",
       "data_source__has_asset",
       "data_source__has_bot",
       "data_source__has_communication",
@@ -750,6 +763,9 @@
       "subscription__subscribed_person",
       "subscription__subscribed_person_transaction",
       "subscription_filter__has_graph_entity",
+      "tabular_export_has_data_group_index",
+      "tabular_export_has_tabular_export_table",
+      "tabular_export_table_has_tabular_export_part",
       "task__has_dependency__member",
       "task__has_dependency__task",
       "task__has_dependency__ticket",
@@ -822,7 +838,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:7fa045a2d90969656d3301eae83948f9715ae6422b81f54cfd9631076dd0c2b4"
+        "digest": "sha256:1dd460de641238c67810bc5a846f7c2265fec130a93508318c72caefa062dfda"
       }
     ],
     "topVertex": {
@@ -3497,6 +3513,84 @@
       }
     },
     {
+      "definitionId": "county_configuration",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "county_configuration",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "county_configuration"
+        },
+        "properties": {
+          "configuration_date": {
+            "type": "string",
+            "comment": "When this version was made: the commit time of the configuration, or the time given to the CLI.",
+            "format": "date-time",
+            "required": true
+          },
+          "configuration_identifier": {
+            "type": "string",
+            "pattern": "^states/[A-Z]{2}/[A-Za-z0-9_.-]+$",
+            "comment": "Where the configuration lives in the configurations repository, such as states/FL/Lee.",
+            "required": true
+          },
+          "description": {
+            "type": "string",
+            "comment": "Free text about this version.",
+            "nullable": true
+          },
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this configuration: the raw CID of the canonical JSON of its class, its other properties and its scripts (path and block_cid, ordered by path), exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block. Changing any script gives a new id.",
+            "format": "cid",
+            "required": true
+          }
+        },
+        "required": [
+          "configuration_date",
+          "configuration_identifier",
+          "merkle_cid"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One version of the prepare and transform configuration of a county: the scripts the CLI ran. Uploaded on its own as a Configuration data group; the CID of that data group is what work.configuration and data_group_index.configuration hold. Its scripts are linked by county_configuration_has_script, its county by county_reference_has_county_configuration."
+      }
+    },
+    {
+      "definitionId": "county_reference",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "county_reference",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "county_reference"
+        },
+        "properties": {
+          "county_identifier": {
+            "type": "string",
+            "pattern": "^[0-9]{5}$",
+            "comment": "Five-digit county FIPS code, such as 12071 for Lee County, Florida.",
+            "required": true
+          }
+        },
+        "required": [
+          "county_identifier"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "A county, by its FIPS code: the anchor a county_configuration is written for. Named county_reference so it does not clash with the County data group."
+      }
+    },
+    {
       "definitionId": "credit",
       "body": {
         "schemaVersion": "1.1",
@@ -4810,6 +4904,150 @@
           "strategy": "contentHash"
         },
         "indexes": {}
+      }
+    },
+    {
+      "definitionId": "data_group_index",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "data_group_index",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "data_group_index"
+        },
+        "properties": {
+          "configuration": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the Configuration data group (the uploaded county_configuration and its scripts) that produced every data group of this upload. Optional: data produced before configurations were uploaded has none.",
+            "format": "cid"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "comment": "Number of data groups reachable through the shards.",
+            "required": true
+          },
+          "format_version": {
+            "type": "string",
+            "enum": [
+              "3"
+            ],
+            "comment": "Index format version. 3 is this graph form; 2 is the CLI's hand-written root with the shard links inline. A string so the Model can pin it.",
+            "required": true
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "DataGroupIndex"
+            ],
+            "comment": "Always DataGroupIndex.",
+            "required": true
+          },
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this index: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
+          "schema": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the data group schema that every data group in this upload follows.",
+            "format": "cid",
+            "required": true
+          }
+        },
+        "required": [
+          "count",
+          "format_version",
+          "label",
+          "merkle_cid",
+          "schema"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "The root of one upload: how many data groups it holds and the one data group schema they all follow. Its shards are linked by data_group_index_has_data_group_index_shard in the Upload data group. Its configuration holds the CID of the Configuration data group it was produced with. Replaces the DataGroupIndex root that the CLI writes by hand (version 2, shard links inline)."
+      }
+    },
+    {
+      "definitionId": "data_group_index_shard",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "data_group_index_shard",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "data_group_index_shard"
+        },
+        "properties": {
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this shard: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "comment": "Zero-based place of this shard in its index; edges carry no order. Unique within the index.",
+            "required": true
+          }
+        },
+        "required": [
+          "merkle_cid",
+          "position"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One shard of a data_group_index: a block of at most 5000 data groups, linked by data_group_index_shard_has_data_group_reference. Replaces the {\"groups\": [...]} block of the CLI."
+      }
+    },
+    {
+      "definitionId": "data_group_reference",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "data_group_reference",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "data_group_reference"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "IPLD link to the data group document, a real block. In the CAR it is a link, so pinning the upload pins every data group; the Model stores its CID string.",
+            "format": "cid",
+            "required": true
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4999,
+            "comment": "Zero-based place of this data group in its shard, so a shard holds at most 5000. Unique within the shard.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "position"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One data group of an upload, by its CID. A data group is a document, not a class, so this vertex stands for it in the graph. Its position caps a shard at 5000 data groups (the CLI's SHARD constant)."
       }
     },
     {
@@ -16479,6 +16717,44 @@
       }
     },
     {
+      "definitionId": "script",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "script",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "script"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "IPLD link to the file, a UnixFS file of its bytes. The Model stores its CID string.",
+            "format": "cid",
+            "required": true
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$",
+            "comment": "Path of the file inside the county folder (states/<ST>/<County>/), such as manifest.yaml or transforms/county/handler.js. ASCII; no segment starts with a dot, so no . or .. segments.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "path"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One file of a county_configuration, such as a prepare or transform script."
+      }
+    },
+    {
       "definitionId": "section",
       "body": {
         "schemaVersion": "1.1",
@@ -18278,6 +18554,165 @@
       }
     },
     {
+      "definitionId": "tabular_export",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "tabular_export",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "tabular_export"
+        },
+        "properties": {
+          "codec": {
+            "type": "string",
+            "enum": [
+              "zstd"
+            ],
+            "comment": "Compression of every part.",
+            "required": true
+          },
+          "format_version": {
+            "type": "string",
+            "enum": [
+              "2"
+            ],
+            "comment": "Export format version. 2 is this graph form; 1 is the CLI's hand-written root with the tables inline. A string so the Model can pin it.",
+            "required": true
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "CountyTables"
+            ],
+            "comment": "Always CountyTables, the name the CLI gives this format.",
+            "required": true
+          },
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this export: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
+          "part_size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "comment": "Largest size of one part before compression, in bytes.",
+            "required": true
+          }
+        },
+        "required": [
+          "codec",
+          "format_version",
+          "label",
+          "merkle_cid",
+          "part_size_bytes"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "The root of one tables export: an upload's data as zstd-compressed column tables. Links to the upload it was built from by tabular_export_has_data_group_index and to its tables by tabular_export_has_tabular_export_table, in the Upload Tables data group. Replaces the CountyTables root that the CLI writes by hand (version 1, tables inline)."
+      }
+    },
+    {
+      "definitionId": "tabular_export_part",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "tabular_export_part",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "tabular_export_part"
+        },
+        "properties": {
+          "block_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "IPLD link to the compressed part bytes, a real block. The Model stores its CID string.",
+            "format": "cid",
+            "required": true
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "comment": "Size of the compressed part, in bytes.",
+            "required": true
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "comment": "Zero-based place of this part in its table; edges carry no order. Unique within the table.",
+            "required": true
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "comment": "Rows in this part.",
+            "required": true
+          }
+        },
+        "required": [
+          "block_cid",
+          "bytes",
+          "position",
+          "rows"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One compressed part file of a tabular_export_table."
+      }
+    },
+    {
+      "definitionId": "tabular_export_table",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "vertex",
+        "name": "tabular_export_table",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "vertices",
+          "type": "tabular_export_table"
+        },
+        "properties": {
+          "merkle_cid": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "Computed id of this table: the raw CID of the canonical JSON of its class, its other properties and its children's ids in order, exactly as scripts/upload-merkle-cid.mjs computes it (test vector: tests/fixtures/upload-merkle-cid.json). It is not the CID of a block in the CAR. Equal content gives the same id, so two uploads never merge into one vertex.",
+            "format": "cid",
+            "required": true
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "comment": "Table name, unique within its export.",
+            "required": true
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "comment": "Total rows across all parts.",
+            "required": true
+          }
+        },
+        "required": [
+          "merkle_cid",
+          "name",
+          "rows"
+        ],
+        "identity": {
+          "strategy": "contentHash"
+        },
+        "indexes": {},
+        "description": "One table of a tabular_export, such as parcel or sales_history. Its parts are linked by tabular_export_table_has_tabular_export_part."
+      }
+    },
+    {
       "definitionId": "tag",
       "body": {
         "schemaVersion": "1.1",
@@ -19889,6 +20324,11 @@
           "type": "work"
         },
         "properties": {
+          "configuration": {
+            "type": "string",
+            "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+            "comment": "CID of the Configuration data group (the uploaded county_configuration and its scripts) that transformed this ledger's source document. Optional: data produced before configurations were uploaded has none."
+          },
           "source_document": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
@@ -22279,6 +22719,56 @@
       }
     },
     {
+      "definitionId": "county_configuration_has_script",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "county_configuration_has_script",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "county_configuration_has_script"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "county_configuration"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "script"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Configuration)."
+      }
+    },
+    {
+      "definitionId": "county_reference_has_county_configuration",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "county_reference_has_county_configuration",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "county_reference_has_county_configuration"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "county_reference"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "county_configuration"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Configuration)."
+      }
+    },
+    {
       "definitionId": "credit__has_credit_bureau",
       "body": {
         "schemaVersion": "1.1",
@@ -23843,6 +24333,56 @@
         },
         "cardinality": "unspecified",
         "description": "Indicates the bot involved in the customer contact if it was initiated by or occurred within a conversation with an assistant."
+      }
+    },
+    {
+      "definitionId": "data_group_index_has_data_group_index_shard",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "data_group_index_has_data_group_index_shard",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "data_group_index_has_data_group_index_shard"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "data_group_index"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "data_group_index_shard"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload)."
+      }
+    },
+    {
+      "definitionId": "data_group_index_shard_has_data_group_reference",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "data_group_index_shard_has_data_group_reference",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "data_group_index_shard_has_data_group_reference"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "data_group_index_shard"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "data_group_reference"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload)."
       }
     },
     {
@@ -32985,6 +33525,81 @@
         },
         "cardinality": "unspecified",
         "description": "The 'has_graph_entity' property establishes a relationship between an invocation and a specific entity within a graph structure. This link can be used to represent the influence or impact of the invocation on various nodes or entities within a system's graph architecture"
+      }
+    },
+    {
+      "definitionId": "tabular_export_has_data_group_index",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "tabular_export_has_data_group_index",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "tabular_export_has_data_group_index"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "tabular_export"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "data_group_index"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload Tables)."
+      }
+    },
+    {
+      "definitionId": "tabular_export_has_tabular_export_table",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "tabular_export_has_tabular_export_table",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "tabular_export_has_tabular_export_table"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "tabular_export"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "tabular_export_table"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload Tables)."
+      }
+    },
+    {
+      "definitionId": "tabular_export_table_has_tabular_export_part",
+      "body": {
+        "schemaVersion": "1.1",
+        "kind": "relationship",
+        "name": "tabular_export_table_has_tabular_export_part",
+        "source": {
+          "sourceAlias": "elephant-lexicon",
+          "collection": "edges",
+          "type": "tabular_export_table_has_tabular_export_part"
+        },
+        "properties": {},
+        "required": [],
+        "from": {
+          "scope": "local",
+          "definitionId": "tabular_export_table"
+        },
+        "to": {
+          "scope": "local",
+          "definitionId": "tabular_export_part"
+        },
+        "cardinality": "unspecified",
+        "description": "Elephant data-group relationship (Upload Tables)."
       }
     },
     {
