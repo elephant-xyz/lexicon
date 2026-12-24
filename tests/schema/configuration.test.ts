@@ -45,9 +45,27 @@ describe('configuration classes', () => {
 
   it('give each script its file CID and path', () => {
     const validate = validator('script');
-    expect(validate({ block_cid: CID, path: 'states/FL/Lee/transform.js' })).toBe(true);
-    expect(validate({ block_cid: CID, path: '' })).toBe(false);
-    expect(validate({ block_cid: 'not-a-cid', path: 'a.js' })).toBe(false);
+    const file = { '/': CID };
+    expect(validate({ block_cid: file, path: 'transforms/county/handler.js' })).toBe(true);
+    expect(validate({ block_cid: file, path: 'manifest.yaml' })).toBe(true);
+    expect(validate({ block_cid: file, path: 'a' })).toBe(true);
+    expect(validate({ block_cid: CID, path: 'a.js' })).toBe(false);
+    expect(validate({ block_cid: { '/': 'not-a-cid' }, path: 'a.js' })).toBe(false);
+    // Inside the county folder, ASCII, and no ., .. or empty segment.
+    for (const path of [
+      '',
+      '/a.js',
+      'a/',
+      'a//b',
+      '../a.js',
+      'a/../b',
+      './a',
+      '.hidden',
+      'a\\b',
+      'é.js',
+    ]) {
+      expect(validate({ block_cid: file, path }), path).toBe(false);
+    }
   });
 
   it('let work and the upload index carry the configuration CID, optionally', () => {

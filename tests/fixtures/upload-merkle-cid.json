@@ -4,21 +4,27 @@
     "ref_a": {
       "class": "data_group_reference",
       "record": {
-        "block_cid": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei",
+        "block_cid": {
+          "/": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei"
+        },
         "position": 0
       }
     },
     "ref_b": {
       "class": "data_group_reference",
       "record": {
-        "block_cid": "bafkreicjnsultzl5dhgsca3dyuwwvkr5idp6jj5wm5umguj2u5msg2buga",
+        "block_cid": {
+          "/": "bafkreicjnsultzl5dhgsca3dyuwwvkr5idp6jj5wm5umguj2u5msg2buga"
+        },
         "position": 1
       }
     },
     "ref_c": {
       "class": "data_group_reference",
       "record": {
-        "block_cid": "bafkreibvy73gyrfbnddqusgz5muwlwtsnikc32qzlov3cmcwc2cojhsuty",
+        "block_cid": {
+          "/": "bafkreibvy73gyrfbnddqusgz5muwlwtsnikc32qzlov3cmcwc2cojhsuty"
+        },
         "position": 0
       }
     },
@@ -64,7 +70,9 @@
     "part_parcel_0": {
       "class": "tabular_export_part",
       "record": {
-        "block_cid": "bafkreid3snd7x5ljcs4adug37m5gygwaydglol4x4x22am2kayfaa6ebey",
+        "block_cid": {
+          "/": "bafkreid3snd7x5ljcs4adug37m5gygwaydglol4x4x22am2kayfaa6ebey"
+        },
         "position": 0,
         "bytes": 1200,
         "rows": 2
@@ -73,7 +81,9 @@
     "part_parcel_1": {
       "class": "tabular_export_part",
       "record": {
-        "block_cid": "bafkreieynnrjjk7rv57al3wjomeu3okfpyomkrsc5fhczjfewva7ophyii",
+        "block_cid": {
+          "/": "bafkreieynnrjjk7rv57al3wjomeu3okfpyomkrsc5fhczjfewva7ophyii"
+        },
         "position": 1,
         "bytes": 600,
         "rows": 1
@@ -82,7 +92,9 @@
     "part_sales_0": {
       "class": "tabular_export_part",
       "record": {
-        "block_cid": "bafkreier5ctbxytyq65jty6p7mllvgjp2jkxciqnbzh45fh7ynx3utz7bu",
+        "block_cid": {
+          "/": "bafkreier5ctbxytyq65jty6p7mllvgjp2jkxciqnbzh45fh7ynx3utz7bu"
+        },
         "position": 0,
         "bytes": 900,
         "rows": 4
@@ -132,15 +144,19 @@
     "script_transform": {
       "class": "script",
       "record": {
-        "block_cid": "bafkreidjbwl7ktrnz5uvgdwmhpvacrps2dtuzbdiebrpmvthd6eainzsbm",
-        "path": "states/FL/Lee/transform.js"
+        "block_cid": {
+          "/": "bafkreidjbwl7ktrnz5uvgdwmhpvacrps2dtuzbdiebrpmvthd6eainzsbm"
+        },
+        "path": "transforms/county/handler.js"
       }
     },
     "script_prepare": {
       "class": "script",
       "record": {
-        "block_cid": "bafkreieprgp6e5lv6osabvtrhds7azo7sx6wlcgbuw4xuyzp66a4ivnhvu",
-        "path": "states/FL/Lee/prepare.yaml"
+        "block_cid": {
+          "/": "bafkreieprgp6e5lv6osabvtrhds7azo7sx6wlcgbuw4xuyzp66a4ivnhvu"
+        },
+        "path": "sources/lee/prepare/handler.js"
       }
     },
     "configuration": {
@@ -165,6 +181,6 @@
     "table_parcel": "bafkreiadg663fb2ej3kyiokz242op52qqw6jzfgiar573vxj5i63nefo24",
     "table_sales": "bafkreie4hh65lpllutg26wwu2n52iomnjrqjln3atdbosp4zcrs36xmr5i",
     "export": "bafkreighum6r2fujyo2ctvudg4erhrpqb3bi3nmobb2nxdkuu6yr2gkjsi",
-    "configuration": "bafkreifmyzc4ulinftf63bm3oq5vs6dfm76bscyr3e43lw5lqd4bu47zpu"
+    "configuration": "bafkreifdpr7weqvjsxuyntqxd6u27rdzrepdmljjc6x6hkts3hfitqefji"
   }
 }

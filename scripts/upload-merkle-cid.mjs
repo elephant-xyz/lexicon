@@ -17,9 +17,13 @@
  *     "children": { "<relationship_type>": "<child id>" | ["<child id>", ...] }
  *   }
  *
- * - A child id is the child's merkle_cid, or its block_cid when the child is a
- *   data_group_reference or a tabular_export_part. A script child is {"block_cid", "path"}, so the
- *   same file at two paths stays two children.
+ * - A child id is the child's merkle_cid, or the CID string of its block_cid link ({"/": cid})
+ *   when the child is a data_group_reference or a tabular_export_part. A script child is
+ *   {"block_cid": <CID string>, "path"}, so the same file at two paths stays two children.
+ * - A property whose value is null is left out, so an absent and a null optional property give
+ *   the same id.
+ * - `name` and `path` are ASCII (the lexicon patterns say so), so sorting by UTF-16 code unit, by
+ *   code point and by UTF-8 byte all agree.
  * - The children of each relationship are listed in the order given in UPLOAD_MERKLE_CHILDREN:
  *   by `position` (which must run 0, 1, 2, ... with no gap or repeat), or by `name` or `path` (which
  *   must be unique), never in the order the producer happened to hold them.
@@ -103,16 +107,31 @@ export function rawCid(text) {
   return `b${base32(Buffer.concat([Buffer.from([0x01, 0x55, 0x12, 0x20]), digest]))}`;
 }
 
+/** The CID a block_cid link names: {"/": "<cid>"} and nothing else. */
+function linkCid(value) {
+  const ok =
+    value !== null &&
+    typeof value === 'object' &&
+    Object.keys(value).length === 1 &&
+    typeof value['/'] === 'string';
+  return ok ? value['/'] : undefined;
+}
+
 function childId(target, child) {
-  const key = UPLOAD_BLOCK_CLASSES.includes(target) ? 'block_cid' : 'merkle_cid';
-  if (typeof child?.[key] !== 'string') {
-    throw new Error(`A ${target} child needs its ${key}`);
+  const block = UPLOAD_BLOCK_CLASSES.includes(target);
+  const id = block ? linkCid(child?.block_cid) : child?.merkle_cid;
+  if (typeof id !== 'string') {
+    throw new Error(
+      block
+        ? `A ${target} child needs a block_cid link {"/": cid}`
+        : `A ${target} child needs its merkle_cid`
+    );
   }
   if (target === 'script') {
     if (typeof child.path !== 'string') throw new Error('A script child needs its path');
-    return { block_cid: child.block_cid, path: child.path };
+    return { block_cid: id, path: child.path };
   }
-  return child[key];
+  return id;
 }
 
 function ordered(rule, list) {
@@ -138,7 +157,9 @@ function ordered(rule, list) {
 export function uploadMerklePreimage(className, record, children) {
   const rules = UPLOAD_MERKLE_CHILDREN[className];
   if (!rules) throw new Error(`${className} has no merkle_cid`);
-  const { merkle_cid: _ignored, ...properties } = record;
+  const properties = Object.fromEntries(
+    Object.entries(record).filter(([name, value]) => name !== 'merkle_cid' && value !== null)
+  );
   const linked = {};
   for (const rule of rules) {
     const value = children?.[rule.relationship];

@@ -838,7 +838,7 @@
         "repository": "https://github.com/elephant-xyz/lexicon",
         "revision": "45e0be8b8b0177ac55cfe0b86d11499d522aca1c",
         "path": "src/data/lexicon.json",
-        "digest": "sha256:0c38718b5f7c23f5af008d1d11b750021dcd5073f391d57148e94a68a1cddb74"
+        "digest": "sha256:1dd460de641238c67810bc5a846f7c2265fec130a93508318c72caefa062dfda"
       }
     ],
     "topVertex": {
@@ -5027,7 +5027,7 @@
           "block_cid": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "CID of the data group document: a real block, not a computed id.",
+            "comment": "IPLD link to the data group document, a real block. In the CAR it is a link, so pinning the upload pins every data group; the Model stores its CID string.",
             "format": "cid",
             "required": true
           },
@@ -16731,15 +16731,15 @@
           "block_cid": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "CID of the file's bytes: a real block, not a computed id.",
+            "comment": "IPLD link to the file, a UnixFS file of its bytes. The Model stores its CID string.",
             "format": "cid",
             "required": true
           },
           "path": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^[^/].*[^/]$",
-            "comment": "Path of the file in the configurations repository, unique within its configuration.",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$",
+            "comment": "Path of the file inside the county folder (states/<ST>/<County>/), such as manifest.yaml or transforms/county/handler.js. ASCII; no segment starts with a dot, so no . or .. segments.",
             "required": true
           }
         },
@@ -18632,7 +18632,7 @@
           "block_cid": {
             "type": "string",
             "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-            "comment": "CID of the compressed part bytes: a real block, not a computed id.",
+            "comment": "IPLD link to the compressed part bytes, a real block. The Model stores its CID string.",
             "format": "cid",
             "required": true
           },

@@ -58,12 +58,14 @@ describe('upload classes', () => {
   it('cap a shard at 5000 data groups through the reference position', () => {
     expect(cls('data_group_reference').properties.position.maximum).toBe(4999);
     const validate = validator('data_group_reference');
-    expect(validate({ block_cid: CID, position: 4999 })).toBe(true);
-    expect(validate({ block_cid: CID, position: -1 })).toBe(false);
+    expect(validate({ block_cid: { '/': CID }, position: 4999 })).toBe(true);
+    expect(validate({ block_cid: { '/': CID }, position: -1 })).toBe(false);
+    // block_cid is an IPLD link, so pinning the upload pins the data group; a bare string is refused.
+    expect(validate({ block_cid: CID, position: 0 })).toBe(false);
     // The class generator does not emit maximum for any class yet (school scores and
     // geometry bounds included), so only the Model enforces the cap. Pinned here so a
     // generator fix shows up as a deliberate change.
-    expect(validate({ block_cid: CID, position: 5000 })).toBe(true);
+    expect(validate({ block_cid: { '/': CID }, position: 5000 })).toBe(true);
   });
 
   it('pin the export label, format version and codec', () => {

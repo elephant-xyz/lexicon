@@ -43,7 +43,7 @@ describe('merkle_cid', () => {
     expect(preimage).toBe(
       JSON.stringify({
         children: {
-          data_group_index_shard_has_data_group_reference: [records.ref_c.record.block_cid],
+          data_group_index_shard_has_data_group_reference: [records.ref_c.record.block_cid['/']],
         },
         class: 'data_group_index_shard',
         properties: { position: 1 },
@@ -76,7 +76,7 @@ describe('merkle_cid', () => {
 
   it('refuses gaps, repeats, missing children and unknown relationships', () => {
     const rel = 'data_group_index_shard_has_data_group_reference';
-    const ref = (position: number) => ({ block_cid: rawCid(String(position)), position });
+    const ref = (position: number) => ({ block_cid: { '/': rawCid(String(position)) }, position });
     expect(() =>
       uploadMerkleCid('data_group_index_shard', { position: 0 }, { [rel]: [ref(1)] })
     ).toThrow(/positions must run/);
@@ -137,5 +137,29 @@ describe('merkle_cid', () => {
     expect(cls('data_group_index').example.merkle_cid).toBe(expected.index);
     expect(cls('tabular_export').example.merkle_cid).toBe(expected.export);
     expect(cls('county_configuration').example.merkle_cid).toBe(expected.configuration);
+  });
+});
+
+describe('merkle_cid rules from review', () => {
+  it('treats an absent and a null optional property alike', () => {
+    const config = records.configuration;
+    const children = childrenOf(config);
+    const { description: _, ...absent } = config.record as Record<string, unknown>;
+    const base = uploadMerkleCid(config.class, absent, children);
+    expect(uploadMerkleCid(config.class, { ...absent, description: null }, children)).toBe(base);
+    expect(uploadMerkleCid(config.class, config.record, children)).not.toBe(base);
+  });
+
+  it('needs a block_cid link, not a bare string', () => {
+    const rel = 'data_group_index_shard_has_data_group_reference';
+    expect(() =>
+      uploadMerkleCid(
+        'data_group_index_shard',
+        { position: 0 },
+        {
+          [rel]: [{ block_cid: rawCid('0'), position: 0 }],
+        }
+      )
+    ).toThrow(/block_cid link/);
   });
 });

@@ -26309,15 +26309,24 @@
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei",
+        "block_cid": {
+          "/": "bafkreifilgw376aevd5uvzq6mrle3lcd5oafdihsoc5gw73qp2jlha4kei"
+        },
         "position": 0
       },
       "properties": {
         "block_cid": {
-          "type": "string",
-          "format": "cid",
-          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "CID of the data group document: a real block, not a computed id."
+          "type": "object",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false,
+          "comment": "IPLD link to the data group document, a real block. In the CAR it is a link, so pinning the upload pins every data group; the Model stores its CID string."
         },
         "position": {
           "type": "integer",
@@ -26433,17 +26442,26 @@
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafkreid3snd7x5ljcs4adug37m5gygwaydglol4x4x22am2kayfaa6ebey",
+        "block_cid": {
+          "/": "bafkreid3snd7x5ljcs4adug37m5gygwaydglol4x4x22am2kayfaa6ebey"
+        },
         "position": 0,
         "bytes": 1200,
         "rows": 2
       },
       "properties": {
         "block_cid": {
-          "type": "string",
-          "format": "cid",
-          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "CID of the compressed part bytes: a real block, not a computed id."
+          "type": "object",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false,
+          "comment": "IPLD link to the compressed part bytes, a real block. The Model stores its CID string."
         },
         "position": {
           "type": "integer",
@@ -26496,7 +26514,7 @@
       ],
       "relationships": {},
       "example": {
-        "merkle_cid": "bafkreifmyzc4ulinftf63bm3oq5vs6dfm76bscyr3e43lw5lqd4bu47zpu",
+        "merkle_cid": "bafkreifdpr7weqvjsxuyntqxd6u27rdzrepdmljjc6x6hkts3hfitqefji",
         "configuration_identifier": "states/FL/Lee",
         "configuration_date": "2026-12-23T15:00:00Z",
         "description": "Lee County prepare and transform"
@@ -26540,21 +26558,30 @@
       ],
       "relationships": {},
       "example": {
-        "block_cid": "bafkreidjbwl7ktrnz5uvgdwmhpvacrps2dtuzbdiebrpmvthd6eainzsbm",
-        "path": "states/FL/Lee/transform.js"
+        "block_cid": {
+          "/": "bafkreidjbwl7ktrnz5uvgdwmhpvacrps2dtuzbdiebrpmvthd6eainzsbm"
+        },
+        "path": "transforms/county/handler.js"
       },
       "properties": {
         "block_cid": {
-          "type": "string",
-          "format": "cid",
-          "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
-          "comment": "CID of the file's bytes: a real block, not a computed id."
+          "type": "object",
+          "properties": {
+            "/": {
+              "type": "string",
+              "format": "cid",
+              "pattern": "^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|ba[a-z2-7]{14,})$",
+              "required": true
+            }
+          },
+          "additionalProperties": false,
+          "comment": "IPLD link to the file, a UnixFS file of its bytes. The Model stores its CID string."
         },
         "path": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^[^/].*[^/]$",
-          "comment": "Path of the file in the configurations repository, unique within its configuration."
+          "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$",
+          "comment": "Path of the file inside the county folder (states/<ST>/<County>/), such as manifest.yaml or transforms/county/handler.js. ASCII; no segment starts with a dot, so no . or .. segments."
         }
       }
     }
