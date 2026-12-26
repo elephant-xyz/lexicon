@@ -18,7 +18,7 @@ const compositionPath = path.join(root, 'src/data/model/elephant-lexicon.composi
 const omissionsPath = path.join(root, 'src/data/model/omissions.json');
 
 export const SOURCE_DIGEST =
-  'sha256:9b864c0fd1c9e748f5db2738147a5fdf0dad36f28f3332e5f563064490984d83';
+  'sha256:4f376dded120b579eb836e2f3057ff6d4fc8303b88bc3b2ab2e08855c9197de3';
 export const SOURCE_REVISION = '45e0be8b8b0177ac55cfe0b86d11499d522aca1c';
 export const CONTRACT_VERSION = '1.1';
 export const ACTIVE_EXTENSION_DIGEST =

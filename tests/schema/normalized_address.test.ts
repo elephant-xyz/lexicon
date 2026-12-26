@@ -112,18 +112,26 @@ describe('normalized_address.street_name pattern', () => {
     'NEWTON',
     "O'NEIL",
     'MARTIN LUTHER KING JR',
+    // streets named by a letter: 1419 E St in Sacramento, Avenue S in Palmdale
+    'E',
+    'N',
+    'S',
+    'W',
+    'AVENUE N',
+    'AVE S',
+    'Avenue E',
+    "ANGELA'S",
   ])('accepts %s', name => {
     expect(validStreetName(name)).toBe(true);
   });
 
   // A lone direction that belongs in street_pre_directional_text or street_post_directional_text.
   it.each([
-    'N',
-    'E',
-    'S',
-    'W',
     'NE',
     'SW',
+    'AVENUE NE',
+    'AVENUE K E',
+    'S N',
     'N MAIN',
     'E LOWERY',
     'N-MAIN',
