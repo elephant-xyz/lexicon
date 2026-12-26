@@ -86,7 +86,7 @@ describe('property_to_normalized_address relationship conditional rules', () => 
 
   it('emits allOf rules on the generated property_to_normalized_address relationship schema', () => {
     expect(Array.isArray(generatedRelSchema.else?.allOf)).toBe(true);
-    expect(generatedRelSchema.else?.allOf).toHaveLength(3);
+    expect(generatedRelSchema.else?.allOf).toHaveLength(2);
   });
 
   it('accepts a Building with street_number and street_name and null unit_identifier', () => {
@@ -131,13 +131,23 @@ describe('property_to_normalized_address relationship conditional rules', () => 
     ).toBe(true);
   });
 
-  it('still rejects null street_name on a LandParcel', () => {
-    expect(
-      validate({
-        from: makeProperty({ property_type: 'LandParcel', structure_form: null }),
-        to: makeStructuredAddress({ street_number: null, street_name: null }),
-      })
-    ).toBe(false);
+  it('allows null street_name on a LandParcel, but keeps the other address fields required', () => {
+    const land = makeProperty({ property_type: 'LandParcel', structure_form: null });
+    const streetless = makeStructuredAddress({
+      street_number: null,
+      street_name: null,
+      street_suffix_type: null,
+    });
+    expect(validate({ from: land, to: streetless })).toBe(true);
+    const { street_name: _, ...withoutKey } = streetless;
+    expect(validate({ from: land, to: withoutKey })).toBe(false);
+    expect(validate({ from: land, to: { full_address: 'LAKE WALES, FL 33898' } })).toBe(false);
+    for (const property_type of ['Building', 'Unit', null]) {
+      const from = makeProperty({ property_type });
+      expect(
+        validate({ from, to: { ...streetless, street_number: '1', unit_identifier: '2' } })
+      ).toBe(false);
+    }
   });
 
   it('requires unit_identifier when property_type is Unit', () => {
