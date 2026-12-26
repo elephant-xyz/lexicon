@@ -26320,23 +26320,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -26361,10 +26345,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -26990,23 +26979,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -27031,10 +27004,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -27263,23 +27241,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -27304,10 +27266,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -27579,23 +27546,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -27620,10 +27571,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -27842,23 +27798,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -27883,10 +27823,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -28233,23 +28178,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -28274,10 +28203,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -28775,23 +28709,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -28816,10 +28734,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -29003,23 +28926,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -29044,10 +28951,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -29231,23 +29143,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -29272,10 +29168,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -29459,23 +29360,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -29500,10 +29385,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -29718,23 +29608,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -29759,10 +29633,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }
@@ -30005,23 +29884,7 @@
           "relationship_type": "property_has_address",
           "allOf": [
             {
-              "description": "Every property address must have a non-null street_name",
-              "properties": {
-                "to": {
-                  "properties": {
-                    "street_name": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "street_name"
-                  ]
-                }
-              }
-            },
-            {
-              "description": "Non-LandParcel properties must have a non-null street_number",
+              "description": "Non-LandParcel properties must have a non-null street_number and street_name",
               "if": {
                 "properties": {
                   "from": {
@@ -30046,10 +29909,15 @@
                       "street_number": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "street_name": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
-                      "street_number"
+                      "street_number",
+                      "street_name"
                     ]
                   }
                 }

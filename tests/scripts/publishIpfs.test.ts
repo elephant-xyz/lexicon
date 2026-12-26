@@ -173,7 +173,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     const addrRelSchema = JSON.parse(pinned.get(addrRelCid)!);
     expect(addrRelSchema.properties.to.cid).toBe(manifest.normalized_address.ipfsCid);
     expect(Array.isArray(addrRelSchema.else?.allOf)).toBe(true);
-    expect(addrRelSchema.else?.allOf).toHaveLength(3);
+    expect(addrRelSchema.else?.allOf).toHaveLength(2);
     const addrSchema = JSON.parse(pinned.get(manifest.normalized_address.ipfsCid)!);
     expect(addrSchema.properties.county_name.enum).toContain('Cobb');
     expect(addrSchema.properties.county_name.enum).toContain('Pima');
