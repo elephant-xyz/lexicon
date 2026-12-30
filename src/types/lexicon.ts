@@ -87,6 +87,8 @@ export interface DataGroup {
   deprecated_relationships?: string[];
   required?: string[];
   one_to_many_relationships?: string[];
+  /** Every class that cites its source must also link the work ledger that mapped it. */
+  cited_entities_require_work?: boolean;
   example?: Record<string, unknown>;
   _searchMatches?: SearchMatch[];
 }

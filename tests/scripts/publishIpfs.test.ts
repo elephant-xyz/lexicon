@@ -246,10 +246,20 @@ describe('scripts/publish-ipfs.mjs', () => {
           key
         ).toBe(false);
       }
+      // A cited class brings the work link the group's dependencies ask for.
+      const dependencies: Record<string, { required: string[] }> =
+        schema.properties.relationships.dependencies ?? {};
+      const linkOf = (other: string) => (properties[other].items ? [ref] : ref);
       for (const [name, property] of Object.entries<{ items?: unknown }>(properties)) {
         const value = property.items ? [ref] : ref;
+        const companions = Object.fromEntries(
+          (dependencies[name]?.required ?? []).map(other => [other, linkOf(other)])
+        );
         const check = (item: unknown) =>
-          validate({ ...payload, relationships: { ...relationships, [name]: item } });
+          validate({
+            ...payload,
+            relationships: { ...relationships, ...companions, [name]: item },
+          });
         expect(check(value), name).toBe(true);
         expect(check(null), name).toBe(!required.includes(name));
         expect(check(property.items ? [sourceCid] : sourceCid), name).toBe(false);
