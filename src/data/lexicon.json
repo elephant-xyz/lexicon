@@ -26901,6 +26901,7 @@
         "location_has_source_http_request",
         "location_has_work"
       ],
+      "cited_entities_require_work": true,
       "example": {
         "label": "County",
         "relationships": {
@@ -28717,6 +28718,7 @@
         "source_http_request_has_source_document",
         "property_improvement_has_address"
       ],
+      "cited_entities_require_work": true,
       "one_to_many_relationships": [
         "property_has_property_improvement",
         "property_improvement_has_contractor",
@@ -29954,6 +29956,7 @@
         "property_has_address",
         "property_has_location"
       ],
+      "cited_entities_require_work": true,
       "one_to_many_relationships": [
         "property_has_tax",
         "property_has_file",
@@ -30215,6 +30218,7 @@
         "property_has_address",
         "property_has_location"
       ],
+      "cited_entities_require_work": true,
       "one_to_many_relationships": [
         "property_has_file",
         "property_has_source_http_request",

@@ -85,6 +85,13 @@ export function generateJSONSchemaForRelationship(
   options?: { requireCids?: boolean }
 ): RelationshipSchema;
 
+export function workDependenciesForDataGroup(
+  dataGroup: DataGroup
+): Record<
+  string,
+  { description: string; required: string[]; properties: Record<string, unknown> }
+> | null;
+
 export function generateJSONSchemaForDataGroup(
   dataGroup: DataGroup,
   relationshipCidsMap: Record<string, { relKey?: string; cid: string; relationshipType: string }>,

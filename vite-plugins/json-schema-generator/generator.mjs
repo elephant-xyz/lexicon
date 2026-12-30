@@ -417,6 +417,37 @@ export function generateJSONSchemaForRelationship(
   return schema;
 }
 
+// Classes that describe where a record came from rather than a value read from it. A source
+// document has nothing to map them from, so they cite a source without a work ledger.
+const WORK_EXEMPT_CLASSES = new Set(['work', 'source_http_request', 'source_document', 'file']);
+
+/**
+ * For a data group with `cited_entities_require_work`, every class that cites its source
+ * (`<class>_has_source_http_request`) must also link the work ledger that mapped it
+ * (`<class>_has_work`). Returns draft-07 `dependencies` for the relationships object, or null.
+ */
+export function workDependenciesForDataGroup(dataGroup) {
+  if (!dataGroup.cited_entities_require_work) return null;
+  const declared = new Set((dataGroup.relationships || []).map(rel => rel.relationship_type));
+  const dependencies = {};
+  for (const type of [...declared].sort()) {
+    const match = /^(.+)_has_source_http_request$/.exec(type);
+    if (!match || WORK_EXEMPT_CLASSES.has(match[1])) continue;
+    const work = `${match[1]}_has_work`;
+    if (!declared.has(work)) {
+      throw new Error(
+        `Data group "${dataGroup.label}" requires work for cited entities, but declares "${type}" without "${work}"`
+      );
+    }
+    dependencies[type] = {
+      description: `A cited ${match[1]} must link the work ledger that mapped it`,
+      required: [work],
+      properties: { [work]: { not: { type: 'null' } } },
+    };
+  }
+  return dependencies;
+}
+
 function isOneToManyRelationship(relationshipType, oneToManyRelationships) {
   if (!relationshipType) return false;
   return oneToManyRelationships.includes(relationshipType);
@@ -521,6 +552,8 @@ export function generateJSONSchemaForDataGroup(
     );
   }
 
+  const workDependencies = workDependenciesForDataGroup(dataGroup);
+
   return {
     $schema: 'https://json-schema.org/draft-07/schema#',
     type: 'object',
@@ -537,6 +570,7 @@ export function generateJSONSchemaForDataGroup(
         properties: relationshipProperties,
         required: requiredRelationships,
         additionalProperties: false,
+        ...(workDependencies ? { dependencies: workDependencies } : {}),
         description: 'Object of relationships in this data group, keyed by relationship_type',
       },
     },
