@@ -448,6 +448,63 @@ export function workDependenciesForDataGroup(dataGroup) {
   return dependencies;
 }
 
+/**
+ * For a data group with `cited_entities_require_work`, a work-linked entity's non-null fields must each be
+ * named in its work ledger's `labels.<class>.fields`: a value written without a map() read no longer
+ * validates. A field whose definition sets `work_exempt` (a value the transform supplies rather than reads,
+ * such as a constant state code) is left out, as are the classes in WORK_EXEMPT_CLASSES.
+ *
+ * Each rule sits on `<class>_has_work` and compares its `from` (the entity) with its `to` (the ledger), so it
+ * applies where the validator replaces links with the blocks they name, as `elephant-cli --validate` does.
+ * A validator that checks one block at a time sees bare links, never meets the `if`, and accepts as before.
+ * For a one-to-many link, a field set on any entity must be mapped by any of the linked ledgers: a ledger
+ * records fields per class, not per entity. Returns draft-07 subschemas for the relationships object, or null.
+ */
+export function fieldWorkRulesForDataGroup(dataGroup, classes) {
+  if (!dataGroup.cited_entities_require_work || !Array.isArray(classes)) return null;
+  const oneToMany = new Set(dataGroup.one_to_many_relationships || []);
+  const rules = [];
+  const types = new Set((dataGroup.relationships || []).map(rel => rel.relationship_type));
+  for (const type of [...types].sort()) {
+    const match = /^(.+)_has_work$/.exec(type);
+    if (!match || WORK_EXEMPT_CLASSES.has(match[1])) continue;
+    const cls = match[1];
+    const definition = classes.find(candidate => candidate.type === cls);
+    if (!definition) continue;
+    for (const field of Object.keys(definition.properties || {}).sort()) {
+      if (definition.properties[field]?.work_exempt) continue;
+      // Terse on purpose: County carries a rule per field and must stay one raw IPFS block (256 KiB).
+      const set = {
+        required: ['from'],
+        properties: {
+          from: { required: [field], properties: { [field]: { not: { type: 'null' } } } },
+        },
+      };
+      const mapped = {
+        required: ['to'],
+        properties: {
+          to: {
+            required: ['labels'],
+            properties: {
+              labels: {
+                required: [cls],
+                properties: {
+                  [cls]: { required: ['fields'], properties: { fields: { required: [field] } } },
+                },
+              },
+            },
+          },
+        },
+      };
+      const rule = oneToMany.has(type)
+        ? { if: { type: 'array', contains: set }, then: { contains: mapped } }
+        : { if: { type: 'object', ...set }, then: mapped };
+      rules.push({ properties: { [type]: rule } });
+    }
+  }
+  return rules.length ? rules : null;
+}
+
 function isOneToManyRelationship(relationshipType, oneToManyRelationships) {
   if (!relationshipType) return false;
   return oneToManyRelationships.includes(relationshipType);
@@ -457,7 +514,7 @@ export function generateJSONSchemaForDataGroup(
   dataGroup,
   relationshipCidsMap,
   allDataGroupLabels,
-  { strict = false, blockchainClasses = null } = {}
+  { strict = false, blockchainClasses = null, classes = null } = {}
 ) {
   const relationshipProperties = {};
   const requiredRelationships = [];
@@ -553,6 +610,7 @@ export function generateJSONSchemaForDataGroup(
   }
 
   const workDependencies = workDependenciesForDataGroup(dataGroup);
+  const fieldWorkRules = fieldWorkRulesForDataGroup(dataGroup, classes);
 
   return {
     $schema: 'https://json-schema.org/draft-07/schema#',
@@ -571,6 +629,7 @@ export function generateJSONSchemaForDataGroup(
         required: requiredRelationships,
         additionalProperties: false,
         ...(workDependencies ? { dependencies: workDependencies } : {}),
+        ...(fieldWorkRules ? { allOf: fieldWorkRules } : {}),
         description: 'Object of relationships in this data group, keyed by relationship_type',
       },
     },
@@ -858,7 +917,7 @@ export async function generateBlockchainCatalog(
         dataGroup,
         groupRelationshipCidsMap,
         allDataGroupLabels,
-        { strict, blockchainClasses: seenClassNames }
+        { strict, blockchainClasses: seenClassNames, classes: lexiconData.classes }
       );
       if (dataGroup.example && !ajv.validate(groupSchema, dataGroup.example)) {
         throw new Error(`Invalid data group example "${dataGroup.label}": ${ajv.errorsText()}`);

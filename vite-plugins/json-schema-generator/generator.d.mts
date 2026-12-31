@@ -92,11 +92,20 @@ export function workDependenciesForDataGroup(
   { description: string; required: string[]; properties: Record<string, unknown> }
 > | null;
 
+export function fieldWorkRulesForDataGroup(
+  dataGroup: DataGroup,
+  classes: LexiconClass[] | null | undefined
+): Record<string, unknown>[] | null;
+
 export function generateJSONSchemaForDataGroup(
   dataGroup: DataGroup,
   relationshipCidsMap: Record<string, { relKey?: string; cid: string; relationshipType: string }>,
   allDataGroupLabels: string[],
-  options?: { strict?: boolean; blockchainClasses?: Set<string> | null }
+  options?: {
+    strict?: boolean;
+    blockchainClasses?: Set<string> | null;
+    classes?: LexiconClass[] | null;
+  }
 ): DataGroupSchema;
 
 export function generateBlockchainCatalog(

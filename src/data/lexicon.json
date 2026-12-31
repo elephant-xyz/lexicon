@@ -3259,7 +3259,8 @@
             "null"
           ],
           "minLength": 1,
-          "comment": "Country code is a code that represents the country in which the address is located."
+          "comment": "Country code is a code that represents the country in which the address is located.",
+          "work_exempt": true
         },
         "county_name": {
           "type": "string",
@@ -5117,7 +5118,8 @@
             "Weston"
           ],
           "comment": "County name refers to the name of the county in which the address is located.",
-          "optional": true
+          "optional": true,
+          "work_exempt": true
         },
         "municipality_name": {
           "type": [
@@ -5152,7 +5154,8 @@
           ],
           "pattern": "^[A-Z]{2}$",
           "comment": "State code is a code that represents the state in which the address is located.",
-          "minLength": 1
+          "minLength": 1,
+          "work_exempt": true
         },
         "street_name": {
           "type": [

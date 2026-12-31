@@ -1,5 +1,7 @@
 export interface LexiconProperty {
   type: string | string[];
+  /** A value the transform supplies rather than reads, so its work ledger need not map it. */
+  work_exempt?: boolean;
   enum?: string[];
   comment?: string;
   pattern?: string;
