@@ -124,6 +124,36 @@ describe('written fields require a mapping', () => {
     expect(exempt).toEqual(['country_code', 'county_name', 'state_code']);
   });
 
+  it('exempts the parcel kind and the layout ordinal, which some sources never state', () => {
+    const exempt = (type: string) =>
+      Object.entries(lexicon.classes.find(candidate => candidate.type === type)!.properties)
+        .filter(([, definition]) => definition.work_exempt)
+        .map(([field]) => field);
+    expect(exempt('property')).toEqual(['property_type']);
+    expect(exempt('layout')).toEqual(['space_type_index']);
+  });
+
+  it('accepts an unmapped property_type, and still rejects other unmapped property fields', () => {
+    const validate = validator(group('Sales History'));
+    const written = {
+      parcel_identifier: '1',
+      property_legal_description_text: 'LOT 1',
+      property_type: 'LandParcel',
+    };
+    expect(validate(salesRecord(written, { ownership_transfer_date: '2020-01-02' }, MAPPED))).toBe(
+      true
+    );
+    expect(
+      validate(
+        salesRecord(
+          { ...written, subdivision: 'OAKS' },
+          { ownership_transfer_date: '2020-01-02' },
+          MAPPED
+        )
+      )
+    ).toBe(false);
+  });
+
   it('accepts a record whose every written field is mapped', () => {
     const validate = validator(group('Sales History'));
     const ok = validate(
