@@ -8,6 +8,7 @@ import {
   generateJSONSchemaForRelationship,
   generateJSONSchemaForDataGroup,
   workDependenciesForDataGroup,
+  fieldWorkRulesForDataGroup,
 } from './generator.mjs';
 
 export {
@@ -16,6 +17,7 @@ export {
   generateJSONSchemaForRelationship,
   generateJSONSchemaForDataGroup,
   workDependenciesForDataGroup,
+  fieldWorkRulesForDataGroup,
 };
 
 interface JSONSchemaGeneratorOptions {
