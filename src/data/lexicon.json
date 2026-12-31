@@ -30216,6 +30216,8 @@
         "property_has_location"
       ],
       "one_to_many_relationships": [
+        "property_has_sales_history",
+        "sales_history_has_file",
         "property_has_file",
         "property_has_source_http_request",
         "sales_history_has_source_http_request",

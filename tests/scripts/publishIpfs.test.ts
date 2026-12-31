@@ -151,12 +151,12 @@ describe('scripts/publish-ipfs.mjs', () => {
     expect(manifest.Sale_Availability?.type).toBe('dataGroup');
     expect(manifest.Sale_Availability?.ipfsCid).toMatch(/^bafkrei[a-z2-7]+$/);
 
-    // Sales History must preserve both property_has_sales_history (singleton) and sales_history_has_file
+    // Sales History links many sales, and each sale can cite its own file: both links are lists
     const salesHistory = JSON.parse(pinned.get(manifest.Sales_History.ipfsCid)!);
-    expect(salesHistory.properties.relationships.properties.property_has_sales_history.cid).toBe(
-      manifest.property_to_sales_history.ipfsCid
-    );
-    expect(salesHistory.properties.relationships.properties.sales_history_has_file.cid).toBe(
+    expect(
+      salesHistory.properties.relationships.properties.property_has_sales_history.items.cid
+    ).toBe(manifest.property_to_sales_history.ipfsCid);
+    expect(salesHistory.properties.relationships.properties.sales_history_has_file.items.cid).toBe(
       manifest.sales_history_to_file.ipfsCid
     );
     expect(salesHistory.properties.relationships.required).toEqual([
@@ -1033,7 +1033,7 @@ describe('scripts/publish-ipfs.mjs', () => {
     ).toEqual({ manifest: null, error: 'connect ECONNREFUSED' });
   });
 
-  it('preserves singleton Sales_History property_has_sales_history wire shape and matches multiple relationship types sharing (from, to)', async () => {
+  it('lets a Sales_History record link many sales and matches multiple relationship types sharing (from, to)', async () => {
     const raw = JSON.parse(
       await fs.readFile(path.resolve(process.cwd(), 'src/data/lexicon.json'), 'utf8')
     );
@@ -1046,15 +1046,15 @@ describe('scripts/publish-ipfs.mjs', () => {
       },
     });
 
-    // Validate a singleton property_has_sales_history document against the generated Sales_History schema
+    // Validate documents with several sales against the generated Sales_History schema
     const salesSchema = JSON.parse(objects.get(manifest.Sales_History.ipfsCid)!);
     expect(salesSchema.properties.relationships.properties.property_has_sales_history.type).toEqual(
-      ['object', 'null']
+      ['array', 'null']
     );
-    expect(salesSchema.properties.relationships.properties.property_has_sales_history.cid).toBe(
-      manifest.property_to_sales_history.ipfsCid
-    );
-    expect(salesSchema.properties.relationships.properties.sales_history_has_file.cid).toBe(
+    expect(
+      salesSchema.properties.relationships.properties.property_has_sales_history.items.cid
+    ).toBe(manifest.property_to_sales_history.ipfsCid);
+    expect(salesSchema.properties.relationships.properties.sales_history_has_file.items.cid).toBe(
       manifest.sales_history_to_file.ipfsCid
     );
 
@@ -1065,20 +1065,24 @@ describe('scripts/publish-ipfs.mjs', () => {
     const { $schema: _ignoredSchema, ...compilableSalesSchema } = salesSchema;
     void _ignoredSchema;
     const checkSales = ajv.compile(compilableSalesSchema);
-    expect(
-      checkSales({
-        label: 'Sales History',
-        relationships: {
-          property_has_file: [{ '/': cidV1Raw('file') }],
-          property_has_sales_history: { '/': cidV1Raw('sale') },
-          property_has_address: { '/': cidV1Raw('address') },
-          property_has_location: { '/': cidV1Raw('location') },
-          source_http_request_has_source_document: [
-            { '/': manifest.relationship_source_http_request_has_source_document_example.ipfsCid },
-          ],
-        },
-      })
-    ).toBe(true);
+    const withSales = (sales: unknown) => ({
+      label: 'Sales History',
+      relationships: {
+        property_has_file: [{ '/': cidV1Raw('file') }],
+        property_has_sales_history: sales,
+        sales_history_has_file: [{ '/': cidV1Raw('deed 1') }, { '/': cidV1Raw('deed 2') }],
+        property_has_address: { '/': cidV1Raw('address') },
+        property_has_location: { '/': cidV1Raw('location') },
+        source_http_request_has_source_document: [
+          { '/': manifest.relationship_source_http_request_has_source_document_example.ipfsCid },
+        ],
+      },
+    });
+    const sale = { '/': cidV1Raw('sale') };
+    expect(checkSales(withSales([sale, { '/': cidV1Raw('earlier sale') }]))).toBe(true);
+    expect(checkSales(withSales([sale]))).toBe(true);
+    // A single sale is still written as a list
+    expect(checkSales(withSales(sale))).toBe(false);
 
     // Adding an example for a second relationship_type sharing (homeowners_association -> company) must succeed
     const withSecondRelExample = JSON.parse(JSON.stringify(raw));
